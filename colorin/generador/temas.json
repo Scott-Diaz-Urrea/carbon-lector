@@ -1,0 +1,88 @@
+{
+  "_ayuda": "Temas por libro. Cada tema es una lámina. Agrega o quita temas libremente: el generador solo crea los que todavía no existen. Usa solo personajes ORIGINALES (nada de películas, series, marcas ni logos).",
+  "estilo_base": "Página para colorear infantil, estilo kawaii tierno. Línea negra limpia y gruesa, de grosor parejo, sobre fondo blanco sólido. Sin sombras, sin grises, sin degradados, sin texturas, sin color, sin texto. Todas las formas cerradas, sin líneas cortadas, para poder pintar cada parte con un balde de pintura. Ojos grandes y brillantes, sonrisa amable, formas redondeadas. Personaje o escena grande y centrada que ocupe casi toda la hoja. Personajes originales, sin personajes conocidos, sin logos ni marcas.",
+  "libros": {
+    "peques": {
+      "estilo": "Muy simple: pocas partes grandes, líneas muy gruesas, sin detalles pequeños, sin fondo.",
+      "temas": [
+        "un pollito bebé saliendo de su huevo",
+        "una ballena sonriente echando un chorrito de agua",
+        "un osito de peluche sentado",
+        "una manzana con carita feliz y una hoja",
+        "un gatito durmiendo enrollado",
+        "un sol sonriente con nubes",
+        "un pez redondo con burbujas",
+        "una casita con techo y una flor al lado",
+        "un perrito pug sentado con la lengua afuera",
+        "una tortuga pequeña caminando"
+      ]
+    },
+    "tiernos": {
+      "estilo": "Detalle medio: partes medianas, algunos adornos simples alrededor (estrellas, corazones).",
+      "temas": [
+        "un panda bebé abrazando un cono de helado gigante",
+        "un unicornio bebé sentado rodeado de estrellas",
+        "dos ranitas amigas sentadas juntas sonriendo",
+        "una paleta de helado y un cono de helado con caritas felices, rodeados de frutas y corazones",
+        "un gatito astronauta flotando cerca de la luna",
+        "un dinosaurio bebé saliendo de su huevo",
+        "un pulpo tierno con burbujas y conchitas",
+        "un zorrito con bufanda en la nieve",
+        "un conejito con un globo en forma de corazón",
+        "un búho en una rama con la luna y estrellas",
+        "un koala abrazando un árbol con hojas",
+        "una ardilla con una bellota gigante"
+      ]
+    },
+    "numeros": {
+      "estilo": "Lámina de colorear por números: cada zona cerrada lleva un número grande y legible del 1 al 10 en su centro, en negro. Clave: 1 amarillo, 2 celeste, 3 rosado, 4 naranjo, 5 verde, 6 café, 7 morado, 8 rojo, 9 azul, 10 gris. Zonas grandes. Solo líneas y números, sin leyenda.",
+      "temas": [
+        "un caracol con caparazón en espiral y una bandera de tres franjas",
+        "un pez tropical con escamas grandes",
+        "una mariposa con alas de varias partes",
+        "un globo aerostático sobre nubes",
+        "un helado de tres bolas en un cono",
+        "un barco velero en el mar con un sol",
+        "una tortuga con caparazón de hexágonos",
+        "un cohete despegando con estrellas"
+      ]
+    },
+    "aventuras": {
+      "estilo": "Más detalle: escena con fondo, partes medianas y pequeñas, mucha acción.",
+      "temas": [
+        "una superheroína niña original con capa volando sobre la ciudad",
+        "un superhéroe niño original con antifaz y capa saltando entre edificios",
+        "un robot amistoso rescatando a un gatito de un árbol",
+        "un dinosaurio grande y amable caminando en la selva",
+        "una nave espacial aterrizando en un planeta con cráteres",
+        "una niña pirata en un barco con un loro",
+        "un caballero con armadura y un dragón amistoso",
+        "un explorador en la jungla con binoculares y monos",
+        "un auto de carreras cruzando la meta",
+        "un camión de bomberos con bomberos en acción"
+      ]
+    },
+    "mandalas": {
+      "estilo": "Mandala circular simétrico con muchas piezas pequeñas cerradas y patrones repetidos, sin personajes.",
+      "temas": [
+        "mandala de flores y hojas",
+        "mandala con corazones y estrellas",
+        "mandala con mariposas en círculo",
+        "mandala de soles y lunas",
+        "mandala con gatitos tiernos en círculo",
+        "mandala de copos de nieve"
+      ]
+    },
+    "paisajes": {
+      "estilo": "Mucho detalle: paisaje completo con primer plano y fondo, muchas piezas cerradas, sin personas.",
+      "temas": [
+        "un lago con montañas nevadas y pinos",
+        "un pueblo costero con casitas y faro",
+        "un jardín con flores, mariposas y una fuente",
+        "un bosque otoñal con hongos y un río",
+        "un desierto con cactus y un sol grande",
+        "un fondo marino con corales, peces y algas"
+      ]
+    }
+  }
+}

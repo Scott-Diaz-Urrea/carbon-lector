@@ -5,6 +5,9 @@ imágenes (Gemini, Copilot Designer, ChatGPT, etc.) y se agregan con el botón
 **Agregar lámina**. La app las limpia sola: deja solo la línea negra, quita fondos
 cuadriculados, rellenos de color y ruido de JPG.
 
+Para crear muchas láminas de una vez (con los prompts ya armados, revisión automática y
+registro en los libros), usa el generador: ver `generador/LEEME.md`.
+
 Usa siempre personajes **originales**. No uses personajes de películas, series ni
 marcas: esas imágenes tienen derechos de autor.
 

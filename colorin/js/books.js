@@ -3,7 +3,9 @@
    teléfono o computador (se guardan en el dispositivo, ver store.js).
    Agregar una lámina incluida = copiar el PNG a img/ y sumar {id, title, image}.
    Usar siempre PNG con fondo blanco y líneas cerradas (el JPG trae ruido de
-   compresión; si llega uno, pasarlo por el importador, que lo limpia). */
+   compresión; si llega uno, pasarlo por el importador, que lo limpia).
+   Las láminas creadas con generador/generar.py llegan por catalogo.js (archivo generado). */
+import { CATALOGO } from './catalogo.js';
 
 /* Clave de "colorear por números": el número impreso en la lámina = este color.
    Es la misma clave que pide el prompt maestro (PROMPTS.md), para que las láminas
@@ -53,6 +55,12 @@ export const BOOKS = [
       { id: 'hoja3', title: 'Hoja 3', blank: true },
     ] },
 ];
+
+/* Láminas del generador, al final de cada libro (después de las incluidas a mano). */
+CATALOGO.forEach(function (e) {
+  const b = BOOKS.find(function (x) { return x.id === e.book; });
+  if (b && !b.pages.some(function (p) { return p.id === e.id; })) b.pages.push({ id: e.id, title: e.title, image: e.image });
+});
 
 export function bookById(id) { return BOOKS.find(function (b) { return b.id === id; }); }
 

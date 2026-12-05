@@ -6,7 +6,6 @@ import { keyOf, getPainting, putPainting, deletePainting, allKeys, askPersist, a
 import { barHTML, sheetHTML, pushRecent } from './palette.js';
 import { readSource, cleanLines } from './importer.js';
 
-const ZOOMS = [1, 1.5, 2, 3];
 
 const ICON = {
   bucket: '<svg viewBox="0 0 24 24"><path d="M4 11l7-7 8 8-7 7z" fill="currentColor" opacity=".25"/><path d="M4 11l7-7 8 8-7 7zM11 4L8.5 1.5M20 15c1 1.6 1.5 2.7 1.5 3.5a1.5 1.5 0 0 1-3 0c0-.8.5-1.9 1.5-3.5z"/></svg>',
@@ -14,8 +13,6 @@ const ICON = {
   eraser: '<svg viewBox="0 0 24 24"><path d="M3 15l9-9 7 7-6 6H7z"/><path d="M8 10l7 7M7 19h14"/></svg>',
   move: '<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>',
   undo: '<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
-  zin: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>',
-  zout: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
   save: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>',
   print: '<svg viewBox="0 0 24 24"><path d="M7 8V3h10v5M6 17H3v-8h18v8h-3"/><path d="M7 14h10v7H7z"/></svg>',
@@ -23,10 +20,12 @@ const ICON = {
   image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
   left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  fit: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
 };
 
 const app = document.getElementById('app');
-let painter = null, paintKey = null, saveTimer = null, color = '#E53935', tool = 'bucket', size = 2, zoomIdx = 0;
+let painter = null, paintKey = null, saveTimer = null, color = '#E53935', tool = 'bucket', size = 2;
 let thumbUrls = [], curBlank = false;
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -163,31 +162,37 @@ function openImporter(bookId) {
   };
 }
 
-/* ---------------- Pintar ---------------- */
+/* ---------------- Pintar ----------------
+   Pantalla completa: el dibujo al centro, herramientas a un costado (abajo en
+   celular vertical) y paleta al otro costado (abajo en celular vertical).
+   Zoom: pellizco con dos dedos o rueda del mouse; se arrastra con dos dedos o con
+   la herramienta Mover. Sin barras de desplazamiento. */
 function toolBtn(t, label) { return '<button class="tool' + (tool === t ? ' on' : '') + '" data-tool="' + t + '" aria-label="' + label + '">' + ICON[t] + '<span>' + label + '</span></button>'; }
+
+let view = { z: 1, x: 0, y: 0 };
+const ZMAX = 6;
 
 async function renderPaint(b, pages, idx) {
   const p = pages[idx];
   paintKey = keyOf(b.id, p.id);
-  zoomIdx = 0;
+  view = { z: 1, x: 0, y: 0 };
   curBlank = !!b.blank;
   if (curBlank && tool === 'bucket') tool = 'pencil';
+  if (tool === 'move') tool = curBlank ? 'pencil' : 'bucket';
   const prev = idx > 0 ? '#/pintar/' + b.id + '/' + pages[idx - 1].id : null;
   const next = idx < pages.length - 1 ? '#/pintar/' + b.id + '/' + pages[idx + 1].id : null;
   app.innerHTML = '<div class="paint">' +
-    '<div class="topbar"><a class="icon-btn" href="#/libro/' + b.id + '" aria-label="Volver al libro">' + ICON.left + '</a>' +
+    '<header class="ptop"><a class="icon-btn" href="#/libro/' + b.id + '" aria-label="Volver al libro">' + ICON.left + '</a>' +
     '<div class="ttl">' + esc(p.title) + '<small>' + (idx + 1) + ' de ' + pages.length + ' · ' + esc(b.title) + '</small></div>' +
     '<a class="icon-btn' + (prev ? '' : ' off') + '" ' + (prev ? 'href="' + prev + '"' : '') + ' aria-label="Página anterior">' + ICON.left + '</a>' +
-    '<a class="icon-btn' + (next ? '' : ' off') + '" ' + (next ? 'href="' + next + '"' : '') + ' aria-label="Página siguiente">' + ICON.right + '</a></div>' +
-    '<div class="stage"><div class="canvas-wrap"><canvas id="cv"></canvas><div class="loading">Cargando…</div></div></div>' +
-    '<div class="tools">' + toolBtn('bucket', 'Balde') + toolBtn('pencil', 'Lápiz') + toolBtn('eraser', 'Borrador') +
-    '<span class="sizes"' + (tool === 'bucket' || tool === 'move' ? ' hidden' : '') + '>' + [1, 2, 3].map(function (s) { return '<button class="size' + (s === size ? ' on' : '') + '" data-size="' + s + '" aria-label="Grosor ' + s + '"><i style="width:' + (4 + s * 5) + 'px;height:' + (4 + s * 5) + 'px"></i></button>'; }).join('') + '</span>' +
-    '<span class="sep"></span><button class="tool" data-act="undo" disabled aria-label="Deshacer">' + ICON.undo + '<span>Deshacer</span></button>' +
-    '<button class="tool" data-act="zout" aria-label="Alejar">' + ICON.zout + '<span>Alejar</span></button><button class="tool" data-act="zin" aria-label="Acercar">' + ICON.zin + '<span>Acercar</span></button>' +
-    '<span class="tool-move" hidden>' + toolBtn('move', 'Mover') + '</span>' +
-    '<button class="tool" data-act="clear" aria-label="Empezar de nuevo">' + ICON.trash + '<span>De nuevo</span></button>' +
-    '<button class="tool" data-act="save" aria-label="Guardar imagen">' + ICON.save + '<span>Guardar</span></button>' +
-    '<button class="tool" data-act="print" aria-label="Imprimir">' + ICON.print + '<span>Imprimir</span></button></div>' +
+    '<a class="icon-btn' + (next ? '' : ' off') + '" ' + (next ? 'href="' + next + '"' : '') + ' aria-label="Página siguiente">' + ICON.right + '</a>' +
+    '<button class="icon-btn" data-act="menu" aria-label="Más opciones">' + ICON.dots + '</button></header>' +
+    '<nav class="ptools">' + toolBtn('bucket', 'Balde') + toolBtn('pencil', 'Lápiz') + toolBtn('eraser', 'Borrador') +
+    '<div class="sizes"' + (tool === 'bucket' ? ' hidden' : '') + '>' + [1, 2, 3].map(function (s) { return '<button class="size' + (s === size ? ' on' : '') + '" data-size="' + s + '" aria-label="Grosor ' + s + '"><i style="width:' + (4 + s * 5) + 'px;height:' + (4 + s * 5) + 'px"></i></button>'; }).join('') + '</div>' +
+    '<button class="tool" data-act="undo" disabled aria-label="Deshacer">' + ICON.undo + '<span>Deshacer</span></button>' +
+    '<span class="zoom-only" hidden>' + toolBtn('move', 'Mover') + '<button class="tool" data-act="fit" aria-label="Ver todo el dibujo">' + ICON.fit + '<span>Ver todo</span></button></span></nav>' +
+    '<div class="stage"><div class="canvas-wrap"><canvas id="cv"></canvas><div class="loading">Cargando…</div></div>' +
+    '<div class="hint">Pellizca con dos dedos para acercar</div></div>' +
     barHTML(color, !!b.numbered) + '</div>';
 
   const canvas = document.getElementById('cv');
@@ -201,9 +206,10 @@ async function renderPaint(b, pages, idx) {
   const ld = app.querySelector('.loading'); if (ld) ld.remove();
   fitCanvas();
   bindPaintUI();
+  bindGestures();
 }
 
-/* El lienzo entra completo en la pantalla (ancho o alto, lo que limite primero). */
+/* El lienzo entra completo en el espacio disponible (ancho o alto, lo que limite). */
 function fitCanvas() {
   const c = document.getElementById('cv');
   if (!c || !c.width) return;
@@ -212,9 +218,100 @@ function fitCanvas() {
   const maxW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const maxH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const ratio = c.width / c.height;
-  const w = Math.min(maxW, maxH * ratio);
+  const w = Math.max(50, Math.min(maxW, maxH * ratio));
   wrapEl.style.width = Math.floor(w) + 'px';
   wrapEl.style.height = Math.floor(w / ratio) + 'px';
+  c.style.width = Math.floor(w) + 'px';
+  c.style.height = Math.floor(w / ratio) + 'px';
+  applyView();
+}
+
+function applyView() {
+  const c = document.getElementById('cv');
+  if (!c) return;
+  const W = c.parentElement.clientWidth, H = c.parentElement.clientHeight;
+  view.z = Math.max(1, Math.min(ZMAX, view.z));
+  view.x = Math.min(0, Math.max(W - W * view.z, view.x));
+  view.y = Math.min(0, Math.max(H - H * view.z, view.y));
+  c.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.z + ')';
+  const zoomed = view.z > 1.01;
+  const zo = app.querySelector('.zoom-only');
+  if (zo && zo.hidden === zoomed) {
+    zo.hidden = !zoomed;
+    if (!zoomed && tool === 'move') selectTool(curBlank ? 'pencil' : 'bucket');
+  }
+}
+function zoomAt(cx, cy, z) {
+  const nz = Math.max(1, Math.min(ZMAX, z));
+  view.x = cx - (cx - view.x) * (nz / view.z);
+  view.y = cy - (cy - view.y) * (nz / view.z);
+  view.z = nz;
+  applyView();
+}
+
+function bindGestures() {
+  const c = document.getElementById('cv');
+  const wrapEl = c.parentElement;
+  const touches = new Map();
+  let pinch = null, pan = null;
+  const local = function (e) { const r = wrapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  wrapEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, local(e));
+      if (touches.size >= 2) {
+        painter.gesture = true;
+        painter.cancelStroke();
+        const pts = Array.from(touches.values());
+        pinch = { d: Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) || 1, cx: (pts[0][0] + pts[1][0]) / 2, cy: (pts[0][1] + pts[1][1]) / 2, z: view.z, x: view.x, y: view.y };
+      }
+    }
+    if ((tool === 'move' && view.z > 1.01 && e.pointerType !== 'touch') || e.button === 1 || (tool === 'move' && e.pointerType === 'touch' && touches.size === 1)) {
+      pan = { id: e.pointerId, p: local(e), x: view.x, y: view.y };
+      try { wrapEl.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+      e.preventDefault();
+    }
+  });
+  wrapEl.addEventListener('pointermove', function (e) {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, local(e));
+    if (pinch && touches.size >= 2) {
+      const pts = Array.from(touches.values());
+      const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) || 1;
+      const cx = (pts[0][0] + pts[1][0]) / 2, cy = (pts[0][1] + pts[1][1]) / 2;
+      const nz = Math.max(1, Math.min(ZMAX, pinch.z * d / pinch.d));
+      view.z = nz;
+      view.x = cx - (pinch.cx - pinch.x) * (nz / pinch.z);
+      view.y = cy - (pinch.cy - pinch.y) * (nz / pinch.z);
+      applyView();
+      return;
+    }
+    if (pan && e.pointerId === pan.id) {
+      const p = local(e);
+      view.x = pan.x + p[0] - pan.p[0];
+      view.y = pan.y + p[1] - pan.p[1];
+      applyView();
+    }
+  });
+  const up = function (e) {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+    if (touches.size === 0) painter.gesture = false;
+    if (pan && pan.id === e.pointerId) pan = null;
+  };
+  wrapEl.addEventListener('pointerup', up);
+  wrapEl.addEventListener('pointercancel', up);
+  wrapEl.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const p = local(e);
+    zoomAt(p[0], p[1], view.z * Math.exp(-e.deltaY * 0.0018));
+  }, { passive: false });
+}
+
+function selectTool(t) {
+  tool = t;
+  painter.setTool(t);
+  const root = app.querySelector('.paint');
+  root.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === t); });
+  root.querySelector('.sizes').hidden = t === 'bucket' || t === 'move';
 }
 
 function setColor(c) {
@@ -225,7 +322,7 @@ function setColor(c) {
   if (!root) return;
   root.querySelector('.current').style.setProperty('--sw', c);
   root.querySelectorAll('.palette-bar .sw').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-color') === c); });
-  if (tool === 'eraser' || tool === 'move') root.querySelector('[data-tool="' + (curBlank ? 'pencil' : 'bucket') + '"]').click();
+  if (tool === 'eraser' || tool === 'move') selectTool(curBlank ? 'pencil' : 'bucket');
 }
 
 function openSheet() {
@@ -241,16 +338,31 @@ function openSheet() {
   picker.onchange = function () { setColor(picker.value.toUpperCase()); close(); };
 }
 
+function openMenu(anchor) {
+  const old = document.querySelector('.pmenu');
+  if (old) { old.remove(); return; }
+  const m = document.createElement('div');
+  m.className = 'pmenu';
+  m.innerHTML = '<button data-m="save">' + ICON.save + 'Guardar imagen</button><button data-m="print">' + ICON.print + 'Imprimir</button>' +
+    '<button data-m="clear" class="danger">' + ICON.trash + 'Empezar de nuevo</button>';
+  document.body.appendChild(m);
+  const r = anchor.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + 'px';
+  m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+  const close = function () { m.remove(); document.removeEventListener('pointerdown', outside, true); };
+  const outside = function (e) { if (!m.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) close(); };
+  setTimeout(function () { document.addEventListener('pointerdown', outside, true); });
+  m.querySelector('[data-m="save"]').onclick = function () { close(); downloadImage(); };
+  m.querySelector('[data-m="print"]').onclick = function () { close(); printImages([painter.canvas.toDataURL('image/png')], 'Mi dibujo'); };
+  m.querySelector('[data-m="clear"]').onclick = function () {
+    close();
+    if (confirm('¿Borrar todos los colores de este dibujo? (Puedes deshacerlo con "Deshacer").')) painter.clearAll();
+  };
+}
+
 function bindPaintUI() {
   const root = app.querySelector('.paint');
-  root.querySelectorAll('[data-tool]').forEach(function (btn) {
-    btn.onclick = function () {
-      tool = btn.getAttribute('data-tool');
-      painter.setTool(tool);
-      root.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b === btn); });
-      root.querySelector('.sizes').hidden = tool === 'bucket' || tool === 'move';
-    };
-  });
+  root.querySelectorAll('[data-tool]').forEach(function (btn) { btn.onclick = function () { selectTool(btn.getAttribute('data-tool')); }; });
   root.querySelectorAll('[data-size]').forEach(function (btn) {
     btn.onclick = function () {
       size = Number(btn.getAttribute('data-size')); painter.size = size;
@@ -260,20 +372,9 @@ function bindPaintUI() {
   root.querySelectorAll('.palette-bar [data-color]').forEach(function (btn) { btn.onclick = function () { setColor(btn.getAttribute('data-color')); }; });
   root.querySelector('[data-act="more"]').onclick = openSheet;
   root.querySelector('[data-act="undo"]').onclick = function () { painter.undoLast(); };
-  const zoomTo = function (i) {
-    zoomIdx = Math.max(0, Math.min(ZOOMS.length - 1, i));
-    painter.setZoom(ZOOMS[zoomIdx]);
-    root.querySelector('.tool-move').hidden = zoomIdx === 0;
-    if (zoomIdx === 0 && tool === 'move') root.querySelector('[data-tool="bucket"]').click();
-  };
-  root.querySelector('[data-act="zin"]').onclick = function () { zoomTo(zoomIdx + 1); };
-  root.querySelector('[data-act="zout"]').onclick = function () { zoomTo(zoomIdx - 1); };
-  root.querySelector('[data-act="clear"]').onclick = function () {
-    if (!confirm('¿Borrar todos los colores de este dibujo? (Puedes deshacerlo con "Deshacer").')) return;
-    painter.clearAll();
-  };
-  root.querySelector('[data-act="save"]').onclick = downloadImage;
-  root.querySelector('[data-act="print"]').onclick = function () { printImages([painter.canvas.toDataURL('image/png')], 'Mi dibujo'); };
+  root.querySelector('[data-act="fit"]').onclick = function () { view = { z: 1, x: 0, y: 0 }; applyView(); };
+  const mb = root.querySelector('[data-act="menu"]');
+  mb.onclick = function () { openMenu(mb); };
 }
 
 async function downloadImage() {
@@ -314,7 +415,7 @@ function logoSVG() {
 /* ---------------- Router ---------------- */
 async function route() {
   if (painter) { await saveNow(); painter = null; paintKey = null; }
-  document.querySelectorAll('.sheet-holder').forEach(function (s) { s.remove(); });
+  document.querySelectorAll('.sheet-holder, .pmenu').forEach(function (s) { s.remove(); });
   window.scrollTo(0, 0);
   const parts = (location.hash || '#/').slice(2).split('/').map(decodeURIComponent);
   document.body.classList.toggle('painting', parts[0] === 'pintar');

@@ -145,7 +145,6 @@ export class Painter {
     this.tool = 'bucket';
     this.color = '#FFD54F';
     this.size = 2; // 1 fino, 2 medio, 3 grueso
-    this.zoom = 1;
     this.undo = [];
     this.onChange = (opts && opts.onChange) || function () {};
     this.onUndoState = (opts && opts.onUndoState) || function () {};
@@ -178,7 +177,6 @@ export class Painter {
     }
     this.undo = [];
     this.onUndoState(false);
-    this.applyZoom();
   }
 
   /* Láminas con fondo "cuadriculado" horneado: se pinta el fondo de blanco desde los bordes. */
@@ -215,16 +213,7 @@ export class Painter {
 
   setTool(t) {
     this.tool = t;
-    this.canvas.style.touchAction = t === 'pencil' || t === 'eraser' ? 'none' : 'manipulation';
     this.canvas.style.cursor = t === 'move' ? 'grab' : 'crosshair';
-  }
-
-  setZoom(z) { this.zoom = z; this.applyZoom(); }
-
-  applyZoom() {
-    this.canvas.style.width = (this.zoom * 100) + '%';
-    const wrap = this.canvas.parentElement;
-    if (wrap) wrap.classList.toggle('zoomed', this.zoom > 1);
   }
 
   brush() {
@@ -278,37 +267,57 @@ export class Painter {
     ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   }
 
+  /* Un segundo dedo (pellizco para hacer zoom) anula el trazo que empezó el primero. */
+  cancelStroke() {
+    this._tap = null;
+    if (this._drawing) {
+      this._drawing = false;
+      const snap = this.undo.pop();
+      if (snap) this.ctx.putImageData(snap, 0, 0);
+      this.onUndoState(this.undo.length > 0);
+    }
+  }
+
+  _fill(p) {
+    const c = this.canvas;
+    const s = nearestOpen(p[0], p[1], this.wall, c.width, c.height);
+    if (!s) return;
+    const snap = this.ctx.getImageData(0, 0, c.width, c.height);
+    if (floodFill(this.ctx, s[0], s[1], hexToRgb(this.color), this.wall)) {
+      this.undo.push(snap);
+      if (this.undo.length > UNDO_MAX) this.undo.shift();
+      this.onUndoState(true);
+      this.onChange();
+    }
+  }
+
   _bind() {
     const c = this.canvas;
-    let drawing = false, lx = 0, ly = 0, pid = null;
+    let lx = 0, ly = 0, pid = null;
     const self = this;
+    this.gesture = false; // lo activa main.js mientras hay pellizco o arrastre de la vista
+    this._drawing = false;
     c.addEventListener('pointerdown', function (e) {
-      if (!c.width || !self.base || self.tool === 'move') return;
+      if (!c.width || !self.base || self.gesture || self.tool === 'move') return;
       if (e.button !== undefined && e.button > 0) return;
-      const p = self._xy(e);
       if (self.tool === 'bucket') {
-        const s = nearestOpen(p[0], p[1], self.wall, c.width, c.height);
-        if (!s) return;
-        const snap = self.ctx.getImageData(0, 0, c.width, c.height);
-        if (floodFill(self.ctx, s[0], s[1], hexToRgb(self.color), self.wall)) {
-          self.undo.push(snap);
-          if (self.undo.length > UNDO_MAX) self.undo.shift();
-          self.onUndoState(true);
-          self.onChange();
-        }
+        /* El balde pinta al soltar (si el dedo no se movió): así un pellizco no rellena nada. */
+        self._tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
         return;
       }
-      if (drawing) return; // un segundo dedo no dibuja
+      if (self._drawing) return;
       e.preventDefault();
+      const p = self._xy(e);
       self._pushUndo();
-      drawing = true; pid = e.pointerId;
+      self._drawing = true; pid = e.pointerId;
       lx = p[0]; ly = p[1];
       if (self.tool === 'eraser') self._erase(lx, ly, lx, ly, self.brush() / 2);
       else self._line(lx, ly, lx, ly);
       try { c.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
     });
     c.addEventListener('pointermove', function (e) {
-      if (!drawing || e.pointerId !== pid) return;
+      if (self._tap && self._tap.id === e.pointerId && Math.hypot(e.clientX - self._tap.x, e.clientY - self._tap.y) > 12) self._tap = null;
+      if (!self._drawing || e.pointerId !== pid || self.gesture) return;
       e.preventDefault();
       const p = self._xy(e);
       if (self.tool === 'eraser') self._erase(lx, ly, p[0], p[1], self.brush() / 2);
@@ -316,14 +325,19 @@ export class Painter {
       lx = p[0]; ly = p[1];
     });
     const end = function (e) {
-      if (!drawing || (e && e.pointerId !== undefined && e.pointerId !== pid)) return;
-      drawing = false; pid = null;
+      if (self._tap && e && e.type === 'pointerup' && e.pointerId === self._tap.id && !self.gesture) {
+        const t = self._tap; self._tap = null;
+        self._fill(self._xy({ clientX: t.x, clientY: t.y }));
+        return;
+      }
+      if (e && e.type !== 'pointerup') self._tap = null;
+      if (!self._drawing || (e && e.pointerId !== undefined && e.pointerId !== pid)) return;
+      self._drawing = false; pid = null;
       self.onChange();
     };
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
     c.addEventListener('lostpointercapture', end);
-    window.addEventListener('pointerup', end);
     window.addEventListener('blur', function () { end(); });
   }
 }

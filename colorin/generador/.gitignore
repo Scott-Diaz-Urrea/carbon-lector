@@ -1,0 +1,7 @@
+# Clave de la API (nunca subir)
+.env
+# Imágenes de trabajo: solo se publican las limpias en ../img/laminas
+entrada/
+originales/
+revisar/
+prompts.txt

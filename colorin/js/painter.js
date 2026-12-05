@@ -42,6 +42,41 @@ function buildWallMask(ctx, w, h) {
   return mask; // 1 = línea, 2 = anillo claro pegado a la línea
 }
 
+/* Huecos diminutos dentro de la línea: píxeles claros encerrados por la línea que no
+   tocan ninguna zona pintable de verdad (o zonas de menos de 6 píxeles, imposibles de
+   tocar a propósito). Ningún balde llega a ellos y se veían como puntos blancos sueltos
+   en medio del color; se vuelven parte de la línea. */
+function sealPockets(ctx, wall, w, h) {
+  const n = w * h, seen = new Uint8Array(n), stack = [], comp = [];
+  const region = new Int32Array(n); // zona a la que pertenece cada píxel que no es línea
+  let rid = 0;
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  let changed = false;
+  for (let p = 0; p < n; p++) {
+    if (wall[p] === 1 || seen[p]) continue;
+    comp.length = 0; stack.length = 0; stack.push(p); seen[p] = 1;
+    let open = 0;
+    while (stack.length) {
+      const q = stack.pop(); comp.push(q);
+      if (!wall[q]) open++;
+      const x = q % w;
+      if (x > 0 && wall[q - 1] !== 1 && !seen[q - 1]) { seen[q - 1] = 1; stack.push(q - 1); }
+      if (x < w - 1 && wall[q + 1] !== 1 && !seen[q + 1]) { seen[q + 1] = 1; stack.push(q + 1); }
+      if (q >= w && wall[q - w] !== 1 && !seen[q - w]) { seen[q - w] = 1; stack.push(q - w); }
+      if (q < n - w && wall[q + w] !== 1 && !seen[q + w]) { seen[q + w] = 1; stack.push(q + w); }
+    }
+    if (open < 6) {
+      for (const q of comp) { const i = q * 4; d[i] = d[i + 1] = d[i + 2] = 20; d[i + 3] = 255; wall[q] = 1; }
+      changed = true;
+    } else {
+      rid++;
+      for (const q of comp) region[q] = rid;
+    }
+  }
+  if (changed) ctx.putImageData(img, 0, 0);
+  return region;
+}
+
 /* Algunas láminas (paisajes reales) no tienen un horizonte continuo: cielo y pasto
    quedan conectados. Se rastrea la altura de las lomitas ya dibujadas y se unen con
    una curva suave, para que cielo y piso se pinten por separado. */
@@ -99,7 +134,7 @@ function nearestOpen(x, y, wall, w, h) {
 }
 
 /* Relleno con pila explícita (nunca recursivo). Devuelve true si pintó algo. */
-function floodFill(ctx, sx, sy, rgb, wall) {
+function floodFill(ctx, sx, sy, rgb, wall, region) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
@@ -121,18 +156,19 @@ function floodFill(ctx, sx, sy, rgb, wall) {
     d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
     stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
   }
-  /* Los píxeles de la pared pegados a la zona (borde suavizado de la línea) también
-     se tiñen si son claros, para que no quede un halo blanco entre color y línea. */
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const v = y * w + x;
-      if (wall[v] !== 2 || seen[v]) continue;
-      if (!((x > 0 && seen[v - 1]) || (x < w - 1 && seen[v + 1]) || (y > 0 && seen[v - w]) || (y < h - 1 && seen[v + w]))) continue;
-      const i = v * 4;
-      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
-      const wasTarget = Math.abs(d[i] - tR) + Math.abs(d[i + 1] - tG) + Math.abs(d[i + 2] - tB) < 40;
-      if (lum > 200 || wasTarget) { d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; }
-    }
+  /* Los píxeles claros del borde de la línea (anillo, wall=2) de ESTA zona también se
+     tiñen, para que no quede un halo ni puntos blancos entre el color y la línea (en
+     puntas angostas, como las chispas de un helado, el anillo puede quedar lejos del
+     relleno). `region` dice a qué zona pertenece cada píxel, así nunca se tiñe el borde
+     de la zona vecina. */
+  const rid = region ? region[sy * w + sx] : 0;
+  for (let v = 0; v < w * h; v++) {
+    if (wall[v] !== 2 || seen[v]) continue;
+    if (rid ? region[v] !== rid : !((v % w > 0 && seen[v - 1]) || (v % w < w - 1 && seen[v + 1]) || (v >= w && seen[v - w]) || (v < w * h - w && seen[v + w]))) continue;
+    const i = v * 4;
+    const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+    const wasTarget = Math.abs(d[i] - tR) + Math.abs(d[i + 1] - tG) + Math.abs(d[i + 2] - tB) < 40;
+    if (lum > 200 || wasTarget) { d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; }
   }
   ctx.putImageData(img, 0, 0);
   return true;
@@ -163,6 +199,7 @@ export class Painter {
     ctx.drawImage(img, 0, 0, c.width, c.height);
     if (synthHorizon) drawSyntheticHorizon(ctx, c.width, c.height);
     this.wall = buildWallMask(ctx, c.width, c.height);
+    this.region = sealPockets(ctx, this.wall, c.width, c.height);
     this._whiteBackground();
     this.base = document.createElement('canvas');
     this.base.width = c.width; this.base.height = c.height;
@@ -185,7 +222,7 @@ export class Painter {
     const seeds = [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2], [w >> 1, 1], [w >> 1, h - 2], [1, h >> 1], [w - 2, h >> 1]];
     for (const s of seeds) {
       const p = nearestOpen(s[0], s[1], this.wall, w, h);
-      if (p) floodFill(this.ctx, p[0], p[1], [255, 255, 255], this.wall);
+      if (p) floodFill(this.ctx, p[0], p[1], [255, 255, 255], this.wall, this.region);
     }
   }
 
@@ -283,7 +320,7 @@ export class Painter {
     const s = nearestOpen(p[0], p[1], this.wall, c.width, c.height);
     if (!s) return;
     const snap = this.ctx.getImageData(0, 0, c.width, c.height);
-    if (floodFill(this.ctx, s[0], s[1], hexToRgb(this.color), this.wall)) {
+    if (floodFill(this.ctx, s[0], s[1], hexToRgb(this.color), this.wall, this.region)) {
       this.undo.push(snap);
       if (this.undo.length > UNDO_MAX) this.undo.shift();
       this.onUndoState(true);

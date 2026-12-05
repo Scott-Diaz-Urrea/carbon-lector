@@ -70,10 +70,10 @@ def slug(texto):
 def titulo(tema):
     t = re.sub(r'^(un|una|unos|unas|el|la|los|las)\s+', '', tema.strip(), flags=re.I)
     t = t[0].upper() + t[1:]
-    if len(t) > 32:
-        t = t[:33].rsplit(' ', 1)[0]
+    if len(t) > 34:
+        t = t[:35].rsplit(' ', 1)[0]
         while True:
-            n = re.sub(r'\s+(de|con|y|en|a|al|del|la|el|los|las|un|una|sobre|entre|rodeado|rodeada|cerca)$', '', t)
+            n = re.sub(r'\s+(de|con|y|en|a|al|del|la|el|los|las|un|una|su|sus|sobre|entre|rodeado|rodeada|cerca|\w+ando|\w+iendo|\w+endo)$', '', t)
             if n == t:
                 break
             t = n
@@ -101,6 +101,9 @@ def cargar_catalogo():
 
 def guardar_catalogo(cat):
     cat.sort(key=lambda e: (e['book'], e['orden']))
+    for e in cat:
+        if e.get('tema'):
+            e['title'] = titulo(e['tema'])
     CATALOGO.write_text(json.dumps(cat, ensure_ascii=False, indent=2), encoding='utf-8')
     lineas = ['/* ARCHIVO GENERADO por generador/generar.py: no editar a mano.',
               '   Láminas incluidas en los libros (además de las de books.js). */',
@@ -341,16 +344,29 @@ def cmd_procesar(a):
         return
     temas_por_slug = {(l, slug(t)): (i, t) for l in temas['libros'] for i, t in enumerate(temas['libros'][l]['temas'])}
     n = 0
-    for archivo in sorted(ENTRADA.glob('*/*')):
-        if archivo.suffix.lower() not in ('.png', '.jpg', '.jpeg', '.webp'):
-            continue
+    archivos = [f for f in sorted(ENTRADA.glob('*/*')) if f.is_file() and f.parent.name != '_procesadas']
+    if not archivos:
+        print('No encontré imágenes en generador/entrada/<libro>/. Guarda ahí las imágenes descargadas.')
+        return
+    for archivo in archivos:
         libro, nombre = archivo.parent.name, slug(archivo.stem.replace('-', ' '))
         if libro not in temas['libros']:
             print('  ?? carpeta de libro desconocida: ' + libro)
             continue
-        orden, tema = temas_por_slug.get((libro, nombre), (999, archivo.stem.replace('-', ' ')))
+        try:
+            img = Image.open(archivo)
+            img.load()
+        except Exception:
+            print('  ?? %s/%s no es una imagen que se pueda leer, la salto' % (libro, archivo.name))
+            continue
+        if (libro, nombre) in temas_por_slug:
+            orden, tema = temas_por_slug[(libro, nombre)]
+        else:
+            orden, tema = 999, re.sub(r'[-_]+', ' ', archivo.stem).strip()
+            print('  aviso: "%s" no coincide con ningún tema de prompts.txt; se usará ese nombre como título.' % archivo.name)
+            print('         Renómbrala con el NOMBRE que aparece en prompts.txt para que quede con su título.')
         print('%s / %s' % (libro, archivo.name))
-        ok = agregar(cat, libro, orden, tema, Image.open(archivo), a.nivel, a.forzar)
+        ok = agregar(cat, libro, orden, tema, img, a.nivel, a.forzar)
         if ok:
             n += 1
             hecho = ENTRADA / '_procesadas' / libro

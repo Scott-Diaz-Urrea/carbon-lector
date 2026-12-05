@@ -32,8 +32,10 @@ function tx(store, mode, fn) {
 }
 
 export function keyOf(bookId, pageId) { return bookId + '/' + pageId; }
-export function getPainting(key) { return tx(PINT, 'readonly', function (s) { return s.get(key); }).then(function (v) { return v ? v.blob : null; }).catch(function () { return null; }); }
-export function putPainting(key, blob) { return tx(PINT, 'readwrite', function (s) { return s.put({ blob: blob, at: Date.now() }, key); }).catch(function () {}); }
+export function getPainting(key) { return getPaintingRec(key).then(function (v) { return v ? v.blob : null; }); }
+/* {blob, at, sig}: sig = firma de las líneas de la lámina con que se pintó (ver Painter.sig). */
+export function getPaintingRec(key) { return tx(PINT, 'readonly', function (s) { return s.get(key); }).then(function (v) { return v || null; }).catch(function () { return null; }); }
+export function putPainting(key, blob, sig) { return tx(PINT, 'readwrite', function (s) { return s.put({ blob: blob, at: Date.now(), sig: sig || '' }, key); }).catch(function () {}); }
 export function deletePainting(key) { return tx(PINT, 'readwrite', function (s) { return s.delete(key); }).catch(function () {}); }
 export function allKeys() { return tx(PINT, 'readonly', function (s) { return s.getAllKeys(); }).then(function (k) { return k || []; }).catch(function () { return []; }); }
 

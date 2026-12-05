@@ -35,7 +35,7 @@
       ]
     },
     "numeros": {
-      "estilo": "Lámina de colorear por números: cada zona cerrada lleva un número grande y legible del 1 al 10 en su centro, en negro. Clave: 1 amarillo, 2 celeste, 3 rosado, 4 naranjo, 5 verde, 6 café, 7 morado, 8 rojo, 9 azul, 10 gris. Zonas grandes. Solo líneas y números, sin leyenda.",
+      "estilo": "Lámina para colorear por números, pero SIN NINGÚN NÚMERO dibujado (los números se agregan después). Zonas cerradas medianas y grandes, bien separadas, con espacio para escribir un número dentro de cada una. Solo líneas, sin texto ni leyenda.",
       "temas": [
         "un caracol con caparazón en espiral y una bandera de tres franjas",
         "un pez tropical con escamas grandes",

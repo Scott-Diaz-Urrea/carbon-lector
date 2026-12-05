@@ -48,6 +48,30 @@ y hace la revisión más rápida). Todos los comandos se ejecutan en esta carpet
 - `python generar.py procesar --solo-revisar imagen.png`: revisa una imagen sin agregarla.
 - `--nivel 0..100` en procesar/generar: más alto limpia más (útil si quedan manchas).
 
+## Colorear por números
+
+Las láminas de este libro se piden a Gemini **sin números** (ya está así en el prompt) y
+los números se ponen después, zona por zona, para que el dibujo pintado se vea bien:
+
+1. Procésala como cualquier otra (`python generar.py procesar`).
+2. Crea el mapa de zonas:
+   ```
+   python generar.py numerar <nombre-de-la-lamina>
+   ```
+   Se crean `numerar/<nombre>_zonas.png` (cada zona con su número de zona en rojo) y
+   `numerar/<nombre>.json`.
+3. Llena el `.json`: en `"zonas"`, cada número de zona con el número de color que debe
+   llevar (`"12": 4` = la zona 12 se pinta naranjo); en `"sin_numero"`, las zonas que
+   quedan en blanco (ojos, brillos, nubes). Clave: 1 amarillo, 2 celeste, 3 rosado,
+   4 naranjo, 5 verde, 6 café, 7 morado, 8 rojo, 9 azul, 10 gris. (Claude puede hacer
+   este paso: pídele "numera la lámina X".)
+4. Vuelve a ejecutar `python generar.py numerar <nombre>`: crea `numerar/<nombre>_vista.png`,
+   la lámina pintada con la clave (lo que falta asignar sale en magenta), y publica la
+   lámina con los números escritos. Las zonas muy chicas quedan sin número, para pintar libre.
+
+`numerar/` guarda la versión sin números y el mapa de cada lámina, así se puede cambiar
+un color y volver a publicar. Necesita `scipy` (`pip install scipy`).
+
 ## Agregar temas
 
 Edita `temas.json`: cada línea de `temas` es una lámina. El generador solo crea las que

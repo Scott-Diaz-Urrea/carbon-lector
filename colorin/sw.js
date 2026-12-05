@@ -1,7 +1,7 @@
 /* Service worker de Colorín: instalar como app y usarla sin internet.
    Red primero (las actualizaciones llegan solas) y, sin red, lo último guardado.
    Para forzar una descarga nueva en todos los dispositivos, subir VERSION. */
-const VERSION = 'colorin-v6';
+const VERSION = 'colorin-v7';
 const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/main.js', 'js/painter.js', 'js/books.js', 'js/store.js', 'js/palette.js', 'js/importer.js', 'js/catalogo.js'];
 

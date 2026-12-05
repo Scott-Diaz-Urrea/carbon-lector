@@ -2,7 +2,7 @@
    del celular funciona solo): #/  ·  #/libro/<id>  ·  #/pintar/<libro>/<página> */
 import { BOOKS, bookById, bookPages, pageSrc } from './books.js';
 import { Painter } from './painter.js';
-import { keyOf, getPainting, putPainting, deletePainting, allKeys, askPersist, allLaminas, putLamina, deleteLamina } from './store.js';
+import { keyOf, getPainting, getPaintingRec, putPainting, deletePainting, allKeys, askPersist, allLaminas, putLamina, deleteLamina } from './store.js';
 import { barHTML, sheetHTML, pushRecent } from './palette.js';
 import { readSource, cleanLines } from './importer.js';
 
@@ -45,7 +45,7 @@ async function saveNow() {
   clearTimeout(saveTimer); saveTimer = null;
   if (!painter || !paintKey || !painter.base) return;
   const blob = await painter.toBlob();
-  if (blob) await putPainting(paintKey, blob);
+  if (blob) await putPainting(paintKey, blob, painter.sig);
 }
 
 /* ---------------- Inicio ---------------- */
@@ -205,8 +205,8 @@ async function renderPaint(b, pages, idx) {
     onUndoState: function (on) { const u = app.querySelector('[data-act="undo"]'); if (u) u.disabled = !on; },
   });
   painter.color = color; painter.size = size; painter.setTool(tool);
-  const saved = await getPainting(paintKey);
-  try { await painter.load(pageSrc(p), saved, !!p.horizon); } catch (e) { toast('No se pudo abrir el dibujo'); }
+  const rec = await getPaintingRec(paintKey);
+  try { await painter.load(pageSrc(p), rec && rec.blob, !!p.horizon, rec && rec.sig); } catch (e) { toast('No se pudo abrir el dibujo'); }
   const ld = app.querySelector('.loading'); if (ld) ld.remove();
   fitCanvas();
   bindPaintUI();

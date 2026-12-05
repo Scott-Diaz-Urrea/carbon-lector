@@ -41,15 +41,16 @@ bufanda · tortuga con caparazón de flores · búho en una rama con la luna.
 
 ## Colorear por números
 
-Usa el prompt base y agrega:
+Pide la lámina **sin números**: cuando Gemini los pone, los reparte sin pensar en cómo
+se verá pintada (nubes amarillas, escamas de todos colores). Usa el prompt base y agrega:
 
 ```
-Lámina de colorear por números: cada zona cerrada lleva un número grande y legible
-(del 1 al 10) en su centro, en negro. Usa esta clave de colores:
+Lámina para colorear por números, pero SIN NINGÚN NÚMERO dibujado. Zonas cerradas
+medianas y grandes, bien separadas, con espacio para escribir un número dentro de
+cada una. Solo líneas, sin texto ni leyenda.
+```
+
+Los números se ponen después con `python generar.py numerar <lámina>` (ver
+`generador/LEEME.md`), eligiendo para cada zona un color de la clave de la app:
 1 amarillo, 2 celeste, 3 rosado, 4 naranjo, 5 verde, 6 café, 7 morado, 8 rojo,
-9 azul, 10 gris. No pintes la lámina: solo líneas y números. Sin leyenda.
-```
-
-Agrégala al libro **Colorear por números**: la paleta de ese libro muestra los mismos
-números con esos colores. Si la imagen viene pintada, igual sirve: el importador quita
-el color y deja solo las líneas y los números.
+9 azul, 10 gris.

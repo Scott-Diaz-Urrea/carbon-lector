@@ -21,6 +21,8 @@ const ICON = {
   left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
   dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  zin: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>',
+  zout: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/></svg>',
   fit: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
 };
 
@@ -190,9 +192,11 @@ async function renderPaint(b, pages, idx) {
     '<nav class="ptools">' + toolBtn('bucket', 'Balde') + toolBtn('pencil', 'Lápiz') + toolBtn('eraser', 'Borrador') +
     '<div class="sizes"' + (tool === 'bucket' ? ' hidden' : '') + '>' + [1, 2, 3].map(function (s) { return '<button class="size' + (s === size ? ' on' : '') + '" data-size="' + s + '" aria-label="Grosor ' + s + '"><i style="width:' + (4 + s * 5) + 'px;height:' + (4 + s * 5) + 'px"></i></button>'; }).join('') + '</div>' +
     '<button class="tool" data-act="undo" disabled aria-label="Deshacer">' + ICON.undo + '<span>Deshacer</span></button>' +
+    '<button class="tool" data-act="zin" aria-label="Acercar">' + ICON.zin + '<span>Acercar</span></button>' +
+    '<button class="tool" data-act="zout" disabled aria-label="Alejar">' + ICON.zout + '<span>Alejar</span></button>' +
     '<span class="zoom-only" hidden>' + toolBtn('move', 'Mover') + '<button class="tool" data-act="fit" aria-label="Ver todo el dibujo">' + ICON.fit + '<span>Ver todo</span></button></span></nav>' +
     '<div class="stage"><div class="canvas-wrap"><canvas id="cv"></canvas><div class="loading">Cargando…</div></div>' +
-    '<div class="hint">Pellizca con dos dedos para acercar</div></div>' +
+    '<div class="hint">Pellizca con dos dedos o usa la lupa para acercar</div></div>' +
     barHTML(color, !!b.numbered) + '</div>';
 
   const canvas = document.getElementById('cv');
@@ -235,6 +239,9 @@ function applyView() {
   view.y = Math.min(0, Math.max(H - H * view.z, view.y));
   c.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.z + ')';
   const zoomed = view.z > 1.01;
+  const zout = app.querySelector('[data-act="zout"]'), zin = app.querySelector('[data-act="zin"]');
+  if (zout) zout.disabled = !zoomed;
+  if (zin) zin.disabled = view.z >= ZMAX - 0.01;
   const zo = app.querySelector('.zoom-only');
   if (zo && zo.hidden === zoomed) {
     zo.hidden = !zoomed;
@@ -372,6 +379,13 @@ function bindPaintUI() {
   root.querySelectorAll('.palette-bar [data-color]').forEach(function (btn) { btn.onclick = function () { setColor(btn.getAttribute('data-color')); }; });
   root.querySelector('[data-act="more"]').onclick = openSheet;
   root.querySelector('[data-act="undo"]').onclick = function () { painter.undoLast(); };
+  /* Acercar/alejar hacia el centro de lo que se ve en pantalla. */
+  const step = function (f) {
+    const w = document.getElementById('cv').parentElement;
+    zoomAt(w.clientWidth / 2, w.clientHeight / 2, view.z * f);
+  };
+  root.querySelector('[data-act="zin"]').onclick = function () { step(1.5); };
+  root.querySelector('[data-act="zout"]').onclick = function () { step(1 / 1.5); };
   root.querySelector('[data-act="fit"]').onclick = function () { view = { z: 1, x: 0, y: 0 }; applyView(); };
   const mb = root.querySelector('[data-act="menu"]');
   mb.onclick = function () { openMenu(mb); };

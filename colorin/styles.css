@@ -166,7 +166,8 @@ body.painting { overflow: hidden; }
 }
 /* Celular vertical angosto. */
 @media (orientation: portrait) and (max-width: 420px) {
-  .tool { min-width: 58px; padding: 7px 6px 5px; font-size: 11px; }
+  .ptools { gap: 4px; padding: 4px 6px; }
+  .tool { min-width: 54px; padding: 7px 4px 5px; font-size: 10.5px; }
   .tool svg { width: 24px; height: 24px; }
   .size { width: 34px; }
   .palette-bar { margin: 4px 8px 8px; padding: 6px 8px; gap: 8px; }

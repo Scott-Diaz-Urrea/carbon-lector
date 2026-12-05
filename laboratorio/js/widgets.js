@@ -1,0 +1,280 @@
+/* Widgets genéricos de interacción. Cada paso de una práctica declara un `widget`
+   con un `type`; aquí vive la mecánica, reutilizable por cualquier práctica futura.
+
+   Contrato: run(step, ctx, mode, host, done)
+   - host: elemento donde dibujar.
+   - done({ errors:[{sev,msg}], end?:string, goto?:pasoId }) al terminar.
+   - En modo "guiado" los errores se explican y se reintenta (no se registran). */
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const val = (x, ctx) => typeof x === 'function' ? x(ctx) : x;
+function warn(host, msg) {
+  const el = host.querySelector('.wfb'); if (!el) return;
+  el.innerHTML = '<div class="fb fb-bad">' + msg + '</div>';
+}
+const err = (sev, msg) => ({ sev, msg });
+
+/* ---------- tap: una acción simple ---------- */
+function tap(step, ctx, mode, host, done) {
+  const w = step.widget;
+  host.innerHTML = `<p>${w.texto}</p><button class="btn btn-main" data-go>${w.boton}</button>`;
+  host.querySelector('[data-go]').onclick = () => done({ errors: [] });
+}
+
+/* ---------- choice: elegir una opción ---------- */
+function choice(step, ctx, mode, host, done, practica, cfg) {
+  const w = cfg || step.widget;
+  const opts = shuffle(val(w.options, ctx).slice());
+  host.innerHTML = (val(w.intro, ctx) || '') + (w.pregunta ? `<p class="q">${w.pregunta}</p>` : '') +
+    '<div class="opts">' + opts.map((o, i) => `<button class="opt" data-i="${i}">${o.label}</button>`).join('') + '</div><div class="wfb"></div>';
+  host.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.i];
+    if (!o.ok && mode === 'guiado') { b.classList.add('bad'); b.disabled = true; warn(host, o.msg); return; }
+    if (o.effect) o.effect(ctx);
+    done({ errors: o.ok ? [] : [err(o.sev || 'menor', o.msg)], end: o.end });
+  });
+}
+
+/* ---------- quiz: varias preguntas seguidas ---------- */
+function quiz(step, ctx, mode, host, done) {
+  const preguntas = step.widget.preguntas.map(p => val(p, ctx));
+  const errors = []; let i = 0;
+  const next = () => {
+    if (i >= preguntas.length) return done({ errors });
+    const p = preguntas[i++];
+    choice(step, ctx, mode, host, r => { errors.push(...r.errors); next(); }, null, p);
+    host.insertAdjacentHTML('afterbegin', `<div class="qnum">Pregunta ${i} de ${preguntas.length}</div>`);
+  };
+  next();
+}
+
+/* ---------- count: invertir el tubo ---------- */
+function count(step, ctx, mode, host, done) {
+  const [min, max] = step.widget.objetivo;
+  let n = 0;
+  host.innerHTML = `
+    <div class="invert"><div class="invert-tube" style="transform:rotate(0deg)">${tubeSVG()}</div></div>
+    <p class="center">Inversiones: <b data-n>0</b>${mode === 'guiado' ? ` · objetivo ${min}–${max - 2}` : ''}</p>
+    <div class="row"><button class="btn btn-main" data-inv>↻ Invertir suavemente</button><button class="btn" data-shake>Agitar con fuerza</button></div>
+    <button class="btn btn-ok" data-done>Listo</button><div class="wfb"></div>`;
+  const tube = host.querySelector('.invert-tube');
+  host.querySelector('[data-inv]').onclick = () => { n++; tube.style.transform = `rotate(${n * 180}deg)`; host.querySelector('[data-n]').textContent = n; };
+  host.querySelector('[data-shake]').onclick = () => {
+    const msg = 'Agitar con fuerza produce hemólisis in vitro y daña los eritrocitos, lo que baja falsamente el resultado. La sangre se mezcla con inversiones suaves.';
+    if (mode === 'guiado') return warn(host, msg);
+    ctx.agitado = true; tube.classList.add('shake'); setTimeout(() => tube.classList.remove('shake'), 500);
+    ctx._shakeErr = err('mayor', msg);
+  };
+  host.querySelector('[data-done]').onclick = () => {
+    const errors = ctx._shakeErr ? [ctx._shakeErr] : []; delete ctx._shakeErr;
+    if (n < min) {
+      const msg = `Solo ${n} ${n === 1 ? 'inversión' : 'inversiones'}: la sangre no queda homogénea y los eritrocitos que sedimentaron no se reparten bien.`;
+      if (mode === 'guiado') return warn(host, msg + ' Sigue invirtiendo.');
+      ctx.sinHomogeneizar = true; ctx.invPocas = n >= 4; errors.push(err(n >= 4 ? 'menor' : 'mayor', msg));
+    }
+    done({ errors });
+  };
+}
+function tubeSVG() {
+  return `<svg viewBox="0 0 40 110"><rect x="10" y="2" width="20" height="14" rx="3" fill="#8E5CC9" stroke="#4B2C7A" stroke-width="2"/>
+    <path d="M12 16 V96 Q12 106 20 106 Q28 106 28 96 V16 Z" fill="#fff" stroke="#556" stroke-width="2"/>
+    <path d="M13.5 34 V96 Q13.5 104.5 20 104.5 Q26.5 104.5 26.5 96 V34 Z" fill="#B3202F"/></svg>`;
+}
+
+/* ---------- hold: llenar el capilar manteniendo presionado ---------- */
+function hold(step, ctx, mode, host, done) {
+  const [lo, hi] = step.widget.objetivo;
+  let level = 0, raf = 0, presses = 0, last = 0;
+  host.innerHTML = `
+    <div class="fill"><div class="fill-glass">${mode === 'guiado' ? `<div class="fill-band" style="left:${lo}%;width:${hi - lo}%"></div>` : ''}
+      <div class="fill-blood" style="width:0%"></div></div>
+      <div class="fill-labels"><span>0</span><span>3/4</span><span>lleno</span></div></div>
+    <p class="center"><b data-lv>0</b> % del capilar</p>
+    <button class="btn btn-main btn-hold" data-hold>Mantén presionado para llenar</button>
+    <div class="row"><button class="btn" data-new>Capilar nuevo</button><button class="btn btn-ok" data-done>Listo</button></div><div class="wfb"></div>`;
+  const blood = host.querySelector('.fill-blood'), lv = host.querySelector('[data-lv]'), btn = host.querySelector('[data-hold]');
+  const draw = () => { blood.style.width = Math.min(100, level) + '%'; lv.textContent = Math.round(Math.min(100, level)); };
+  const tick = (t) => { if (last) level += (t - last) / 1000 * 28; last = t; draw(); if (level < 100) raf = requestAnimationFrame(tick); };
+  const start = (e) => { e.preventDefault(); presses++; last = 0; btn.classList.add('on'); raf = requestAnimationFrame(tick); };
+  const stop = () => { cancelAnimationFrame(raf); btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', start);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  host.querySelector('[data-new]').onclick = () => { level = 0; presses = 0; draw(); host.querySelector('.wfb').innerHTML = ''; };
+  host.querySelector('[data-done]').onclick = () => {
+    const errors = [];
+    if (presses > 1 && level > 0) {
+      const msg = 'Interrumpiste el llenado y lo retomaste: eso deja burbujas de aire en la columna, que alteran la lectura. Usa un capilar nuevo y llénalo de una sola vez.';
+      if (mode === 'guiado') return warn(host, msg);
+      errors.push(err('menor', msg));
+    }
+    if (level < lo) {
+      const msg = `Llenaste solo ${Math.round(level)} %: el llenado insuficiente aparece entre las causas de error de la técnica. Se llena hasta ~3/4.`;
+      if (mode === 'guiado') return warn(host, msg);
+      errors.push(err('menor', msg));
+    } else if (level > hi) {
+      const msg = `Llenaste ${Math.round(Math.min(100, level))} %: sin espacio libre, la sangre se escapa al sellar y ensucia la plastilina. Se llena hasta ~3/4.`;
+      if (mode === 'guiado') return warn(host, msg);
+      errors.push(err('menor', msg));
+    }
+    ctx.llenado = Math.round(Math.min(100, level));
+    done({ errors });
+  };
+}
+
+/* ---------- slots: cargar el rotor ---------- */
+function slots(step, ctx, mode, host, done) {
+  const n = step.widget.n; const used = new Set(); let afuera = true;
+  host.innerHTML = `
+    <div class="rotor-wrap"><svg class="rotor" viewBox="-110 -110 220 220"></svg></div>
+    <p class="center small">Toca una ranura para poner o quitar un capilar (máximo 2: muestra y duplicado).</p>
+    <div class="seg"><span>Extremo sellado:</span><button data-o="1" class="on">Hacia afuera</button><button data-o="0">Hacia el centro</button></div>
+    <button class="btn btn-ok" data-done>Cerrar la tapa</button><div class="wfb"></div>`;
+  const svg = host.querySelector('.rotor');
+  const draw = () => {
+    let h = '<circle r="104" fill="#C9D3DF" stroke="#556" stroke-width="3"/><circle r="26" fill="#9AA8B8" stroke="#556" stroke-width="2"/><circle r="6" fill="#556"/>';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      const x1 = c * 34, y1 = s * 34, x2 = c * 96, y2 = s * 96;
+      h += `<g class="slot" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7D8A99" stroke-width="13" stroke-linecap="round"/>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="24"/>`;
+      if (used.has(i)) {
+        const so = afuera ? 0.86 : 0.14; // posición del sello a lo largo de la ranura
+        const sx = x1 + (x2 - x1) * so, sy = y1 + (y2 - y1) * so;
+        h += `<line x1="${x1 + c * 4}" y1="${y1 + s * 4}" x2="${x2 - c * 4}" y2="${y2 - s * 4}" stroke="#EAF6FF" stroke-width="7" stroke-linecap="round"/>
+          <line x1="${x1 + (x2 - x1) * (afuera ? 0.3 : 0.25)}" y1="${y1 + (y2 - y1) * (afuera ? 0.3 : 0.25)}" x2="${x1 + (x2 - x1) * (afuera ? 0.8 : 0.72)}" y2="${y1 + (y2 - y1) * (afuera ? 0.8 : 0.72)}" stroke="#B3202F" stroke-width="5"/>
+          <circle cx="${sx}" cy="${sy}" r="5" fill="#E8833A"/>`;
+      }
+      h += '</g>';
+    }
+    svg.innerHTML = h;
+    svg.querySelectorAll('.slot').forEach(g => g.onclick = () => {
+      const i = +g.dataset.i;
+      if (used.has(i)) used.delete(i); else if (used.size < 2) used.add(i);
+      draw();
+    });
+  };
+  host.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+    afuera = b.dataset.o === '1';
+    host.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('on', x === b)); draw();
+  });
+  draw();
+  host.querySelector('[data-done]').onclick = () => {
+    const errors = []; const arr = [...used];
+    if (arr.length === 0) return warn(host, 'Todavía no pusiste ningún capilar.');
+    const balanced = arr.length === 2 && Math.abs(arr[0] - arr[1]) === n / 2;
+    if (!balanced) {
+      const msg = arr.length === 1 ? 'Un solo capilar deja el rotor desbalanceado: se procesa en duplicado y cada capilar va enfrente del otro.' : 'Los dos capilares no quedaron en ranuras opuestas: el rotor queda desbalanceado.';
+      if (mode === 'guiado') return warn(host, msg);
+      ctx.desbalance = msg;
+    } else ctx.desbalance = null;
+    if (!afuera) {
+      const msg = 'El extremo sellado va hacia afuera, contra el borde del rotor. Hacia el centro, la fuerza centrífuga empuja la sangre al extremo abierto y se pierde.';
+      if (mode === 'guiado') return warn(host, msg);
+      ctx.alReves = true; errors.push(err('mayor', msg));
+    } else ctx.alReves = false;
+    done({ errors });
+  };
+}
+
+/* ---------- dial: programar la centrífuga ---------- */
+function dial(step, ctx, mode, host, done) {
+  const w = step.widget; const [rmin, rmax] = w.rcf;
+  host.innerHTML = `
+    <div class="panel-cent">
+      <div class="disp"><span data-rpm>8000</span><small>RPM</small></div>
+      <div class="disp"><span data-min>3</span><small>min</small></div>
+    </div>
+    ${mode === 'guiado' ? '<p class="center">Fuerza: <b data-rcf></b> g</p>' : ''}
+    <label class="sl">Velocidad <input type="range" min="3000" max="16000" step="500" value="8000" data-r></label>
+    <label class="sl">Tiempo <input type="range" min="1" max="10" step="1" value="3" data-m></label>
+    <p class="small center">Radio del rotor: ${w.radio} cm · RCF = 1,118 × 10⁻⁵ × r × RPM²</p>
+    <div class="spin-wrap" hidden><div class="spin"></div><p class="center" data-st></p></div>
+    <button class="btn btn-ok" data-go>Iniciar</button><div class="wfb"></div>`;
+  const $ = s => host.querySelector(s);
+  const rcf = () => Math.round(1.118e-5 * w.radio * Math.pow(+$('[data-r]').value, 2));
+  const upd = () => { $('[data-rpm]').textContent = $('[data-r]').value; $('[data-min]').textContent = $('[data-m]').value; if ($('[data-rcf]')) $('[data-rcf]').textContent = rcf().toLocaleString('es-CL'); };
+  $('[data-r]').oninput = upd; $('[data-m]').oninput = upd; upd();
+  $('[data-go]').onclick = () => {
+    const g = rcf(), m = +$('[data-m]').value; const errors = [];
+    if (mode === 'guiado' && (g < rmin || g > rmax || m !== w.minutos)) {
+      return warn(host, `Con ${$('[data-r]').value} RPM y radio ${w.radio} cm la fuerza es ${g.toLocaleString('es-CL')} g. Necesitas ${rmin.toLocaleString('es-CL')}–${rmax.toLocaleString('es-CL')} g durante ${w.minutos} min.`);
+    }
+    $('[data-go]').disabled = true; $('.spin-wrap').hidden = false;
+    if (ctx.desbalance) {
+      $('.spin').classList.add('wobble'); $('[data-st]').innerHTML = '<b class="alarm">⚠ Vibración excesiva: la centrífuga se detuvo</b>';
+      const msg = ctx.desbalance + ' La centrífuga vibró y se detuvo; hubo que abrir y volver a cargar.';
+      ctx.desbalance = null;
+      setTimeout(() => done({ errors: [err('mayor', msg)], goto: 'cargar' }), 1800);
+      return;
+    }
+    let t = 0; const total = 2200;
+    const iv = setInterval(() => {
+      t += 100; const left = Math.max(0, m * 60 - Math.round(m * 60 * t / total));
+      $('[data-st]').textContent = `Centrifugando… ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      if (t >= total) {
+        clearInterval(iv);
+        ctx.rcf = g; ctx.minutos = m;
+        if (g < rmin) errors.push(err('mayor', `${g.toLocaleString('es-CL')} g es menos de los ${rmin.toLocaleString('es-CL')} g necesarios: los eritrocitos no se empaquetan del todo, queda plasma atrapado y el hematocrito sale falsamente alto.`));
+        else if (g > rmax) errors.push(err('menor', `${g.toLocaleString('es-CL')} g supera el rango indicado (${rmin.toLocaleString('es-CL')}–${rmax.toLocaleString('es-CL')} g). No aporta y aumenta el riesgo de romper capilares.`));
+        if (m < w.minutos) errors.push(err('mayor', `${m} min es menos de los ${w.minutos} min del micrométodo: el empaquetamiento queda incompleto y el resultado sale falsamente alto.`));
+        else if (m > w.minutos) errors.push(err('menor', `El micrométodo usa ${w.minutos} min; más tiempo no mejora el resultado y calienta el equipo (sobre 40 °C puede haber hemólisis).`));
+        done({ errors });
+      }
+    }, 100);
+  };
+}
+
+/* ---------- read: leer el capilar en el lector ---------- */
+function read(step, ctx, mode, host, done, practica) {
+  const cap = practica.capilar(ctx);
+  let pos = 50;
+  const X0 = 30, X1 = 330; // 0 % y 100 % en coordenadas del SVG
+  const px = p => X0 + (X1 - X0) * p / 100;
+  host.innerHTML = `
+    <div class="reader"><svg viewBox="0 0 360 120" data-svg></svg></div>
+    <p class="center">Lectura: <b data-v>50</b> %</p>
+    <div class="row"><button class="btn" data-m>− 1</button><button class="btn" data-p>+ 1</button></div>
+    <p class="small center">Arrastra la línea azul o usa los botones. ${mode === 'guiado' ? 'La franja blanquecina sobre el rojo es la capa flogística.' : ''}</p>
+    <button class="btn btn-ok" data-done>Registrar lectura</button><div class="wfb"></div>`;
+  const svg = host.querySelector('[data-svg]');
+  const draw = () => {
+    let h = '';
+    for (let i = 0; i <= 100; i += 5) h += `<line x1="${px(i)}" y1="12" x2="${px(i)}" y2="${i % 10 === 0 ? 30 : 24}" stroke="#556" stroke-width="${i % 10 === 0 ? 1.6 : 1}"/>` + (i % 20 === 0 ? `<text x="${px(i)}" y="44" font-size="10" text-anchor="middle" fill="#334">${i}</text>` : '');
+    h += `<rect x="${X0 - 18}" y="62" width="${X1 - X0 + 50}" height="20" rx="8" fill="#EAF6FF" stroke="#2F6FD1" stroke-width="2"/>`;
+    h += `<rect x="${X0 - 16}" y="64" width="16" height="16" fill="#E8833A"/>`;
+    h += `<rect x="${X0}" y="64" width="${px(cap.rbc) - X0}" height="16" fill="#9E1B2A"/>`;
+    h += `<rect x="${px(cap.rbc)}" y="64" width="${px(cap.rbc + cap.buffy) - px(cap.rbc)}" height="16" fill="#F2EEE6"/>`;
+    h += `<rect x="${px(cap.rbc + cap.buffy)}" y="64" width="${X1 - px(cap.rbc + cap.buffy)}" height="16" fill="#F4CF6B"/>`;
+    h += `<line x1="${px(pos)}" y1="50" x2="${px(pos)}" y2="100" stroke="#1C64F2" stroke-width="2.5"/><circle cx="${px(pos)}" cy="106" r="8" fill="#1C64F2"/>`;
+    h += `<text x="${X0}" y="116" font-size="9" fill="#556" text-anchor="middle">fondo</text><text x="${X1}" y="116" font-size="9" fill="#556" text-anchor="middle">menisco</text>`;
+    svg.innerHTML = h;
+    host.querySelector('[data-v]').textContent = pos;
+  };
+  const setFrom = (e) => {
+    const b = svg.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width * 360;
+    pos = Math.max(0, Math.min(100, Math.round((x - X0) / (X1 - X0) * 100))); draw();
+  };
+  let drag = false;
+  svg.addEventListener('pointerdown', e => { drag = true; svg.setPointerCapture(e.pointerId); setFrom(e); });
+  svg.addEventListener('pointermove', e => { if (drag) setFrom(e); });
+  svg.addEventListener('pointerup', () => { drag = false; });
+  host.querySelector('[data-m]').onclick = () => { pos = Math.max(0, pos - 1); draw(); };
+  host.querySelector('[data-p]').onclick = () => { pos = Math.min(100, pos + 1); draw(); };
+  draw();
+  host.querySelector('[data-done]').onclick = () => {
+    const errors = []; const real = cap.rbc;
+    if (Math.abs(pos - real) > 1.2) {
+      const conBuffy = pos > real && pos <= real + cap.buffy + 1.2;
+      const msg = conBuffy
+        ? `Incluiste la capa flogística en la lectura. El tope de los eritrocitos estaba en ${Math.round(real)} %: sumar leucocitos y plaquetas sobreestima el hematocrito.`
+        : `El límite superior de los eritrocitos estaba en ${Math.round(real)} % y leíste ${pos} %.`;
+      if (mode === 'guiado') return warn(host, msg + ' Ajusta la línea.');
+      errors.push(err('mayor', msg));
+    }
+    ctx.leido = pos; ctx.capFinal = cap;
+    done({ errors });
+  };
+}
+
+export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read };

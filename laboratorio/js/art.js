@@ -53,6 +53,38 @@ export const ART = {
     <path d="M30 32 H70 M30 42 H66 M30 52 H70 M30 62 H58" stroke="#B8C3D0" stroke-width="3" stroke-linecap="round"/>
     <path d="M30 74 L36 80 L48 68" fill="none" stroke="#3AAE5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`),
 
+  medio: () => S(`
+    <circle cx="50" cy="52" r="38" fill="#EEF3F6" stroke="#8899AA" stroke-width="2.5"/>
+    <circle cx="50" cy="52" r="32" fill="#E0C68C" stroke="#B59A5C" stroke-width="2"/>
+    <circle cx="40" cy="42" r="9" fill="#EBD6A5" opacity=".7"/>
+    <text x="50" y="94" font-size="9" font-weight="800" text-anchor="middle" fill="#334">150 mm</text>`),
+
+  inoculo: () => S(`
+    ${[[22, '#FFFDF2'], [50, '#F1E3B4'], [78, '#CBB27A']].map(([x, c]) => `<rect x="${x - 9}" y="16" width="18" height="12" rx="3" fill="#8E5CC9" stroke="#4B2C7A" stroke-width="2"/>
+    <path d="M${x - 8} 28 V74 Q${x - 8} 84 ${x} 84 Q${x + 8} 84 ${x + 8} 74 V28 Z" fill="${c}" stroke="#556" stroke-width="2.2"/>`).join('')}
+    <path d="M18 88 H82" stroke="#7D8A99" stroke-width="3"/>`),
+
+  discos: () => S(`
+    <rect x="14" y="40" width="72" height="34" rx="6" fill="#E9EEF5" stroke="#556" stroke-width="2.5"/>
+    <rect x="22" y="22" width="56" height="22" rx="4" fill="#D5DEE8" stroke="#556" stroke-width="2.5"/>
+    ${[30, 42, 54, 66].map(x => `<circle cx="${x}" cy="57" r="5" fill="#fff" stroke="#8899AA" stroke-width="1.8"/>`).join('')}
+    <rect x="40" y="76" width="20" height="10" rx="3" fill="#B8C3D0" stroke="#556" stroke-width="2"/>`),
+
+  incubadora: () => S(`
+    <rect x="12" y="20" width="76" height="64" rx="8" fill="#E9EEF5" stroke="#556" stroke-width="2.5"/>
+    <rect x="20" y="28" width="46" height="48" rx="4" fill="#CFE0EA" stroke="#556" stroke-width="2"/>
+    <rect x="72" y="30" width="12" height="16" rx="2" fill="#1D2633"/><text x="78" y="41" font-size="6" font-family="monospace" fill="#5BE37D" text-anchor="middle">35.0</text>
+    <circle cx="78" cy="62" r="5" fill="#3AAE5C" stroke="#226B38" stroke-width="2"/>`),
+
+  regla: () => S(`
+    <rect x="10" y="38" width="80" height="24" rx="4" fill="#F4E27A" stroke="#8A7A1C" stroke-width="2.5"/>
+    ${Array.from({ length: 17 }, (_, i) => `<line x1="${16 + i * 4.4}" y1="38" x2="${16 + i * 4.4}" y2="${i % 5 === 0 ? 54 : 47}" stroke="#6B5E10" stroke-width="1.6"/>`).join('')}
+    <circle cx="50" cy="82" r="10" fill="#222" stroke="#556" stroke-width="2"/><circle cx="50" cy="82" r="5" fill="#E0C68C"/>`),
+
+  tabla: () => S(`
+    <rect x="20" y="12" width="60" height="78" rx="6" fill="#fff" stroke="#556" stroke-width="2.5"/>
+    ${[26, 38, 50, 62, 74].map((y, i) => `<line x1="28" y1="${y}" x2="72" y2="${y}" stroke="#B8C3D0" stroke-width="2"/><rect x="${58 + (i % 3) * 5}" y="${y - 8}" width="7" height="7" rx="1.5" fill="${['#3AAE5C', '#E0B400', '#D3343B'][i % 3]}"/>`).join('')}`),
+
   desecho: () => S(`
     <path d="M24 30 L76 30 L70 88 L30 88 Z" fill="#FFD43B" stroke="#8A6D00" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="20" y="22" width="60" height="10" rx="3" fill="#E03131" stroke="#8A1C1C" stroke-width="2.5"/>

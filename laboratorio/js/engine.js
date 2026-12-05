@@ -32,6 +32,12 @@ const SEV_PLURAL = { critico: 'Errores críticos', mayor: 'Errores mayores', men
 
 export function runPractice(practica, modo, root, onExit) {
   const pasos = practica.pasos;
+  // Cada práctica puede traer su propia escala (p. ej. la pauta PP3: leve −1, moderado −3, grave −6).
+  const pesos = practica.pesos || PESO;
+  const sevTxt = practica.sevTxt || SEV_TXT;
+  const sevPlural = practica.sevPlural || SEV_PLURAL;
+  const exigencia = practica.exigencia || 60;
+  const pasoRes = practica.pasoResultado || 'leer';
   const ctx = { caso: practica.nuevoCaso(modo) };
   const estado = pasos.map(() => 'pend');
   const errores = [];
@@ -82,8 +88,8 @@ export function runPractice(practica, modo, root, onExit) {
     });
     const g = $('[data-guide]');
     if (modo === 'guiado') g.innerHTML = cur ? `<div class="step-n">Paso ${idx + 1} de ${pasos.length}</div><b>${cur.titulo}</b><p>${cur.instruccion}</p>` : '';
-    else if (modo === 'practica') g.innerHTML = `<div class="g-row"><span>Paciente: <b>${ctx.caso.nombre}</b> · orden de hematocrito.</span><button class="btn btn-sm" data-hint>💡 Pista</button></div><div data-hinttxt></div>`;
-    else if (libre) g.innerHTML = `<div class="g-row"><span>Modo libre: usa los equipos en el orden que quieras. Paciente: <b>${ctx.caso.nombre}</b>.</span>${hecho.has('leer') ? '<button class="btn btn-sm" data-ver>Ver resultado</button>' : ''}</div>`;
+    else if (modo === 'practica') g.innerHTML = `<div class="g-row"><span>Paciente: <b>${ctx.caso.nombre}</b> · ${practica.ordenTxt || 'orden de hematocrito'}.</span><button class="btn btn-sm" data-hint>💡 Pista</button></div><div data-hinttxt></div>`;
+    else if (libre) g.innerHTML = `<div class="g-row"><span>Modo libre: usa los equipos en el orden que quieras. Paciente: <b>${ctx.caso.nombre}</b>.</span>${hecho.has(pasoRes) ? '<button class="btn btn-sm" data-ver>Ver resultado</button>' : ''}</div>`;
     else g.innerHTML = `<div class="g-row"><span>Evaluación sin ayudas. Paciente: <b>${ctx.caso.nombre}</b>.</span></div>`;
     const vb = g.querySelector('[data-ver]'); if (vb) vb.onclick = () => finish();
     const hb = g.querySelector('[data-hint]');
@@ -180,7 +186,7 @@ export function runPractice(practica, modo, root, onExit) {
       else if (modo === 'guiado') toast('✓ ' + p.titulo);
     };
     if ((modo === 'practica' || libre) && (errs.length || res.goto)) {
-      $('[data-sbody]').innerHTML = errs.map(e => `<div class="fb fb-${e.sev}"><b>${SEV_TXT[e.sev]}</b><br>${e.msg}</div>`).join('') + '<button class="btn btn-main" data-cont>Continuar</button>';
+      $('[data-sbody]').innerHTML = errs.map(e => `<div class="fb fb-${e.sev}"><b>${sevTxt[e.sev]}</b><br>${e.msg}</div>`).join('') + '<button class="btn btn-main" data-cont>Continuar</button>';
       $('[data-cont]').onclick = after;
     } else after();
   }
@@ -192,10 +198,10 @@ export function runPractice(practica, modo, root, onExit) {
       if (!libre && estado[i] === 'pend' && !finTemprano && p.skippable) { estado[i] = 'omit'; errores.push({ paso: p.titulo, sev: p.omit.sev, msg: p.omit.msg, omitido: true }); }
     });
     terminado = true; closeSheet();
-    const puntaje = Math.max(0, 100 - errores.reduce((s, e) => s + PESO[e.sev], 0) - pistas * 2);
-    const critico = errores.some(e => e.sev === 'critico');
-    const nota = puntaje >= 60 ? 4 + 3 * (puntaje - 60) / 40 : 1 + 3 * puntaje / 60;
-    const aprobado = !critico && puntaje >= 60;
+    const puntaje = Math.max(0, 100 - errores.reduce((s, e) => s + pesos[e.sev], 0) - pistas * 2);
+    const critico = !practica.pesos && errores.some(e => e.sev === 'critico');
+    const nota = puntaje >= exigencia ? 4 + 3 * (puntaje - exigencia) / (100 - exigencia) : 1 + 3 * puntaje / exigencia;
+    const aprobado = !critico && puntaje >= exigencia;
     if (modo !== 'guiado' && !libre) saveAttempt({ practica: practica.id, modo, puntaje, nota: Math.round(nota * 10) / 10, aprobado, fecha: Date.now() });
     renderResult({ puntaje, nota, aprobado, critico, finTemprano });
   }
@@ -203,9 +209,10 @@ export function runPractice(practica, modo, root, onExit) {
   function renderResult(r) {
     const c = ctx.caso, cap = ctx.capFinal;
     const notaTxt = r.nota.toFixed(1).replace('.', ',');
-    const ref = practica.REF[c.sexo];
+    const ref = practica.REF && practica.REF[c.sexo];
     let resultado = '';
-    if (ctx.leido != null) {
+    if (practica.resultadoHTML) resultado = practica.resultadoHTML(ctx);
+    else if (ctx.leido != null) {
       const dif = Math.round((ctx.leido - c.hct) * 10) / 10;
       resultado = `<div class="res-box">
         <div><small>Tu lectura</small><b>${ctx.leido} %</b></div>
@@ -216,7 +223,7 @@ export function runPractice(practica, modo, root, onExit) {
     }
     const grupos = ['critico', 'mayor', 'menor'].map(sev => {
       const l = errores.filter(e => e.sev === sev); if (!l.length) return '';
-      return `<h4 class="sev-${sev}">${l.length > 1 ? SEV_PLURAL[sev] : SEV_TXT[sev]} (${l.length})</h4>` + l.map(e => `<div class="fb fb-${sev}"><b>${e.paso}${e.omitido ? ' · omitido' : ''}</b><br>${e.msg}</div>`).join('');
+      return `<h4 class="sev-${sev}">${l.length > 1 ? sevPlural[sev] : sevTxt[sev]} (${l.length})</h4>` + l.map(e => `<div class="fb fb-${sev}"><b>${e.paso}${e.omitido ? ' · omitido' : ''}</b><br>${e.msg}</div>`).join('');
     }).join('');
     const titulo = r.finTemprano ? 'Práctica cerrada' : libre ? 'Resultado del entrenamiento' : modo === 'guiado' ? '¡Práctica completada!' : r.aprobado ? '¡Aprobado!' : 'No aprobado';
     root.innerHTML = `
@@ -231,6 +238,7 @@ export function runPractice(practica, modo, root, onExit) {
         </div>
         ${resultado}
  ${grupos ? '<h3>Pauta de corrección</h3>' + grupos : (modo !== 'guiado' && !libre ? '<p class="fb fb-ok">Sin errores. ¡Técnica impecable!</p>' : '')}
+        ${practica.notaPauta && modo !== 'guiado' && !libre ? `<p class="small pad">${practica.notaPauta}</p>` : ''}
         <div class="row res-actions">
           <button class="btn btn-main" data-again>Repetir con otro paciente</button>
           <button class="btn" data-exit>Volver a la práctica</button>

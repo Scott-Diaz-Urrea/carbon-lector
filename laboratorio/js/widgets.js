@@ -37,7 +37,7 @@ function choice(step, ctx, mode, host, done, practica, cfg) {
 
 /* ---------- quiz: varias preguntas seguidas ---------- */
 function quiz(step, ctx, mode, host, done) {
-  const preguntas = step.widget.preguntas.map(p => val(p, ctx));
+  const preguntas = val(step.widget.preguntas, ctx).map(p => val(p, ctx));
   const errors = []; let i = 0;
   const next = () => {
     if (i >= preguntas.length) return done({ errors });
@@ -277,4 +277,151 @@ function read(step, ctx, mode, host, done, practica) {
   };
 }
 
-export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read };
+/* ---------- panel: elegir qué discos van en la placa ---------- */
+function panel(step, ctx, mode, host, done) {
+  const w = step.widget;
+  const cands = shuffle(val(w.candidatos, ctx).slice());
+  const sel = new Set();
+  host.innerHTML = `<p class="small">Toca cada disco para ponerlo (o sacarlo) del panel.</p>
+    <div class="chips pick">${cands.map((c, i) => `<button class="chip" data-i="${i}"><b>${c.label}</b><small>${c.sub || ''}</small></button>`).join('')}</div>
+    <button class="btn btn-ok" data-done>Listo, preparar los discos</button><div class="wfb"></div>`;
+  host.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (sel.has(i)) sel.delete(i); else sel.add(i); b.classList.toggle('on', sel.has(i));
+  });
+  host.querySelector('[data-done]').onclick = () => {
+    const faltan = cands.filter((c, i) => c.req && !sel.has(i));
+    const sobran = cands.filter((c, i) => !c.req && sel.has(i));
+    const errors = [];
+    if (faltan.length) errors.push(err('mayor', w.msgFalta(faltan.map(c => c.label))));
+    sobran.forEach(c => errors.push(err(c.sev || 'menor', c.motivo)));
+    if (mode === 'guiado' && errors.length) return warn(host, errors.map(e => e.msg).join('<br><br>'));
+    ctx.discosPuestos = cands.filter((c, i) => sel.has(i)).map(c => c.id);
+    done({ errors });
+  };
+}
+
+/* ---------- placa: placa de agar dibujada; medir cada halo con una regla ---------- */
+function placa(step, ctx, mode, host, done, practica) {
+  const discos = ctx.caso.discos;
+  const cur = discos.map(() => ({ L: 14, ang: 0 })), reg = discos.map(() => null);
+  let sel = 0;
+  host.innerHTML = `
+    <div class="plate"><svg viewBox="-80 -80 160 160" data-svg></svg></div>
+    <p class="center"><b data-lbl></b> · regla: <b data-val></b> mm</p>
+    <p class="small center">Arrastra desde el disco hacia el borde del halo (la regla pasa por el centro) o usa los botones. Mide el diámetro completo, incluido el disco.</p>
+    <div class="row"><button class="btn" data-m>− 1 mm</button><button class="btn" data-p>+ 1 mm</button></div>
+    <button class="btn btn-main" data-reg>Registrar medida de este disco</button>
+    <div class="chips" data-chips></div>
+    <button class="btn btn-ok" data-done>Entregar las mediciones</button><div class="wfb"></div>`;
+  const svg = host.querySelector('[data-svg]');
+  const rad = a => a * Math.PI / 180;
+  const draw = () => {
+    let h = `<defs><radialGradient id="agar"><stop offset="0" stop-color="#E6CC96"/><stop offset="1" stop-color="#D5B677"/></radialGradient></defs>
+      <circle r="78" fill="#F6F8FA" stroke="#B8C3D0" stroke-width="1.2"/><circle r="75" fill="url(#agar)" stroke="#B59A5C" stroke-width=".8"/>
+      <circle r="73" fill="#F6ECCB" opacity=".86"/>`;
+    discos.forEach((d, i) => {
+      const r = d.mm / 2;
+      if (d.flat) {
+        const a = d.flat.ang, c = d.flat.corte;
+        h += `<g transform="translate(${d.x} ${d.y}) rotate(${a})"><clipPath id="cl${i}"><rect x="-60" y="-60" width="${60 + c}" height="120"/></clipPath>
+          <circle r="${r}" fill="#DDBF86" stroke="#C4A15F" stroke-width=".35" clip-path="url(#cl${i})"/></g>`;
+      } else h += `<circle cx="${d.x}" cy="${d.y}" r="${r}" fill="#DDBF86" stroke="#C4A15F" stroke-width=".35"/>`;
+    });
+    discos.forEach((d, i) => {
+      h += `<g class="disc"><circle cx="${d.x}" cy="${d.y}" r="3" fill="#fff" stroke="${i === sel ? '#1C64F2' : '#9AA'}" stroke-width="${i === sel ? 1 : .4}"/>
+        <text x="${d.x}" y="${d.y + 1}" font-size="2.9" text-anchor="middle" fill="#223" font-weight="800" letter-spacing="-.1">${d.id}</text></g>`;
+      if (i === sel) h += `<circle cx="${d.x}" cy="${d.y}" r="5.6" fill="none" stroke="#1C64F2" stroke-width=".4" stroke-dasharray="1 1"/>`;
+    });
+    const d = discos[sel], c = cur[sel], a = rad(c.ang), hx = Math.cos(a) * c.L / 2, hy = Math.sin(a) * c.L / 2;
+    const px = -Math.sin(a) * 1.8, py = Math.cos(a) * 1.8;
+    h += `<line x1="${d.x - hx}" y1="${d.y - hy}" x2="${d.x + hx}" y2="${d.y + hy}" stroke="#1C64F2" stroke-width=".7"/>
+      <line x1="${d.x - hx - px}" y1="${d.y - hy - py}" x2="${d.x - hx + px}" y2="${d.y - hy + py}" stroke="#1C64F2" stroke-width=".7"/>
+      <line x1="${d.x + hx - px}" y1="${d.y + hy - py}" x2="${d.x + hx + px}" y2="${d.y + hy + py}" stroke="#1C64F2" stroke-width=".7"/>`;
+    svg.innerHTML = h;
+    host.querySelector('[data-lbl]').textContent = d.nombre + ' ' + d.carga;
+    host.querySelector('[data-val]').textContent = c.L;
+    host.querySelector('[data-chips]').innerHTML = discos.map((x, i) => `<button class="chip${i === sel ? ' sel' : ''}${reg[i] != null ? ' on' : ''}" data-k="${i}"><b>${x.id}</b><small>${reg[i] != null ? reg[i] + ' mm' : 'sin medir'}</small></button>`).join('');
+    host.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { sel = +b.dataset.k; draw(); });
+  };
+  const pt = e => { const m = svg.getScreenCTM().inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return p; };
+  let drag = false;
+  svg.addEventListener('pointerdown', e => {
+    const p = pt(e);
+    const hit = discos.findIndex((d, i) => i !== sel && Math.hypot(p.x - d.x, p.y - d.y) <= 5);
+    if (hit >= 0) { sel = hit; return draw(); }
+    drag = true; svg.setPointerCapture(e.pointerId); set(p);
+  });
+  svg.addEventListener('pointermove', e => { if (drag) set(pt(e)); });
+  svg.addEventListener('pointerup', () => { drag = false; });
+  const set = p => {
+    const d = discos[sel], dx = p.x - d.x, dy = p.y - d.y, dist = Math.hypot(dx, dy);
+    if (dist < 1) return;
+    cur[sel].L = Math.max(1, Math.min(60, Math.round(dist * 2))); cur[sel].ang = Math.atan2(dy, dx) * 180 / Math.PI; draw();
+  };
+  host.querySelector('[data-m]').onclick = () => { cur[sel].L = Math.max(1, cur[sel].L - 1); draw(); };
+  host.querySelector('[data-p]').onclick = () => { cur[sel].L = Math.min(60, cur[sel].L + 1); draw(); };
+  host.querySelector('[data-reg]').onclick = () => {
+    reg[sel] = cur[sel].L; host.querySelector('.wfb').innerHTML = '';
+    const next = reg.findIndex(v => v == null); if (next >= 0) sel = next; draw();
+  };
+  draw();
+  host.querySelector('[data-done]').onclick = () => {
+    if (reg.some(v => v == null)) return warn(host, 'Faltan discos por medir: ' + discos.filter((d, i) => reg[i] == null).map(d => d.id).join(', ') + '.');
+    const malos = [], flips = [];
+    discos.forEach((d, i) => {
+      if (d.flat && d.nominal === false) return;
+      const dif = Math.abs(reg[i] - d.mm);
+      const flip = practica.categoria(ctx.caso, d, reg[i]) !== practica.categoria(ctx.caso, d, Math.round(d.mm));
+      if (flip) flips.push(`${d.id}: mediste ${reg[i]} mm y el halo real mide ~${Math.round(d.mm)} mm`);
+      else if (dif > 1.5) malos.push(`${d.id} (${reg[i]} mm vs ~${Math.round(d.mm)} mm)`);
+    });
+    if (mode === 'guiado' && (malos.length || flips.length)) {
+      return warn(host, 'Revisa estas medidas: ' + flips.concat(malos).join('; ') + '. Mide de borde a borde de la zona sin crecimiento, pasando por el centro del disco.');
+    }
+    const errors = [];
+    if (flips.length) errors.push({ sev: 'critico', msg: '(T-15) Mediste mal y la medida cambia la categoría de susceptibilidad. ' + flips.join('; ') + '.' });
+    if (malos.length) errors.push({ sev: 'mayor', msg: '(T-14) Medidas con error sobre 1,5 mm que no cambian la categoría: ' + malos.join('; ') + '.' });
+    ctx.medidas = {}; discos.forEach((d, i) => { ctx.medidas[d.id] = reg[i]; });
+    done({ errors });
+  };
+}
+
+/* ---------- sir: asignar S / I (SDD) / R a cada disco con los puntos de corte ---------- */
+function sir(step, ctx, mode, host, done, practica) {
+  const discos = ctx.caso.discos, resp = {};
+  host.innerHTML = `<p class="small">Con tus medidas y los puntos de corte del CLSI de <b>${ctx.caso.org.nombre}</b>, clasifica cada antimicrobiano. ${mode === 'guiado' ? '' : 'Los puntos de corte no se muestran: están en los fundamentos.'}</p>
+    <div class="sir">${discos.map((d, i) => {
+      const bp = practica.BP[ctx.caso.grupoBP][d.id];
+      return `<div class="sir-row"><div class="sir-t"><b>${d.nombre}</b> <small>${d.carga}</small><span class="sir-mm">${ctx.medidas[d.id]} mm</span>${mode === 'guiado' ? `<small class="bpt">${practica.bpTexto(bp)}</small>` : ''}</div>
+        <div class="sir-b" data-i="${i}">${['S', bp[2], 'R'].filter(Boolean).map(k => `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+    }).join('')}</div>
+    <button class="btn btn-ok" data-done>Confirmar interpretación</button><div class="wfb"></div>`;
+  host.querySelectorAll('.sir-b').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
+    resp[+g.dataset.i] = b.dataset.k; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  host.querySelector('[data-done]').onclick = () => {
+    if (discos.some((d, i) => !resp[i])) return warn(host, 'Falta clasificar algún antimicrobiano.');
+    const graves = [], mod = [];
+    discos.forEach((d, i) => {
+      const real = practica.categoria(ctx.caso, d, ctx.medidas[d.id]);
+      if (resp[i] === real) return;
+      const bp = practica.BP[ctx.caso.grupoBP][d.id];
+      const txt = `${d.nombre} con ${ctx.medidas[d.id]} mm es ${real} (${practica.bpTexto(bp)}); informaste ${resp[i]}.`;
+      const extremo = (resp[i] === 'S' && real === 'R') || (resp[i] === 'R' && real === 'S');
+      (extremo || d.especie ? graves : mod).push({ txt, especie: d.especie });
+    });
+    if (mode === 'guiado' && (graves.length || mod.length)) {
+      return warn(host, graves.concat(mod).map(x => x.txt).join('<br>'));
+    }
+    const errors = [];
+    const esp = graves.filter(x => x.especie);
+    if (esp.length) errors.push({ sev: 'critico', msg: '(T-17) Usaste el punto de corte de otra especie. ' + esp.map(x => x.txt).join(' ') });
+    const otros = graves.filter(x => !x.especie);
+    if (otros.length) errors.push({ sev: 'critico', msg: '(T-25) Cambiaste el significado clínico del resultado (S ↔ R). ' + otros.map(x => x.txt).join(' ') });
+    if (mod.length) errors.push({ sev: 'mayor', msg: 'Categoría de susceptibilidad incorrecta. ' + mod.map(x => x.txt).join(' ') });
+    ctx.reportado = {}; discos.forEach((d, i) => { ctx.reportado[d.id] = resp[i]; });
+    done({ errors });
+  };
+}
+
+export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read, panel, placa, sir };

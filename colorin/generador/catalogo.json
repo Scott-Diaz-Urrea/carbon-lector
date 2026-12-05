@@ -1,5 +1,14 @@
 [
   {
+    "book": "aventuras",
+    "id": "superheroina-nina-original-con-capa-volando-sobr",
+    "title": "Superheroína niña original",
+    "image": "img/laminas/aventuras/superheroina-nina-original-con-capa-volando-sobr.png",
+    "orden": 0,
+    "tema": "una superheroína niña original con capa volando sobre la ciudad",
+    "zonas": 130
+  },
+  {
     "book": "mandalas",
     "id": "mandala-de-copos-de-nieve",
     "title": "Mandala de copos de nieve",
@@ -43,6 +52,42 @@
     "orden": 3,
     "tema": "un globo aerostático sobre nubes",
     "zonas": 48
+  },
+  {
+    "book": "numeros",
+    "id": "helado-de-tres-bolas-en-un-cono",
+    "title": "Helado de tres bolas en un cono",
+    "image": "img/laminas/numeros/helado-de-tres-bolas-en-un-cono.png",
+    "orden": 4,
+    "tema": "un helado de tres bolas en un cono",
+    "zonas": 30
+  },
+  {
+    "book": "numeros",
+    "id": "barco-velero-en-el-mar-con-un-sol",
+    "title": "Barco velero en el mar con un sol",
+    "image": "img/laminas/numeros/barco-velero-en-el-mar-con-un-sol.png",
+    "orden": 5,
+    "tema": "un barco velero en el mar con un sol",
+    "zonas": 48
+  },
+  {
+    "book": "numeros",
+    "id": "tortuga-con-caparazon-de-hexagonos",
+    "title": "Tortuga con caparazón de hexágonos",
+    "image": "img/laminas/numeros/tortuga-con-caparazon-de-hexagonos.png",
+    "orden": 6,
+    "tema": "una tortuga con caparazón de hexágonos",
+    "zonas": 55
+  },
+  {
+    "book": "numeros",
+    "id": "cohete-despegando-con-estrellas",
+    "title": "Cohete despegando con estrellas",
+    "image": "img/laminas/numeros/cohete-despegando-con-estrellas.png",
+    "orden": 7,
+    "tema": "un cohete despegando con estrellas",
+    "zonas": 39
   },
   {
     "book": "peques",

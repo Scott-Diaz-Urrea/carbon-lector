@@ -1,11 +1,16 @@
 /* ARCHIVO GENERADO por generador/generar.py: no editar a mano.
    Láminas incluidas en los libros (además de las de books.js). */
 export const CATALOGO = [
+  {"book": "aventuras", "id": "superheroina-nina-original-con-capa-volando-sobr", "title": "Superheroína niña original", "image": "img/laminas/aventuras/superheroina-nina-original-con-capa-volando-sobr.png"},
   {"book": "mandalas", "id": "mandala-de-copos-de-nieve", "title": "Mandala de copos de nieve", "image": "img/laminas/mandalas/mandala-de-copos-de-nieve.png"},
   {"book": "numeros", "id": "caracol-con-caparazon-en-espiral-y-una-bandera-d", "title": "Caracol con caparazón en espiral", "image": "img/laminas/numeros/caracol-con-caparazon-en-espiral-y-una-bandera-d.png"},
   {"book": "numeros", "id": "pez-tropical-con-escamas-grandes", "title": "Pez tropical con escamas grandes", "image": "img/laminas/numeros/pez-tropical-con-escamas-grandes.png"},
   {"book": "numeros", "id": "mariposa-con-alas-de-varias-partes", "title": "Mariposa con alas de varias partes", "image": "img/laminas/numeros/mariposa-con-alas-de-varias-partes.png"},
   {"book": "numeros", "id": "globo-aerostatico-sobre-nubes", "title": "Globo aerostático sobre nubes", "image": "img/laminas/numeros/globo-aerostatico-sobre-nubes.png"},
+  {"book": "numeros", "id": "helado-de-tres-bolas-en-un-cono", "title": "Helado de tres bolas en un cono", "image": "img/laminas/numeros/helado-de-tres-bolas-en-un-cono.png"},
+  {"book": "numeros", "id": "barco-velero-en-el-mar-con-un-sol", "title": "Barco velero en el mar con un sol", "image": "img/laminas/numeros/barco-velero-en-el-mar-con-un-sol.png"},
+  {"book": "numeros", "id": "tortuga-con-caparazon-de-hexagonos", "title": "Tortuga con caparazón de hexágonos", "image": "img/laminas/numeros/tortuga-con-caparazon-de-hexagonos.png"},
+  {"book": "numeros", "id": "cohete-despegando-con-estrellas", "title": "Cohete despegando con estrellas", "image": "img/laminas/numeros/cohete-despegando-con-estrellas.png"},
   {"book": "peques", "id": "pollito-bebe-saliendo-de-su-huevo", "title": "Pollito bebé saliendo de su huevo", "image": "img/laminas/peques/pollito-bebe-saliendo-de-su-huevo.png"},
   {"book": "peques", "id": "ballena-sonriente-echando-un-chorrito-de-agua", "title": "Ballena sonriente", "image": "img/laminas/peques/ballena-sonriente-echando-un-chorrito-de-agua.png"},
   {"book": "peques", "id": "osito-de-peluche-sentado", "title": "Osito de peluche sentado", "image": "img/laminas/peques/osito-de-peluche-sentado.png"},

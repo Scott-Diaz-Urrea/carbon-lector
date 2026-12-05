@@ -1,5 +1,50 @@
 [
   {
+    "book": "mandalas",
+    "id": "mandala-de-copos-de-nieve",
+    "title": "Mandala de copos de nieve",
+    "image": "img/laminas/mandalas/mandala-de-copos-de-nieve.png",
+    "orden": 5,
+    "tema": "mandala de copos de nieve",
+    "zonas": 97
+  },
+  {
+    "book": "numeros",
+    "id": "caracol-con-caparazon-en-espiral-y-una-bandera-d",
+    "title": "Caracol con caparazón en espiral",
+    "image": "img/laminas/numeros/caracol-con-caparazon-en-espiral-y-una-bandera-d.png",
+    "orden": 0,
+    "tema": "un caracol con caparazón en espiral y una bandera de tres franjas",
+    "zonas": 38
+  },
+  {
+    "book": "numeros",
+    "id": "pez-tropical-con-escamas-grandes",
+    "title": "Pez tropical con escamas grandes",
+    "image": "img/laminas/numeros/pez-tropical-con-escamas-grandes.png",
+    "orden": 1,
+    "tema": "un pez tropical con escamas grandes",
+    "zonas": 71
+  },
+  {
+    "book": "numeros",
+    "id": "mariposa-con-alas-de-varias-partes",
+    "title": "Mariposa con alas de varias partes",
+    "image": "img/laminas/numeros/mariposa-con-alas-de-varias-partes.png",
+    "orden": 2,
+    "tema": "una mariposa con alas de varias partes",
+    "zonas": 64
+  },
+  {
+    "book": "numeros",
+    "id": "globo-aerostatico-sobre-nubes",
+    "title": "Globo aerostático sobre nubes",
+    "image": "img/laminas/numeros/globo-aerostatico-sobre-nubes.png",
+    "orden": 3,
+    "tema": "un globo aerostático sobre nubes",
+    "zonas": 48
+  },
+  {
     "book": "peques",
     "id": "pollito-bebe-saliendo-de-su-huevo",
     "title": "Pollito bebé saliendo de su huevo",
@@ -142,5 +187,50 @@
     "orden": 5,
     "tema": "un dinosaurio bebé saliendo de su huevo",
     "zonas": 48
+  },
+  {
+    "book": "tiernos",
+    "id": "pulpo-tierno-con-burbujas-y-conchitas",
+    "title": "Pulpo tierno con burbujas",
+    "image": "img/laminas/tiernos/pulpo-tierno-con-burbujas-y-conchitas.png",
+    "orden": 6,
+    "tema": "un pulpo tierno con burbujas y conchitas",
+    "zonas": 31
+  },
+  {
+    "book": "tiernos",
+    "id": "zorrito-con-bufanda-en-la-nieve",
+    "title": "Zorrito con bufanda en la nieve",
+    "image": "img/laminas/tiernos/zorrito-con-bufanda-en-la-nieve.png",
+    "orden": 7,
+    "tema": "un zorrito con bufanda en la nieve",
+    "zonas": 40
+  },
+  {
+    "book": "tiernos",
+    "id": "conejito-con-un-globo-en-forma-de-corazon",
+    "title": "Conejito con un globo en forma",
+    "image": "img/laminas/tiernos/conejito-con-un-globo-en-forma-de-corazon.png",
+    "orden": 8,
+    "tema": "un conejito con un globo en forma de corazón",
+    "zonas": 25
+  },
+  {
+    "book": "tiernos",
+    "id": "buho-en-una-rama-con-la-luna-y-estrellas",
+    "title": "Búho en una rama con la luna",
+    "image": "img/laminas/tiernos/buho-en-una-rama-con-la-luna-y-estrellas.png",
+    "orden": 9,
+    "tema": "un búho en una rama con la luna y estrellas",
+    "zonas": 31
+  },
+  {
+    "book": "tiernos",
+    "id": "ardilla-con-una-bellota-gigante",
+    "title": "Ardilla con una bellota gigante",
+    "image": "img/laminas/tiernos/ardilla-con-una-bellota-gigante.png",
+    "orden": 11,
+    "tema": "una ardilla con una bellota gigante",
+    "zonas": 49
   }
 ]

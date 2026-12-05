@@ -1,6 +1,11 @@
 /* ARCHIVO GENERADO por generador/generar.py: no editar a mano.
    Láminas incluidas en los libros (además de las de books.js). */
 export const CATALOGO = [
+  {"book": "mandalas", "id": "mandala-de-copos-de-nieve", "title": "Mandala de copos de nieve", "image": "img/laminas/mandalas/mandala-de-copos-de-nieve.png"},
+  {"book": "numeros", "id": "caracol-con-caparazon-en-espiral-y-una-bandera-d", "title": "Caracol con caparazón en espiral", "image": "img/laminas/numeros/caracol-con-caparazon-en-espiral-y-una-bandera-d.png"},
+  {"book": "numeros", "id": "pez-tropical-con-escamas-grandes", "title": "Pez tropical con escamas grandes", "image": "img/laminas/numeros/pez-tropical-con-escamas-grandes.png"},
+  {"book": "numeros", "id": "mariposa-con-alas-de-varias-partes", "title": "Mariposa con alas de varias partes", "image": "img/laminas/numeros/mariposa-con-alas-de-varias-partes.png"},
+  {"book": "numeros", "id": "globo-aerostatico-sobre-nubes", "title": "Globo aerostático sobre nubes", "image": "img/laminas/numeros/globo-aerostatico-sobre-nubes.png"},
   {"book": "peques", "id": "pollito-bebe-saliendo-de-su-huevo", "title": "Pollito bebé saliendo de su huevo", "image": "img/laminas/peques/pollito-bebe-saliendo-de-su-huevo.png"},
   {"book": "peques", "id": "ballena-sonriente-echando-un-chorrito-de-agua", "title": "Ballena sonriente", "image": "img/laminas/peques/ballena-sonriente-echando-un-chorrito-de-agua.png"},
   {"book": "peques", "id": "osito-de-peluche-sentado", "title": "Osito de peluche sentado", "image": "img/laminas/peques/osito-de-peluche-sentado.png"},
@@ -17,4 +22,9 @@ export const CATALOGO = [
   {"book": "tiernos", "id": "paleta-de-helado-y-un-cono-de-helado-con-caritas", "title": "Paleta de helado y un cono", "image": "img/laminas/tiernos/paleta-de-helado-y-un-cono-de-helado-con-caritas.png"},
   {"book": "tiernos", "id": "gatito-astronauta-flotando-cerca-de-la-luna", "title": "Gatito astronauta", "image": "img/laminas/tiernos/gatito-astronauta-flotando-cerca-de-la-luna.png"},
   {"book": "tiernos", "id": "dinosaurio-bebe-saliendo-de-su-huevo", "title": "Dinosaurio bebé", "image": "img/laminas/tiernos/dinosaurio-bebe-saliendo-de-su-huevo.png"},
+  {"book": "tiernos", "id": "pulpo-tierno-con-burbujas-y-conchitas", "title": "Pulpo tierno con burbujas", "image": "img/laminas/tiernos/pulpo-tierno-con-burbujas-y-conchitas.png"},
+  {"book": "tiernos", "id": "zorrito-con-bufanda-en-la-nieve", "title": "Zorrito con bufanda en la nieve", "image": "img/laminas/tiernos/zorrito-con-bufanda-en-la-nieve.png"},
+  {"book": "tiernos", "id": "conejito-con-un-globo-en-forma-de-corazon", "title": "Conejito con un globo en forma", "image": "img/laminas/tiernos/conejito-con-un-globo-en-forma-de-corazon.png"},
+  {"book": "tiernos", "id": "buho-en-una-rama-con-la-luna-y-estrellas", "title": "Búho en una rama con la luna", "image": "img/laminas/tiernos/buho-en-una-rama-con-la-luna-y-estrellas.png"},
+  {"book": "tiernos", "id": "ardilla-con-una-bellota-gigante", "title": "Ardilla con una bellota gigante", "image": "img/laminas/tiernos/ardilla-con-una-bellota-gigante.png"},
 ];

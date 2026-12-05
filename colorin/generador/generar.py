@@ -344,7 +344,7 @@ def cmd_procesar(a):
         return
     temas_por_slug = {(l, slug(t)): (i, t) for l in temas['libros'] for i, t in enumerate(temas['libros'][l]['temas'])}
     n = 0
-    archivos = [f for f in sorted(ENTRADA.glob('*/*')) if f.is_file() and f.parent.name != '_procesadas']
+    archivos = [f for f in sorted(ENTRADA.glob('*/*')) if f.is_file() and not f.parent.name.startswith('_')]
     if not archivos:
         print('No encontré imágenes en generador/entrada/<libro>/. Guarda ahí las imágenes descargadas.')
         return

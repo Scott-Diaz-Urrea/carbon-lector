@@ -187,3 +187,28 @@ h4 { margin: 16px 0 4px; }
 
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; z-index: 30; background: #17303A; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14.5px; max-width: 90vw; transition: .25s; pointer-events: none; text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Antibiograma ---------- */
+.plate { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px; touch-action: none; }
+.plate svg { width: min(100%, 420px); height: auto; margin: 0 auto; cursor: crosshair; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 11px; border: 2px solid var(--line); border-radius: 12px; background: #fff; text-align: left; font-size: 14px; }
+.chip small { font-size: 11.5px; color: var(--soft); font-weight: 600; }
+.chip.on { border-color: var(--ok); background: #E8F6EE; }
+.chip.sel { box-shadow: 0 0 0 3px rgba(28, 100, 242, .35); border-color: #1C64F2; }
+.chips.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sir { display: grid; gap: 8px; }
+.sir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #F4F8F9; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.sir-t { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+.sir-mm { display: inline-block; margin-left: 8px; font-weight: 800; color: var(--accent); }
+.bpt { display: block; color: var(--soft); }
+.sir-b { display: flex; gap: 5px; }
+.sir-b button { min-width: 42px; padding: 9px 8px; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 800; }
+.sir-b button.on { border-color: var(--accent); background: #E6F3F4; color: var(--accent); }
+.mcf { display: flex; gap: 8px; justify-content: center; margin-bottom: 6px; }
+.mcf span { background: var(--c); border: 1.5px solid #8899AA; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; }
+.tbl-wrap { overflow-x: auto; margin: 6px 16px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); border-radius: 12px; }
+.tbl th, .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: center; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl th { font-size: 12px; color: var(--soft); }

@@ -1,8 +1,8 @@
 /* Service worker de LabVirtual: instalar como app y usarla sin internet.
    Red primero y, sin red, lo último guardado. Para forzar una descarga nueva, subir VERSION. */
-const VERSION = 'labvirtual-v1';
+const VERSION = 'labvirtual-v2';
 const CORE = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/main.js', 'js/engine.js', 'js/widgets.js', 'js/art.js', 'js/store.js', 'js/practicas/hematocrito.js'];
+  'js/main.js', 'js/engine.js', 'js/widgets.js', 'js/art.js', 'js/store.js', 'js/practicas/hematocrito.js', 'js/practicas/antibiograma.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

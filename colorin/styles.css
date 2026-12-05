@@ -15,7 +15,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 svg { display: block; }
-#app { max-width: 1100px; margin: 0 auto; }
+#app { max-width: 1400px; margin: 0 auto; }
 
 /* ---------- Inicio ---------- */
 .hero { display: flex; align-items: center; gap: 14px; padding: 22px 18px 10px; }
@@ -49,33 +49,50 @@ svg { display: block; }
 .pill { display: flex; align-items: center; gap: 6px; border: 0; background: var(--accent); color: #fff; padding: 10px 14px; border-radius: 99px; font-weight: 800; font-size: 14px; box-shadow: var(--shadow); }
 
 /* ---------- Páginas de un libro ---------- */
-.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 4px 14px 28px; }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 4px 14px 28px; }
 .page { display: flex; flex-direction: column; gap: 6px; text-align: center; font-weight: 700; font-size: 14px; }
 .thumb { position: relative; aspect-ratio: 1; background: #fff; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; border: 3px solid transparent; transition: border-color .15s; }
 .page:hover .thumb { border-color: var(--c); }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }
 .check { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 900; }
 
-/* ---------- Pintar ---------- */
+/* ---------- Pintar: pantalla completa ----------
+   Celular vertical: barra superior, dibujo, herramientas y paleta abajo.
+   Tablet/escritorio (horizontal): herramientas a la izquierda, paleta a la derecha. */
 body.painting { overflow: hidden; }
-.paint { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-.paint .topbar { position: static; padding: 8px 10px; }
-.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 10px; }
-.canvas-wrap { position: relative; background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; max-width: 100%; max-height: 100%; }
-.canvas-wrap.zoomed { overflow: auto; -webkit-overflow-scrolling: touch; }
-.canvas-wrap canvas { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.paint { position: fixed; inset: 0; z-index: 2; background: var(--bg); display: grid; grid-template-columns: 100%; grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "top" "stage" "tools" "pal";
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ptop { grid-area: top; display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+.ptop .ttl { font-size: 17px; }
+.stage { grid-area: stage; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 10px; min-height: 0; }
+.canvas-wrap { position: relative; background: #fff; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; touch-action: none; }
+.canvas-wrap canvas { display: block; transform-origin: 0 0; touch-action: none; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); font-weight: 700; background: #fff; min-width: 200px; min-height: 200px; }
-.tools { display: flex; align-items: center; gap: 4px; padding: 6px 10px 4px; overflow-x: auto; scrollbar-width: none; }
-.tools::-webkit-scrollbar { display: none; }
-.tool { flex: 0 0 auto; border: 0; background: var(--card); border-radius: 14px; padding: 6px 8px 5px; min-width: 58px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; color: var(--soft); box-shadow: 0 2px 6px rgba(60,40,110,.08); }
+.hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(43, 36, 64, .78); color: #fff; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 99px; pointer-events: none; white-space: nowrap; animation: hint 5s forwards; }
+@keyframes hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@media (pointer: fine) { .hint { display: none; } }
+
+.ptools { grid-area: tools; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; overflow-x: auto; scrollbar-width: none; }
+.ptools::-webkit-scrollbar { display: none; }
+.tool { flex: 0 0 auto; border: 0; background: var(--card); border-radius: 16px; padding: 8px 10px 6px; min-width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--soft); box-shadow: 0 2px 8px rgba(60,40,110,.10); }
+.tool svg { width: 26px; height: 26px; }
 .tool.on { background: var(--accent); color: #fff; }
 .tool:disabled { opacity: .35; }
-.sizes { display: flex; gap: 4px; padding: 0 4px; }
-.sizes[hidden], .tool-move[hidden] { display: none; }
-.size { width: 40px; height: 48px; border: 0; border-radius: 12px; background: var(--card); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(60,40,110,.08); }
+.zoom-only { display: contents; }
+.zoom-only[hidden], .sizes[hidden] { display: none; }
+.sizes { display: flex; gap: 4px; background: var(--card); border-radius: 16px; padding: 4px; box-shadow: 0 2px 8px rgba(60,40,110,.10); }
+.size { width: 40px; height: 44px; border: 0; border-radius: 12px; background: none; display: grid; place-items: center; }
 .size i { display: block; background: var(--ink); border-radius: 50%; }
-.size.on { outline: 3px solid var(--accent); }
-.sep { flex: 0 0 1px; height: 34px; background: var(--line); margin: 0 4px; }
+.size.on { background: #EFE7FB; outline: 2px solid var(--accent); }
+
+.pmenu { position: fixed; z-index: 35; background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 6px; display: flex; flex-direction: column; min-width: 210px; }
+.pmenu button { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 12px 12px; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: left; }
+.pmenu button:hover { background: var(--bg); }
+.pmenu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pmenu .danger { color: #C62828; }
+.ptop .icon-btn svg circle { fill: currentColor; stroke: none; }
+
 /* Paleta: color elegido + colores en orden de arcoíris + "Más colores". */
 .palette-bar { display: flex; align-items: center; gap: 10px; margin: 4px 10px 10px; padding: 8px 10px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); }
 .current { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 16px; background: var(--sw); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--ink), 0 4px 10px rgba(0,0,0,.18); }
@@ -107,39 +124,54 @@ body.painting { overflow: hidden; }
 .sheet .sw { flex-basis: 46px; width: 46px; height: 46px; }
 @media (max-width: 420px) { .sheet { padding-left: 12px; padding-right: 12px; } .sheet .sw { flex-basis: 34px; width: 34px; height: 34px; } .fam { gap: 4px; padding: 4px; } .sheet-grid { gap: 8px; } }
 
-/* Tablet/escritorio en horizontal: herramientas y colores a la derecha del dibujo. */
-@media (orientation: landscape) and (min-width: 760px) {
-  .paint { display: grid; grid-template-columns: 1fr 236px; grid-template-rows: auto auto minmax(0, 1fr); }
-  .paint .topbar { grid-column: 1 / -1; }
-  .stage { grid-row: 2 / 4; padding: 4px 6px 12px 12px; }
-  .tools { grid-column: 2; grid-row: 2; flex-wrap: wrap; align-content: flex-start; overflow: visible; padding: 4px 10px; }
-  .tool { min-width: 66px; }
-  .sep { display: none; }
-  .sizes { width: 100%; padding: 2px 0; }
-  .palette-bar { grid-column: 2; grid-row: 3; flex-direction: column; align-items: stretch; margin: 6px 10px 12px 0; min-height: 0; overflow-y: auto; align-self: start; max-height: 100%; }
-  .current { align-self: center; }
-  .swatches { border-left: 0; padding-left: 4px; border-top: 2px solid var(--line); padding-top: 10px; }
-  .more { align-self: center; flex-direction: row; gap: 8px; }
-  .swatches { flex-wrap: wrap; overflow: visible; justify-content: center; }
-  .sw { flex-basis: 36px; width: 36px; height: 36px; }
+.palette-bar { grid-area: pal; }
+
+/* Tablet y escritorio en horizontal: tres columnas, el dibujo al centro lo más grande posible. */
+@media (orientation: landscape) and (min-width: 700px) {
+  .paint { grid-template-columns: 96px minmax(0, 1fr) 196px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top top" "tools stage pal"; }
+  .ptools { flex-direction: column; justify-content: flex-start; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 12px 12px; }
+  .tool { width: 76px; }
+  .sizes { flex-direction: column; }
+  .size { width: 64px; height: 36px; }
+  .stage { padding: 4px 8px 12px; }
+  .palette-bar { flex-direction: column; align-items: stretch; margin: 4px 12px 12px 0; overflow-y: auto; min-height: 0; align-self: stretch; border-radius: 22px; }
+  .current { align-self: center; flex: 0 0 auto; width: 64px; height: 64px; }
+  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; padding: 12px 0 4px; border-top: 2px solid var(--line); gap: 10px; }
+  .palette-bar .sw { flex: 0 0 44px; }
+  .more { flex-direction: row; justify-content: center; gap: 8px; margin-top: 6px; padding: 6px; border-radius: 14px; background: var(--bg); }
+  .more small { font-size: 13px; }
 }
-/* Celular en horizontal: todo más compacto. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .paint .topbar { padding: 4px 8px; }
-  .icon-btn { flex-basis: 38px; height: 38px; }
-  .ttl { font-size: 15px; }
+@media (orientation: landscape) and (min-width: 1200px) {
+  .paint { grid-template-columns: 104px minmax(0, 1fr) 240px; }
+  .palette-bar .sw { flex-basis: 50px; width: 50px; height: 50px; }
+}
+/* Celular en horizontal: poco alto, todo compacto. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .paint { grid-template-columns: 70px minmax(0, 1fr) 150px; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top top" "tools stage pal"; }
+  .ptop { padding: 4px 8px 0; }
+  .ptop .icon-btn { flex-basis: 38px; height: 38px; }
+  .ptop .ttl { font-size: 14px; }
+  .ptools { flex-direction: column; justify-content: flex-start; overflow-y: auto; padding: 4px 4px 8px 8px; gap: 4px; }
+  .tool { width: 56px; min-width: 0; padding: 7px 4px; }
   .tool span { display: none; }
-  .tool { min-width: 42px; padding: 8px; }
-  .palette-bar { margin: 2px 8px 6px; padding: 5px 8px; }
-  .current { flex-basis: 38px; width: 38px; height: 38px; }
-  .sw { flex-basis: 34px; width: 34px; height: 34px; }
-  .rainbow { width: 34px; height: 34px; }
+  .sizes { flex-direction: column; }
+  .size { width: 48px; height: 30px; }
+  .stage { padding: 2px 4px 6px; }
+  .palette-bar { flex-direction: column; align-items: stretch; margin: 2px 8px 6px 0; padding: 6px; overflow-y: auto; min-height: 0; gap: 6px; }
+  .current { align-self: center; width: 40px; height: 40px; flex: 0 0 auto; }
+  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; border-top: 2px solid var(--line); padding: 6px 0 2px; gap: 6px; }
+  .palette-bar .sw { flex: 0 0 32px; width: 32px; height: 32px; }
+  .rainbow { width: 32px; height: 32px; }
   .more small { display: none; }
 }
-@media (max-width: 380px) {
-  .tool { min-width: 50px; font-size: 10.5px; }
-  .sw { flex-basis: 40px; width: 40px; height: 40px; }
+/* Celular vertical angosto. */
+@media (orientation: portrait) and (max-width: 420px) {
+  .tool { min-width: 58px; padding: 7px 6px 5px; font-size: 11px; }
+  .tool svg { width: 24px; height: 24px; }
+  .size { width: 34px; }
+  .palette-bar { margin: 4px 8px 8px; padding: 6px 8px; gap: 8px; }
   .current { flex-basis: 44px; width: 44px; height: 44px; }
+  .sw { flex-basis: 40px; width: 40px; height: 40px; }
 }
 
 /* ---------- Libro: agregar / quitar láminas ---------- */

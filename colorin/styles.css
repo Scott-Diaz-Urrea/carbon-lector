@@ -136,7 +136,7 @@ body.painting { overflow: hidden; }
   .stage { padding: 4px 8px 12px; }
   .palette-bar { flex-direction: column; align-items: stretch; margin: 4px 12px 12px 0; overflow-y: auto; min-height: 0; align-self: stretch; border-radius: 22px; }
   .current { align-self: center; flex: 0 0 auto; width: 64px; height: 64px; }
-  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; padding: 12px 0 4px; border-top: 2px solid var(--line); gap: 10px; }
+  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; padding: 12px 0 4px; border-top: 2px solid var(--line); gap: 10px; align-content: flex-start; }
   .palette-bar .sw { flex: 0 0 44px; }
   .more { flex-direction: row; justify-content: center; gap: 8px; margin-top: 6px; padding: 6px; border-radius: 14px; background: var(--bg); }
   .more small { font-size: 13px; }
@@ -159,7 +159,7 @@ body.painting { overflow: hidden; }
   .stage { padding: 2px 4px 6px; }
   .palette-bar { flex-direction: column; align-items: stretch; margin: 2px 8px 6px 0; padding: 6px; overflow-y: auto; min-height: 0; gap: 6px; }
   .current { align-self: center; width: 40px; height: 40px; flex: 0 0 auto; }
-  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; border-top: 2px solid var(--line); padding: 6px 0 2px; gap: 6px; }
+  .swatches { flex-wrap: wrap; justify-content: center; overflow: visible; border-left: 0; border-top: 2px solid var(--line); padding: 6px 0 2px; gap: 6px; align-content: flex-start; }
   .palette-bar .sw { flex: 0 0 32px; width: 32px; height: 32px; }
   .rainbow { width: 32px; height: 32px; }
   .more small { display: none; }

@@ -24,6 +24,13 @@ function loadImage(src) {
 }
 
 /* Píxeles oscuros de la lámina = pared, dilatada 1px para sellar cortes mínimos. */
+/* Firma corta de las líneas de una lámina, para saber si cambió desde que se pintó. */
+function wallSignature(wall) {
+  let hsh = 2166136261, ones = 0;
+  for (let p = 0; p < wall.length; p += 3) { const v = wall[p] === 1 ? 1 : 0; ones += v; hsh = Math.imul(hsh ^ (v + (p & 255)), 16777619); }
+  return wall.length + ':' + ones + ':' + (hsh >>> 0).toString(36);
+}
+
 function buildWallMask(ctx, w, h) {
   const d = ctx.getImageData(0, 0, w, h).data;
   const raw = new Uint8Array(w * h);
@@ -187,8 +194,10 @@ export class Painter {
     this._bind();
   }
 
-  /* src: lámina (línea negra). saved: Blob de una pintura anterior, opcional. */
-  async load(src, saved, synthHorizon) {
+  /* src: lámina (línea negra). saved: Blob de una pintura anterior, opcional.
+     savedSig: firma de las líneas con que se guardó esa pintura (si la lámina cambió
+     después, por ejemplo al corregir sus números, se rehacen las líneas). */
+  async load(src, saved, synthHorizon, savedSig) {
     const img = await loadImage(src);
     const c = this.canvas;
     c.width = img.naturalWidth;
@@ -200,6 +209,7 @@ export class Painter {
     if (synthHorizon) drawSyntheticHorizon(ctx, c.width, c.height);
     this.wall = buildWallMask(ctx, c.width, c.height);
     this.region = sealPockets(ctx, this.wall, c.width, c.height);
+    this.sig = wallSignature(this.wall);
     this._whiteBackground();
     this.base = document.createElement('canvas');
     this.base.width = c.width; this.base.height = c.height;
@@ -210,10 +220,45 @@ export class Painter {
         const s = await loadImage(url);
         URL.revokeObjectURL(url);
         ctx.drawImage(s, 0, 0, c.width, c.height);
+        if (savedSig !== this.sig && this._reconcile(!!savedSig)) setTimeout(this.onChange, 0);
       } catch (e) { /* pintura dañada: se parte en blanco */ }
     }
     this.undo = [];
     this.onUndoState(false);
+  }
+
+  /* La pintura guardada trae las líneas de una versión anterior de la lámina: se ponen
+     las líneas nuevas y cada zona conserva el color que más tenía. Sin firma guardada
+     (pinturas antiguas) solo se hace si las líneas actuales no calzan con las guardadas.
+     Devuelve true si cambió algo. */
+  _reconcile(known) {
+    const c = this.canvas, w = c.width, h = c.height, n = w * h;
+    const img = this.ctx.getImageData(0, 0, w, h), d = img.data;
+    const base = this.base.getContext('2d').getImageData(0, 0, w, h).data;
+    const wall = this.wall, region = this.region;
+    const dark = function (i) { const r = d[i], g = d[i + 1], b = d[i + 2]; return r < 90 && g < 90 && b < 90 && Math.max(r, g, b) - Math.min(r, g, b) < 40; };
+    if (!known) {
+      let lines = 0, ok = 0;
+      for (let p = 0; p < n; p++) if (wall[p] === 1) { lines++; if (dark(p * 4)) ok++; }
+      if (!lines || ok / lines >= 0.985) return false;
+    }
+    const counts = new Map();
+    for (let p = 0; p < n; p++) {
+      if (wall[p] === 1 || !region[p] || dark(p * 4)) continue;
+      const i = p * 4, col = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      let m = counts.get(region[p]); if (!m) { m = new Map(); counts.set(region[p], m); }
+      m.set(col, (m.get(col) || 0) + 1);
+    }
+    const best = new Map();
+    counts.forEach(function (m, r) { let bc = 0xffffff, bn = -1; m.forEach(function (k, col) { if (k > bn) { bn = k; bc = col; } }); best.set(r, bc); });
+    for (let p = 0; p < n; p++) {
+      const i = p * 4;
+      if (wall[p] === 1) { d[i] = base[i]; d[i + 1] = base[i + 1]; d[i + 2] = base[i + 2]; }
+      else if (dark(i)) { const col = best.has(region[p]) ? best.get(region[p]) : 0xffffff; d[i] = col >> 16; d[i + 1] = (col >> 8) & 255; d[i + 2] = col & 255; }
+      d[i + 3] = 255;
+    }
+    this.ctx.putImageData(img, 0, 0);
+    return true;
   }
 
   /* Láminas con fondo "cuadriculado" horneado: se pinta el fondo de blanco desde los bordes. */

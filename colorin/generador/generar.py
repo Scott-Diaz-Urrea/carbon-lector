@@ -17,6 +17,7 @@ Otros:
      python generar.py estado             -> cuántas láminas hay y cuáles faltan por libro
      python generar.py generar --simular  -> prueba todo el flujo sin internet (usa láminas existentes)
      python generar.py procesar --solo-revisar archivo.png -> solo revisa una imagen
+     python generar.py numerar <id>       -> pone los números de una lámina de colorear por números
 
 Cada lámina pasa por la misma limpieza que el importador de la app (línea negra pura sobre
 blanco) y por una revisión de zonas: si quedan muy pocas zonas pintables (líneas abiertas que
@@ -232,6 +233,8 @@ def agregar(cat, libro, orden, tema, img_original, nivel, forzar=False):
     cat.append({'book': libro, 'id': nombre, 'title': titulo(tema), 'image': 'img/laminas/%s/%s.png' % (libro, nombre),
                 'orden': orden, 'tema': tema, 'zonas': info['zonas']})
     print('  ok %s  (%d zonas)' % (nombre, info['zonas']))
+    if libro == 'numeros':
+        print('     falta ponerle los números:  python generar.py numerar ' + nombre)
     return True
 
 
@@ -417,6 +420,125 @@ def cmd_generar(a):
     print('\n%d de %d lámina(s) agregada(s). Recarga la app para verlas.' % (hechas, len(lista)))
 
 
+# ---------------------------------------------------------------- numerar (colorear por números)
+NUMERAR = AQUI / 'numerar'
+CLAVE = {1: '#FFD600', 2: '#4FC3F7', 3: '#F48FB1', 4: '#FB8C00', 5: '#66BB6A',
+         6: '#8D6E63', 7: '#AB47BC', 8: '#E53935', 9: '#3949AB', 10: '#B0BEC5'}  # = NUMBER_KEY de js/books.js
+
+
+def _fuente(px):
+    from PIL import ImageFont
+    for f in ('arialbd.ttf', 'DejaVuSans-Bold.ttf', 'Arial Bold.ttf'):
+        try:
+            return ImageFont.truetype(f, px)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def _distancia(libre):
+    """Distancia de cada píxel libre a la línea más cercana (el borde de la hoja cuenta como línea)."""
+    try:
+        from scipy import ndimage
+        return ndimage.distance_transform_edt(np.pad(libre, 1))[1:-1, 1:-1]
+    except ImportError:
+        sys.exit('numerar necesita scipy:  pip install scipy')
+
+
+def cmd_numerar(a):
+    """Pone los números de una lámina de colorear por números, a partir de un mapa zona -> número.
+    1ª vez: crea numerar/<id>_zonas.png (cada zona con su id) y numerar/<id>.json para llenar.
+    Con el mapa lleno: crea numerar/<id>_vista.png (pintada con la clave, en magenta lo que falta)
+    y publica la lámina con los números en img/laminas/numeros/<id>.png."""
+    from PIL import ImageDraw
+    NUMERAR.mkdir(exist_ok=True)
+    publicada = SALIDA / 'numeros' / (a.id + '.png')
+    base = NUMERAR / (a.id + '_base.png')
+    if not base.exists():
+        if not publicada.exists():
+            sys.exit('No existe %s (primero agrégala con procesar).' % publicada.relative_to(APP.parent))
+        Image.open(publicada).convert('L').save(base)       # la versión sin números queda guardada
+    g = np.asarray(Image.open(base).convert('L'))
+    libre = g >= 128
+    lab, tam = etiquetar(libre)
+    dist = _distancia(libre)
+    mapa_f = NUMERAR / (a.id + '.json')
+    mapa = json.loads(mapa_f.read_text(encoding='utf-8')) if mapa_f.exists() else {}
+    zonas = {int(k): int(v) for k, v in mapa.get('zonas', {}).items()}
+    sin = set(int(x) for x in mapa.get('sin_numero', []))
+    minimo = mapa.get('minimo', 60)
+
+    def punto(z, dd=None):
+        ys, xs = np.nonzero(lab == z)
+        d = dist[ys, xs] if dd is None else dd
+        i = int(np.argmax(d))
+        return ys, xs, d, i
+
+    if not zonas:
+        im = Image.open(base).convert('RGB')
+        dr = ImageDraw.Draw(im)
+        f = _fuente(14)
+        for z in range(1, len(tam)):
+            if tam[z] < minimo:
+                continue
+            ys, xs, d, i = punto(z)
+            dr.text((xs[i] - 7, ys[i] - 7), str(z), fill=(220, 0, 0), font=f)
+        im.save(NUMERAR / (a.id + '_zonas.png'))
+        if not mapa_f.exists():
+            mapa_f.write_text(json.dumps({'zonas': {}, 'sin_numero': [], 'minimo': minimo}, indent=1), encoding='utf-8')
+        print('Mira numerar/%s_zonas.png y llena numerar/%s.json:' % (a.id, a.id))
+        print('  "zonas": {"<id de zona>": <número 1-10>, ...}   "sin_numero": [ids que quedan en blanco]')
+        print('Clave: 1 amarillo, 2 celeste, 3 rosado, 4 naranjo, 5 verde, 6 café, 7 morado, 8 rojo, 9 azul, 10 gris')
+        return
+
+    # vista previa pintada con la clave
+    rgb = np.stack([g] * 3, -1).copy()
+    faltan = []
+    for z in range(1, len(tam)):
+        m = lab == z
+        if z in zonas:
+            c = CLAVE[zonas[z]]
+            rgb[m] = [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+        elif z not in sin and tam[z] >= minimo:
+            rgb[m] = (255, 0, 255)
+            faltan.append(z)
+    rgb[~libre] = 0
+    Image.fromarray(rgb.astype(np.uint8)).save(NUMERAR / (a.id + '_vista.png'))
+    if faltan and not a.forzar:
+        print('Faltan %d zona(s) sin número ni "sin_numero" (en magenta en numerar/%s_vista.png): %s'
+              % (len(faltan), a.id, faltan))
+        print('Agrégalas al mapa, o publica igual con --forzar.')
+        return
+
+    # lámina final: el número en el punto más lejano de la línea; zonas grandes llevan 2-3
+    out = Image.open(base).convert('L')
+    dr = ImageDraw.Draw(out)
+    chicas = []
+    for z, n in zonas.items():
+        if z >= len(tam):
+            continue
+        ys, xs, d, i = punto(z)
+        d = d.copy()
+        veces = 3 if tam[z] > 60000 else (2 if tam[z] > 25000 else 1)
+        for q in range(veces):
+            i = int(np.argmax(d))
+            y, x, r = ys[i], xs[i], d[i]
+            if q and r < 30:
+                break
+            px = int(min(34, r * 1.25))
+            if px < 11:
+                chicas.append(z)
+                break
+            f = _fuente(px)
+            bb = dr.textbbox((0, 0), str(n), font=f)
+            dr.text((x - (bb[0] + bb[2]) / 2, y - (bb[1] + bb[3]) / 2), str(n), fill=0, font=f)
+            d[(ys - y) ** 2 + (xs - x) ** 2 < 260 ** 2] = 0
+    out.save(publicada, optimize=True)
+    print('Publicada %s (vista previa: numerar/%s_vista.png).' % (publicada.relative_to(APP.parent), a.id))
+    if chicas:
+        print('Zonas demasiado chicas para escribir el número (se pintan libres): %s' % chicas)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Generador de láminas para Colorín')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -438,6 +560,10 @@ def main():
     s.add_argument('--nivel', type=int, default=40)
     s.add_argument('--simular', action='store_true', help='Probar sin internet')
     s.set_defaults(fn=cmd_generar)
+    s = sub.add_parser('numerar', help='Pone los números de una lámina de colorear por números')
+    s.add_argument('id', help='Nombre de la lámina (sin .png), p. ej. pez-tropical-con-escamas-grandes')
+    s.add_argument('--forzar', action='store_true', help='Publicar aunque falten zonas por asignar')
+    s.set_defaults(fn=cmd_numerar)
     a = ap.parse_args()
     a.fn(a)
 

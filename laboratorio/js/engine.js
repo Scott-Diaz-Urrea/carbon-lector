@@ -19,6 +19,7 @@
 import { WIDGETS } from './widgets.js';
 import { ART } from './art.js';
 import { saveAttempt } from './store.js';
+import { IMAGENES } from './imagenes.js';
 
 export const MODOS = {
   guiado: { label: 'Guiado', desc: 'Te indico cada paso y no te deja equivocarte. Ideal la primera vez.' },
@@ -52,6 +53,7 @@ export function runPractice(practica, modo, root, onExit) {
       <header class="topbar">
         <button class="icon-btn" data-back aria-label="Salir">←</button>
         <div class="tb-title"><b>${practica.titulo}</b><small>${MODOS[modo].label} · ${ctx.caso.nombre}</small></div>
+        ${IMAGENES[practica.id] && modo !== 'evaluacion' ? '<button class="icon-btn" data-gal aria-label="Imágenes de la clase">📷</button>' : ''}
         <div class="prog" data-prog></div>
       </header>
       <div class="guide" data-guide></div>
@@ -76,6 +78,12 @@ export function runPractice(practica, modo, root, onExit) {
   sheetBack.onclick = e => { if (e.target === sheetBack) closeSheet(); };
   $('[data-back]').onclick = () => { if (terminado || idx === 0 || confirm('¿Salir de la práctica? Se pierde el avance.')) onExit(); };
   $('[data-end]').onclick = () => finish();
+  const galBtn = $('[data-gal]');
+  if (galBtn) galBtn.onclick = () => {
+    $('[data-stitle]').textContent = 'Imágenes de la clase'; $('[data-sinst]').innerHTML = '<p class="small">Láminas de las clases del curso, como apoyo. Toca una para verla en grande.</p>';
+    $('[data-sbody]').innerHTML = '<div class="gal">' + IMAGENES[practica.id].map(g => `<figure><a href="${g.src}" target="_blank" rel="noopener"><img src="${g.src}" alt="${g.titulo}" loading="lazy"></a><figcaption><b>${g.titulo}</b><br><small>${g.fuente}</small></figcaption></figure>`).join('') + '</div>';
+    sheetBack.hidden = false;
+  };
 
   const objDone = (id) => pasos.every((p, i) => p.obj !== id || estado[i] !== 'pend');
 

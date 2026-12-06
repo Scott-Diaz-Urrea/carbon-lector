@@ -85,6 +85,25 @@ export const ART = {
     <rect x="20" y="12" width="60" height="78" rx="6" fill="#fff" stroke="#556" stroke-width="2.5"/>
     ${[26, 38, 50, 62, 74].map((y, i) => `<line x1="28" y1="${y}" x2="72" y2="${y}" stroke="#B8C3D0" stroke-width="2"/><rect x="${58 + (i % 3) * 5}" y="${y - 8}" width="7" height="7" rx="1.5" fill="${['#3AAE5C', '#E0B400', '#D3343B'][i % 3]}"/>`).join('')}`),
 
+  camara: () => S(`
+    <rect x="8" y="30" width="84" height="44" rx="5" fill="#E9EEF5" stroke="#556" stroke-width="2.5"/>
+    <rect x="20" y="40" width="60" height="24" rx="2" fill="#F8FBFD" stroke="#8899AA" stroke-width="2"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="${30 + i * 8}" y1="40" x2="${30 + i * 8}" y2="64" stroke="#7A8FA3" stroke-width="1"/>`).join('')}
+    ${[0, 1, 2].map(i => `<line x1="20" y1="${48 + i * 8}" x2="80" y2="${48 + i * 8}" stroke="#7A8FA3" stroke-width="1"/>`).join('')}
+    <rect x="14" y="26" width="72" height="8" rx="2" fill="#CFE3F0" opacity=".8" stroke="#7FA6C0" stroke-width="1.5"/>`),
+
+  microscopio: () => S(`
+    <rect x="26" y="84" width="48" height="8" rx="3" fill="#556" />
+    <path d="M62 84 V44 Q62 20 44 18" fill="none" stroke="#7D8A99" stroke-width="8" stroke-linecap="round"/>
+    <rect x="36" y="12" width="14" height="30" rx="3" fill="#2B3A4A" transform="rotate(-20 43 27)"/>
+    <rect x="30" y="58" width="30" height="5" rx="2" fill="#B8C3D0" stroke="#556" stroke-width="2"/>
+    <circle cx="45" cy="76" r="5" fill="#F4E27A" stroke="#8A7A1C" stroke-width="2"/>`),
+
+  calculadora: () => S(`
+    <rect x="24" y="12" width="52" height="76" rx="8" fill="#E9EEF5" stroke="#556" stroke-width="2.5"/>
+    <rect x="31" y="20" width="38" height="14" rx="3" fill="#1D2633"/>
+    ${[0, 1, 2].flatMap(r => [0, 1, 2].map(c => `<rect x="${31 + c * 13}" y="${42 + r * 13}" width="10" height="9" rx="2" fill="#B8C3D0" stroke="#556" stroke-width="1.2"/>`)).join('')}`),
+
   desecho: () => S(`
     <path d="M24 30 L76 30 L70 88 L30 88 Z" fill="#FFD43B" stroke="#8A6D00" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="20" y="22" width="60" height="10" rx="3" fill="#E03131" stroke="#8A1C1C" stroke-width="2.5"/>

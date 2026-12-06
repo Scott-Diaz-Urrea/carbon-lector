@@ -9,11 +9,11 @@ import { runPractice, MODOS } from './engine.js';
 import { attempts, best } from './store.js';
 import hematocrito from './practicas/hematocrito.js';
 import antibiograma from './practicas/antibiograma.js';
+import neubauer from './practicas/neubauer.js';
 
-const PRACTICAS = [antibiograma, hematocrito];
+const PRACTICAS = [antibiograma, hematocrito, neubauer];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [
-  ['Recuento en cámara de Neubauer', 'Dilución, carga de la cámara, reglas de borde y cálculo de concentración.'],
   ['Recuento diferencial', 'Frotis dibujado: clasifica cada célula con un contador.'],
   ['Gel de agarosa', 'Escalera de pesos moleculares y estimación del tamaño de las bandas.'],
   ['Hemoglobina (cianmetahemoglobina)', 'Reactivo de Drabkin, lectura a 540 nm y curva con estándar.'],

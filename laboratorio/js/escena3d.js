@@ -331,15 +331,36 @@ async function crearEscena(root, bench, practica) {
   });
   function acomodar() {
     const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    cols = asp < 0.8 ? 2 : (n > 9 ? 4 : 3); if (n <= 3) cols = n;
+    cols = asp < 0.8 ? 2 : asp < 1.35 ? (n > 9 ? 4 : 3) : Math.min(6, Math.max(3, Math.ceil(n / 2))); if (n <= 3) cols = n;
     const filas = Math.ceil(n / cols), sx = 3.6, sz = 4.2;
     objs.forEach((o, i) => { const c = i % cols, f = Math.floor(i / cols), enFila = f === filas - 1 ? n - f * cols : cols;
       const x = (c - (enFila - 1) / 2) * sx, z = ((filas - 1) / 2 - f) * sz; nodos[o.id].root.position.set(x, 0, z); nodos[o.id].aro.position.set(0, 0.02, 0); });
-    const W = (cols - 1) * sx + 2.6, D = (filas - 1) * sz + 3.0;
-    const fov = camera.fov, halfH = Math.tan(fov / 2);
-    const rW = (W / 2) / (halfH * asp), rD = (D / 2 + 1.2) / halfH;
-    const rad = Math.max(rW * 1.0, rD * 0.84) + 0.8;
-    camera.radius = rad; camera.lowerRadiusLimit = rad * 0.55; camera.upperRadiusLimit = rad * 1.25;
+    // Encuadre: se buscan el radio mínimo y el desplazamiento que dejan TODOS los equipos y sus etiquetas
+    // dentro de la vista (dejando abajo el espacio de la nota "Arrastra para girar").
+    const pts = [];
+    objs.forEach(o => { const q = nodos[o.id].root.position;
+      [-1.3, 1.3].forEach(dx => [-1.3, 1.3].forEach(dz => pts.push(new B.Vector3(q.x + dx, 0, q.z + dz))));
+      pts.push(new B.Vector3(q.x, 2.4, q.z)); pts.push(new B.Vector3(q.x - 1.0, 0, q.z - 1.9)); pts.push(new B.Vector3(q.x + 1.0, 0, q.z - 1.9)); });
+    camera.lowerRadiusLimit = null; camera.upperRadiusLimit = null;
+    engine.resize();
+    const vp = new B.Viewport(0, 0, 1, 1);
+    const medir = (r, tz) => {
+      camera.radius = r; camera.target.set(0, 0.3, tz); camera.rebuildAnglesAndRadius && 0;
+      const tr = camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true));
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      pts.forEach(pt => { const v = B.Vector3.Project(pt, B.Matrix.IdentityReadOnly, tr, vp); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+      return { x0, x1, y0, y1 };
+    };
+    const cabe = (r, tz) => { const m = medir(r, tz); return m.x0 > 0.03 && m.x1 < 0.97 && m.y0 > 0.04 && m.y1 < 0.9; };
+    let tz = 0.2;
+    for (let it = 0; it < 4; it++) {                                  // centrar verticalmente (hacia el espacio libre de arriba)
+      let lo = 4, hi = 90; for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2; if (cabe(mid, tz)) hi = mid; else lo = mid; }
+      const m = medir(hi, tz), m2 = medir(hi, tz + 0.5), cy = (m.y0 + m.y1) / 2, cy2 = (m2.y0 + m2.y1) / 2, pend = (cy2 - cy) / 0.5;
+      if (Math.abs(pend) < 1e-4) break; const objetivo = 0.47; tz += Math.max(-3, Math.min(3, (objetivo - cy) / pend));
+    }
+    let lo = 4, hi = 90; for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; if (cabe(mid, tz)) hi = mid; else lo = mid; }
+    camera.target.set(0, 0.3, tz); camera.radius = hi * 1.02;
+    camera.lowerRadiusLimit = hi * 0.6; camera.upperRadiusLimit = hi * 1.3;
   }
   camera = new B.ArcRotateCamera('cam', -Math.PI / 2, 0.92, 16, new B.Vector3(0, 0.3, 0.2), scene);
   camera.fov = 0.78; camera.lowerBetaLimit = 0.45; camera.upperBetaLimit = 1.3; camera.lowerAlphaLimit = -Math.PI / 2 - 0.7; camera.upperAlphaLimit = -Math.PI / 2 + 0.7;

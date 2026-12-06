@@ -27,5 +27,6 @@ export const MAPA = {
   creatinina: { epp: 'guantes', id: T, datos: E, dil: P, reactivos: P, lectura: G, crea: Z, urea: Z, bun: Z, uri: Z, sc: Z, cl: Z, interpreta: E, desecho: X },
   lipidos: { epp: 'guantes', id: T, precip: P, pipeteo: P, lectura: G, ct: Z, tg: Z, hdl: Z, valido: E, ldl: Z, lineal: E, interpreta: E, desecho: X },
   transaminasas: { epp: 'guantes', id: T, reactivo: P, pipeteo: P, lectura: G, alt: Z, lineal: E, ast: Z, interpreta: E, ratio: Z, ratioint: E, patron: E, desecho: X },
+  orina: { epp: 'guantes', id: T, cons: T, fisico: T, cci: E, tira: { g: 'llevar', de: 'frasco', a: 'tira', prop: 'tubo', accion: 'tocar' }, rpm: Z, centrif: { g: 'llevar', de: 'frasco', a: 'centri', prop: 'tubo', accion: 'soltar' }, sobrenad: P, cuenta: G, sed: E, patron: E, desecho: X },
   westgard: { cv: Z, z: Z, regla: E, error: E, decision: E, registro: E },
 };

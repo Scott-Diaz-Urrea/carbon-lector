@@ -25,5 +25,6 @@ export const MAPA = {
   pp2: { muestra: E, hto: Z, conteo: Z, ret: Z, cte: Z, retabs: Z, ipr: Z, hbcalc: Z, ref: E, frotis: T, puesto: X },
   proteinas: { epp: 'guantes', id: T, muestra: T, calib: Z, z: Z, control: E, glob: Z, ag: Z, interpreta: E, patron: E, desecho: X },
   creatinina: { epp: 'guantes', id: T, datos: E, dil: P, reactivos: P, lectura: G, crea: Z, urea: Z, bun: Z, uri: Z, cl: Z, interpreta: E, desecho: X },
+  lipidos: { epp: 'guantes', id: T, precip: P, pipeteo: P, lectura: G, ct: Z, tg: Z, hdl: Z, ldl: Z, lineal: E, interpreta: E, desecho: X },
   westgard: { cv: Z, z: Z, regla: E, error: E, decision: E, registro: E },
 };

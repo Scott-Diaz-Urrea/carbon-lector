@@ -332,13 +332,13 @@ async function crearEscena(root, bench, practica) {
   function acomodar() {
     const asp = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     cols = asp < 0.8 ? 2 : (n > 9 ? 4 : 3); if (n <= 3) cols = n;
-    const filas = Math.ceil(n / cols), sx = 3.5, sz = 3.5;
+    const filas = Math.ceil(n / cols), sx = 3.6, sz = 4.2;
     objs.forEach((o, i) => { const c = i % cols, f = Math.floor(i / cols), enFila = f === filas - 1 ? n - f * cols : cols;
       const x = (c - (enFila - 1) / 2) * sx, z = ((filas - 1) / 2 - f) * sz; nodos[o.id].root.position.set(x, 0, z); nodos[o.id].aro.position.set(0, 0.02, 0); });
-    const W = (cols - 1) * sx + 2.6, D = (filas - 1) * sz + 2.6;
+    const W = (cols - 1) * sx + 2.6, D = (filas - 1) * sz + 3.0;
     const fov = camera.fov, halfH = Math.tan(fov / 2);
     const rW = (W / 2) / (halfH * asp), rD = (D / 2 + 1.2) / halfH;
-    const rad = Math.max(rW * 1.0, rD * 0.72) + 0.8;
+    const rad = Math.max(rW * 1.0, rD * 0.84) + 0.8;
     camera.radius = rad; camera.lowerRadiusLimit = rad * 0.55; camera.upperRadiusLimit = rad * 1.25;
   }
   camera = new B.ArcRotateCamera('cam', -Math.PI / 2, 0.92, 16, new B.Vector3(0, 0.3, 0.2), scene);
@@ -381,7 +381,7 @@ async function crearEscena(root, bench, practica) {
     manos.tick(engine.getDeltaTime() / 1000);
     const w = canvas.clientWidth, h = canvas.clientHeight, rw = engine.getRenderWidth(), rh = engine.getRenderHeight();
     const tm = scene.getTransformMatrix(), vp = camera.viewport.toGlobal(rw, rh);
-    objs.forEach(o => { const nd = nodos[o.id]; const p = B.Vector3.Project(new B.Vector3(nd.root.position.x, 0.1, nd.root.position.z - 1.5), B.Matrix.IdentityReadOnly, tm, vp);
+    objs.forEach(o => { const nd = nodos[o.id]; const p = B.Vector3.Project(new B.Vector3(nd.root.position.x, 0.0, nd.root.position.z - 1.2), B.Matrix.IdentityReadOnly, tm, vp);
       const L = labels[o.id]; L.style.transform = `translate(${(p.x * w / rw).toFixed(1)}px,${(p.y * h / rh).toFixed(1)}px) translate(-50%,-50%)`; L.style.visibility = p.z < 1 ? 'visible' : 'hidden'; });
   });
   engine.runRenderLoop(() => { if (vivo && !host.isConnected) { liberar(); return; } if (vivo && !document.hidden) scene.render(); });

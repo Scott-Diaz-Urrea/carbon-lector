@@ -498,7 +498,7 @@ function calc(step, ctx, mode, host, done, practica) {
     <label class="sl">${w.etiqueta || 'Resultado (células/µL)'} <small class="small">(usa coma para los decimales)</small><input type="text" inputmode="decimal" data-v placeholder="${w.ejemplo || 'p. ej. 4500000'}" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
     <button class="btn btn-ok" data-done>Confirmar resultado</button><div class="wfb"></div>`;
   host.querySelector('[data-done]').onclick = () => {
-    const raw = host.querySelector('[data-v]').value.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    const raw = host.querySelector('[data-v]').value.replace(/\s/g, '').replace(/[−–]/g, '-').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     const v = Number(raw);
     if (!raw || !isFinite(v)) return warn(host, 'Escribe un número.');
     const exp = w.esperado ? w.esperado(ctx) : practica.calcular(ctx.caso, ctx.contado);

@@ -12,8 +12,10 @@
      sobrenadante con el reactivo de colesterol, a 500 nm C = 180 × ΔA mg/dL (macro, ya incluye la dilución), si el sobrenadante no es
      claro diluir 1:1 con NaCl 0,9 % y multiplicar por 2; HDL hombres > 55 pronóstico favorable, 35-55 riesgo estándar, < 35 indicador de
      riesgo; mujeres > 65, 45-65 y < 45; LDL = CT − HDL − TG/5 (mg/dL), sospechoso desde 150 y elevado desde 190 mg/dL.
-   Las absorbancias y los pacientes son simulados. No se pregunta la validez de Friedewald con triglicéridos muy altos porque ni los insertos
-   ni la guía lo detallan. */
+   AMPLIACIÓN EXTERNA (avisada en pantalla): validez de Friedewald. Friedewald WT, Levy RI, Fredrickson DS, Clin Chem 1972;18:499-502 (el cálculo no es aplicable con
+   triglicéridos ≥ 400 mg/dL; los laboratorios no informan LDL calculado y recurren a una medición directa o a ecuaciones alternativas como Martin/Hopkins);
+   ver también Martin SS et al., JAMA 2013;310:2061 y Sampson M et al., JAMA Cardiol 2020;5:540 (PMID 32101259).
+   Las absorbancias y los pacientes son simulados. */
 
 const r = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(r(a, b + 1));
@@ -27,14 +29,15 @@ const DSTD_TG = 0.300;
 function nuevoCaso(modo) {
   const sexo = Math.random() < 0.5 ? 'M' : 'F';
   const nombre = pick(NOMBRES.filter(n => (sexo === 'M') === /^(Matías|Benjamín|Joaquín|Tomás|Diego|Pedro|Luis|Jorge)/.test(n)));
-  const tipo = pick(['normal', 'normal', 'hipercol', 'mixta', 'hipoalfa', 'hipertg']);
+  const tipo = pick(['normal', 'normal', 'hipercol', 'mixta', 'hipoalfa', 'hipertg', 'tgmuyalto']);
   const hdlN = sexo === 'M' ? [56, 78] : [66, 88], hdlB = sexo === 'M' ? [26, 34] : [30, 44];
   let ct, tg, hdl;
   if (tipo === 'normal') { ct = ri(150, 188); tg = ri(60, 140); hdl = ri(...hdlN); }
   if (tipo === 'hipercol') { ct = ri(250, 330); tg = ri(80, 140); hdl = ri(...hdlN); }
   if (tipo === 'mixta') { ct = ri(240, 310); tg = ri(220, 380); hdl = ri(...hdlB); }
   if (tipo === 'hipoalfa') { ct = ri(160, 195); tg = ri(110, 190); hdl = ri(...hdlB); }
-  if (tipo === 'hipertg') { ct = ri(190, 250); tg = ri(260, 450); hdl = ri(sexo === 'M' ? 38 : 48, sexo === 'M' ? 52 : 62); }
+  if (tipo === 'tgmuyalto') { ct = ri(230, 330); tg = ri(430, 780); hdl = ri(sexo === 'M' ? 30 : 38, sexo === 'M' ? 44 : 55); }
+  if (tipo === 'hipertg') { ct = ri(190, 250); tg = ri(260, 390); hdl = ri(sexo === 'M' ? 38 : 48, sexo === 'M' ? 52 : 62); }
   const ldl = ct - hdl - tg / 5;
   const noAyuno = modo !== 'guiado' && Math.random() < 0.12;
   const id = 'L-' + ri(10000, 99999), mismatch = modo !== 'guiado' && !noAyuno && Math.random() < 0.08;
@@ -108,6 +111,10 @@ export default {
       (ctx, g) => `<div class="orden"><div>ΔA estándar (200 mg/dL): <b>${f3(ctx.caso.dStd)}</b><br>ΔA muestra: <b>${f3(ctx.caso.dTg)}</b>${g ? '<br><small>C = 200 × ΔA muestra / ΔA estándar</small>' : ''}</div></div>`, ctx => tg(ctx.caso), ctx => `200 × ${f3(ctx.caso.dTg)} / ${f3(ctx.caso.dStd)} = ${fx(tg(ctx.caso), 0)} mg/dL.`, 1),
     calc('hdl', 'espectro', 'HDL colesterol', 'Calcula el HDL del sobrenadante (macro, 500 nm).', 'C = 180 × ΔA (ya incluye la dilución de la precipitación).', 'HDL (mg/dL)', 'p. ej. 55',
       (ctx, g) => `<div class="orden"><div>ΔA del sobrenadante: <b>${f3(ctx.caso.dHdl)}</b>${g ? '<br><small>Macro, 500 nm: HDL = 180 × ΔA</small>' : ''}</div></div>`, ctx => hdl(ctx.caso), ctx => `180 × ${f3(ctx.caso.dHdl)} = ${fx(hdl(ctx.caso), 0)} mg/dL.`, 1),
+    { id: 'valido', obj: 'informe', titulo: '¿Se puede calcular el LDL?', instruccion: 'Antes de usar la fórmula de Friedewald, revisa si corresponde con los triglicéridos de este paciente (ampliación con fuente externa: Friedewald 1972).', pista: 'La fórmula no es aplicable con triglicéridos de 400 mg/dL o más.',
+      widget: { type: 'choice', intro: ctx => `<p>Triglicéridos: <b>${fx(tg(ctx.caso), 0)} mg/dL</b>. (Fuente de esta pregunta: Friedewald et al., Clin Chem 1972, no es material del curso.)</p>`,
+        options: ctx => tg(ctx.caso) >= 400 ? [{ label: 'No: con triglicéridos ≥ 400 mg/dL no se informa LDL calculado; se mide el LDL directamente (o se usa otra ecuación validada)', ok: true, end: 'Correcto: la fórmula de Friedewald no es aplicable con triglicéridos ≥ 400 mg/dL; el LDL debe medirse directamente.' }, opt('Sí, se calcula igual con la fórmula', false, 'Con triglicéridos ≥ 400 mg/dL el cociente TG/5 deja de representar al colesterol de VLDL: la fórmula de Friedewald no es aplicable y el LDL se mide directamente.', 'mayor'), opt('Sí, pero se divide TG por 2', false, 'No se cambia el divisor: la fórmula pierde validez y se debe medir el LDL directamente.', 'mayor')]
+          : [{ label: 'Sí: con triglicéridos < 400 mg/dL la fórmula de Friedewald es aplicable', ok: true }, opt('No: hay que medir el LDL directamente en todos los casos', false, 'Con triglicéridos < 400 mg/dL la fórmula de Friedewald es aplicable (la medición directa se reserva para triglicéridos altos).', 'menor')] } },
     calc('ldl', 'informe', 'LDL por Friedewald', 'Calcula el LDL con tus resultados.', 'LDL = CT − HDL − TG / 5.', 'LDL (mg/dL)', 'p. ej. 110',
       (ctx, g) => `<div class="orden"><div>CT: <b>${fx(ct(ctx.caso), 0)}</b> · HDL: <b>${fx(hdl(ctx.caso), 0)}</b> · TG: <b>${fx(tg(ctx.caso), 0)}</b> mg/dL${g ? '<br><small>LDL = CT − HDL − TG/5</small>' : ''}</div></div>`, ctx => ldl(ctx.caso), ctx => `${fx(ct(ctx.caso), 0)} − ${fx(hdl(ctx.caso), 0)} − ${fx(tg(ctx.caso), 0)}/5 = ${fx(ldl(ctx.caso), 0)} mg/dL.`, 1.5),
     { id: 'lineal', obj: 'espectro', titulo: 'Fuera de la linealidad', instruccion: 'Una muestra sale muy alta. Decide qué haces.', pista: 'Cada inserto da su límite y su dilución.',

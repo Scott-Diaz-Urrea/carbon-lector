@@ -11,6 +11,9 @@
      AST (fuerte con hemoglobina sobre 50 mg/dL; ALT tolera hasta 500 mg/dL); valores de referencia ALT hombres < 45 y mujeres < 34 U/L;
      AST hombres < 35 y mujeres < 31 U/L; 1 U/L = 0,0167 µkat/L; la ALT es más sensible para enfermedad hepatobiliar y la AST también sube en
      infarto de miocardio y daño musculoesquelético.
+   AMPLIACIÓN EXTERNA (avisada en pantalla): relación AST/ALT (índice de De Ritis). Botros M, Sikaris KA. The De Ritis ratio: the test of time. Clin Biochem Rev 2013;34:117-130
+   (PMC3866949) y Sorbi D et al., Am J Gastroenterol 1999;94:1018 (PMID 10201476): una relación ≥ 2 es sugestiva de daño hepático alcohólico (en NASH ronda 0,9),
+   < 1 se asocia a hepatitis viral o por hígado graso, y no es específica; se interpreta cuando las enzimas están aumentadas.
    Como la absorbancia disminuye, la app calcula con la diferencia A0 − A2 (positiva). Las lecturas son simuladas. La clase de perfil hepático no
    define un patrón de relación AST/ALT (lo deja como trabajo autónomo), por eso la interpretación se limita a lo que dicen los insertos. */
 
@@ -22,18 +25,19 @@ const f3 = v => v.toFixed(3).replace('.', ',');
 const opt = (label, ok, msg, sev = 'mayor') => ok ? { label, ok: true } : { label, ok: false, sev, msg };
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez', 'Matías González', 'Benjamín Silva', 'Joaquín Contreras', 'Tomás Morales', 'Diego Araya', 'Rosa Fuentes', 'Pedro Vargas', 'Elena Castro', 'Luis Reyes', 'Ana Espinoza', 'Jorge Tapia'];
 const FACTOR = 1745, REF = { alt: { M: 45, F: 34 }, ast: { M: 35, F: 31 } };
-const PATRON = { normal: 'Transaminasas dentro del intervalo', hepato: 'ALT y AST aumentadas, con ALT más alta: daño hepatocelular', ast: 'AST aumentada con ALT normal: origen no hepático (p. ej. muscular o cardíaco)', agudo: 'Aumento marcado de ALT y AST: daño hepatocelular agudo' };
+const PATRON = { normal: 'Transaminasas dentro del intervalo', alcohol: 'AST aumentada con relación AST/ALT ≥ 2: sugestivo de daño hepático alcohólico (no específico)', hepato: 'ALT y AST aumentadas, con ALT más alta: daño hepatocelular', ast: 'AST aumentada con ALT normal: origen no hepático (p. ej. muscular o cardíaco)', agudo: 'Aumento marcado de ALT y AST: daño hepatocelular agudo' };
 
 function nuevoCaso(modo) {
   const sexo = Math.random() < 0.5 ? 'M' : 'F';
   const nombre = pick(NOMBRES.filter(n => (sexo === 'M') === /^(Matías|Benjamín|Joaquín|Tomás|Diego|Pedro|Luis|Jorge)/.test(n)));
-  const tipo = pick(['normal', 'normal', 'hepato', 'ast', 'agudo']);
+  const tipo = pick(['normal', 'normal', 'hepato', 'ast', 'agudo', 'alcohol']);
   const lim = (k) => REF[k][sexo];
   let alt, ast;
   if (tipo === 'normal') { alt = ri(8, lim('alt') - 6); ast = ri(10, lim('ast') - 5); }
   if (tipo === 'hepato') { alt = ri(110, 380); ast = Math.round(alt * r(0.45, 0.8)); }
   if (tipo === 'ast') { alt = ri(12, lim('alt') - 8); ast = ri(90, 260); }
   if (tipo === 'agudo') { alt = ri(560, 900); ast = ri(420, 590); }
+  if (tipo === 'alcohol') { alt = ri(Math.max(50, lim('alt') + 8), 110); ast = Math.round(alt * r(2.1, 3.0)); }
   const hemolisis = modo !== 'guiado' && Math.random() < 0.12;
   const id = 'T-' + ri(10000, 99999), mismatch = modo !== 'guiado' && !hemolisis && Math.random() < 0.08;
   const dilAlt = alt > 500, n = () => 1 + r(-0.008, 0.008);
@@ -116,6 +120,16 @@ export default {
         ctx => { const c = ctx.caso, v = Math.round(altU(c)), lim = REF.alt[c.sexo], k = v < lim ? 'normal' : 'alto', m = `Con ${v} U/L y una referencia de < ${lim} U/L (${c.sexo === 'M' ? 'hombres' : 'mujeres'}), la ALT está ${k === 'alto' ? 'aumentada' : 'normal'}.`; return { intro: `<p>${c.sexo === 'M' ? 'Hombre' : 'Mujer'}. ALT: <b>${v} U/L</b>.</p>`, pregunta: '¿Cómo está la ALT?', options: [opt('Dentro del intervalo', k === 'normal', m), opt('Aumentada', k === 'alto', m)] }; },
         ctx => { const c = ctx.caso, v = Math.round(astU(c)), lim = REF.ast[c.sexo], k = v < lim ? 'normal' : 'alto', m = `Con ${v} U/L y una referencia de < ${lim} U/L (${c.sexo === 'M' ? 'hombres' : 'mujeres'}), la AST está ${k === 'alto' ? 'aumentada' : 'normal'}.`; return { intro: `<p>AST: <b>${v} U/L</b>.</p>`, pregunta: '¿Cómo está la AST?', options: [opt('Dentro del intervalo', k === 'normal', m), opt('Aumentada', k === 'alto', m)] }; },
       ] } },
+    { id: 'ratio', obj: 'informe', titulo: 'Relación AST/ALT (De Ritis)', instruccion: 'Calcula la relación AST/ALT. (Ampliación con fuentes externas: no está en las clases.)', pista: 'AST dividida por ALT.',
+      widget: { type: 'calc', guardar: 'rRatio', etiqueta: 'AST / ALT', ejemplo: 'p. ej. 1,5', tol: 0.03, tolAbs: 0.05,
+        info: (ctx, g) => `<div class="orden"><div>AST: <b>${Math.round(astU(ctx.caso))}</b> U/L · ALT: <b>${Math.round(altU(ctx.caso))}</b> U/L${g ? '<br><small>Índice de De Ritis = AST / ALT (se interpreta cuando las enzimas están aumentadas)</small>' : ''}</div></div>`,
+        esperado: ctx => Math.round(astU(ctx.caso)) / Math.round(altU(ctx.caso)), explica: ctx => `${Math.round(astU(ctx.caso))} / ${Math.round(altU(ctx.caso))} = ${fx(Math.round(astU(ctx.caso)) / Math.round(altU(ctx.caso)), 2)}.` } },
+    { id: 'ratioint', obj: 'informe', titulo: 'Interpretar la relación', instruccion: 'Decide qué indica la relación AST/ALT en este paciente (ampliación con fuentes externas).', pista: '≥ 2 sugiere alcohol; < 1 hepatitis viral o hígado graso; no es específica.',
+      widget: { type: 'choice', intro: ctx => `<p>Fuente de esta pregunta: Botros y Sikaris, Clin Biochem Rev 2013 y Sorbi et al., Am J Gastroenterol 1999 (no son material del curso).</p>`,
+        options: ctx => { const c = ctx.caso, rt = Math.round(astU(c)) / Math.round(altU(c)), alto = Math.round(altU(c)) >= REF.alt[c.sexo] || Math.round(astU(c)) >= REF.ast[c.sexo];
+          const O = { na: 'No se interpreta: las enzimas están dentro del intervalo', alc: 'Relación ≥ 2: sugestiva de daño hepático alcohólico, aunque no es específica', viral: 'Relación < 1: se asocia a hepatitis viral o hígado graso, y tampoco es específica', inter: 'Entre 1 y 2: no orienta a una causa por sí sola' };
+          const k = !alto ? 'na' : rt >= 2 ? 'alc' : rt < 1 ? 'viral' : 'inter';
+          return Object.entries(O).map(([key, label]) => key === k ? { label, ok: true } : opt(label, false, `Con una relación de ${fx(rt, 2)}${alto ? '' : ' y enzimas normales'}: ${O[k].toLowerCase()}. La relación de De Ritis se interpreta cuando las enzimas están aumentadas y nunca es específica.`)); } } },
     { id: 'patron', obj: 'informe', titulo: 'Interpretación', instruccion: 'Elige la interpretación que corresponde al patrón.', pista: 'La ALT es más sensible para enfermedad hepatobiliar; la AST también sube en daño muscular y cardíaco.',
       widget: { type: 'choice', intro: ctx => `<div class="orden"><div>ALT <b>${Math.round(altU(ctx.caso))}</b> U/L · AST <b>${Math.round(astU(ctx.caso))}</b> U/L</div></div>`,
         options: ctx => Object.entries(PATRON).map(([k, label]) => k === ctx.caso.tipo ? { label, ok: true } : opt(label, false, `Con estos valores: ${PATRON[ctx.caso.tipo].toLowerCase()}. (La ALT es más sensible para enfermedad hepatobiliar; la AST también sube en infarto de miocardio y daño musculoesquelético.)`)) } },

@@ -22,5 +22,6 @@ export const MAPA = {
   reticulocitos: { epp: 'guantes', id: T, homog: I, mezcla: { g: 'llevar', de: 'tubo', a: 'colorante', prop: 'pipeta', accion: 'tocar' }, incubar: { g: 'llevar', de: 'colorante', a: 'incubadora', prop: 'tubo', accion: 'soltar', queda: { x: 0.4, y: 1.72, z: 0, rx: Math.PI / 2 * 0 } }, frotis: { g: 'deslizar', prop: 'porta' }, objetivo: G, minimo: Z, identificar: G, pct: Z, irc: Z, ipr: Z, interpreta: E, desecho: { g: 'llevar', de: 'microscopio', a: 'desecho', prop: 'porta', accion: 'soltar' } },
   microscopio: { transporte: T, partes: Z, ergonomia: T, luz: G, colocar: D, enfoque: G, aumento: Z, progresion: G, condensador: G, aceite: { g: 'llevar', de: 'aceite', a: 'microscopio', prop: 'pipeta', accion: 'tocar' }, inmersion: G, limpieza: F, reposo: G },
   glucosa: { epp: 'guantes', id: T, muestra: T, dilest: Z, pipeteo: { g: 'llevar', de: 'tubo', a: 'estandares', prop: 'pipeta', accion: 'tocar' }, incubar: D, lectura: G, factor: Z, lineal: E, conc: Z, informe: E, desecho: { g: 'llevar', de: 'estandares', a: 'desecho', prop: 'tubo', accion: 'soltar' } },
+  pp2: { muestra: E, hto: Z, conteo: Z, ret: Z, cte: Z, retabs: Z, ipr: Z, hbcalc: Z, ref: E, frotis: T, puesto: X },
   westgard: { cv: Z, z: Z, regla: E, error: E, decision: E, registro: E },
 };

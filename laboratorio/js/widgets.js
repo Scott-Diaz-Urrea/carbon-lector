@@ -495,7 +495,7 @@ function calc(step, ctx, mode, host, done, practica) {
   const w = step.widget;
   const info = w.info ? w.info(ctx, mode === 'guiado') : practica.calcInfo(ctx, mode === 'guiado');
   host.innerHTML = `${info}
-    <label class="sl">${w.etiqueta || 'Resultado (células/µL)'}<input type="text" inputmode="decimal" data-v placeholder="${w.ejemplo || 'p. ej. 4500000'}" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
+    <label class="sl">${w.etiqueta || 'Resultado (células/µL)'} <small class="small">(usa coma para los decimales)</small><input type="text" inputmode="decimal" data-v placeholder="${w.ejemplo || 'p. ej. 4500000'}" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
     <button class="btn btn-ok" data-done>Confirmar resultado</button><div class="wfb"></div>`;
   host.querySelector('[data-done]').onclick = () => {
     const raw = host.querySelector('[data-v]').value.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
@@ -505,7 +505,9 @@ function calc(step, ctx, mode, host, done, practica) {
     const expl = w.explica ? w.explica(ctx) : practica.calcExplica(ctx.caso, ctx.contado);
     const key = w.guardar || 'calculado';
     ctx[key] = v; ctx[key === 'calculado' ? 'esperado' : key + 'Esperado'] = exp;
-    const ok = Math.abs(v - exp) <= Math.max(exp * (w.tol || 0.01), w.tolAbs || 0);
+    let ok;
+    if (w.rango) { const [lo, hi] = w.rango(ctx); ok = v >= lo && v <= hi; }
+    else ok = Math.abs(v - exp) <= Math.max(Math.abs(exp) * (w.tol === undefined ? 0.01 : w.tol), w.tolAbs || 0);
     if (!ok && mode === 'guiado') return warn(host, 'No coincide. ' + expl);
     done({ errors: ok ? [] : [err('mayor', (w.codigo || '') + 'Cálculo incorrecto. ' + expl)] });
   };

@@ -336,7 +336,7 @@ async function crearEscena(root, bench, practica) {
     const W = (cols - 1) * sx + 2.6, D = (filas - 1) * sz + 2.6;
     const fov = camera.fov, halfH = Math.tan(fov / 2);
     const rW = (W / 2) / (halfH * asp), rD = (D / 2 + 1.2) / halfH;
-    const rad = Math.max(rW, rD) * 0.78 + 0.6;
+    const rad = Math.max(rW * 1.0, rD * 0.72) + 0.8;
     camera.radius = rad; camera.lowerRadiusLimit = rad * 0.55; camera.upperRadiusLimit = rad * 1.25;
   }
   camera = new B.ArcRotateCamera('cam', -Math.PI / 2, 0.92, 16, new B.Vector3(0, 0.3, 0.2), scene);

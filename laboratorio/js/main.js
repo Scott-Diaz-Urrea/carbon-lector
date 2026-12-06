@@ -13,11 +13,11 @@ import antibiograma from './practicas/antibiograma.js';
 import neubauer from './practicas/neubauer.js';
 import pp3 from './practicas/pp3.js';
 import diferencial from './practicas/diferencial.js';
+import gel from './practicas/gel.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [
-  ['Gel de agarosa', 'Escalera de pesos moleculares y estimación del tamaño de las bandas.'],
   ['Hemoglobina (cianmetahemoglobina)', 'Reactivo de Drabkin, lectura a 540 nm y curva con estándar.'],
   ['Frotis sanguíneo y tinción', 'Extensión, secado, tinción y zona de lectura.'],
   ['Recuento de reticulocitos', 'Tinción supravital y cálculo del porcentaje.'],

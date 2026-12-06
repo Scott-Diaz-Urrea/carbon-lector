@@ -10,8 +10,9 @@ import { attempts, best } from './store.js';
 import hematocrito from './practicas/hematocrito.js';
 import antibiograma from './practicas/antibiograma.js';
 import neubauer from './practicas/neubauer.js';
+import pp3 from './practicas/pp3.js';
 
-const PRACTICAS = [antibiograma, hematocrito, neubauer];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [
   ['Recuento diferencial', 'Frotis dibujado: clasifica cada célula con un contador.'],

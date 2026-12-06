@@ -9,6 +9,51 @@
     "zonas": 130
   },
   {
+    "book": "aventuras",
+    "id": "superheroe-nino-original-con-antifaz-y-capa-salt",
+    "title": "Superhéroe niño original",
+    "image": "img/laminas/aventuras/superheroe-nino-original-con-antifaz-y-capa-salt.png",
+    "orden": 1,
+    "tema": "un superhéroe niño original con antifaz y capa saltando entre edificios",
+    "zonas": 101
+  },
+  {
+    "book": "aventuras",
+    "id": "robot-amistoso-rescatando-a-un-gatito-de-un-arbo",
+    "title": "Robot amistoso",
+    "image": "img/laminas/aventuras/robot-amistoso-rescatando-a-un-gatito-de-un-arbo.png",
+    "orden": 2,
+    "tema": "un robot amistoso rescatando a un gatito de un árbol",
+    "zonas": 92
+  },
+  {
+    "book": "aventuras",
+    "id": "dinosaurio-grande-y-amable-caminando-en-la-selva",
+    "title": "Dinosaurio grande y amable",
+    "image": "img/laminas/aventuras/dinosaurio-grande-y-amable-caminando-en-la-selva.png",
+    "orden": 3,
+    "tema": "un dinosaurio grande y amable caminando en la selva",
+    "zonas": 115
+  },
+  {
+    "book": "aventuras",
+    "id": "nave-espacial-aterrizando-en-un-planeta-con-crat",
+    "title": "Nave espacial",
+    "image": "img/laminas/aventuras/nave-espacial-aterrizando-en-un-planeta-con-crat.png",
+    "orden": 4,
+    "tema": "una nave espacial aterrizando en un planeta con cráteres",
+    "zonas": 63
+  },
+  {
+    "book": "aventuras",
+    "id": "nina-pirata-en-un-barco-con-un-loro",
+    "title": "Niña pirata en un barco",
+    "image": "img/laminas/aventuras/nina-pirata-en-un-barco-con-un-loro.png",
+    "orden": 5,
+    "tema": "una niña pirata en un barco con un loro",
+    "zonas": 121
+  },
+  {
     "book": "mandalas",
     "id": "mandala-de-copos-de-nieve",
     "title": "Mandala de copos de nieve",

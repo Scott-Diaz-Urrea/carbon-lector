@@ -180,6 +180,7 @@ export function runPractice(practica, modo, root, onExit) {
     const errs = (res.errors || []).map(e => ({ paso: p.titulo, ...e }));
     if (!libre) errores.push(...errs);
     estado[k] = errs.length ? 'err' : 'ok';
+    root.dispatchEvent(new CustomEvent('lab:paso', { detail: { id: p.id, obj: p.obj, ok: !errs.length } }));
     if (res.goto) {
       const g = pasos.findIndex(x => x.id === res.goto);
       for (let i = g; i < pasos.length; i++) estado[i] = 'pend';

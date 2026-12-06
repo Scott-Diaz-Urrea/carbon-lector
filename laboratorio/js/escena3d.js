@@ -40,7 +40,7 @@ function crearKit(B, scene) {
   const cyl = (dia, h, x, y, z, m, p, tess = 28, diaTop) => { const c = B.MeshBuilder.CreateCylinder('c', { diameterBottom: dia, diameterTop: diaTop == null ? dia : diaTop, height: h, tessellation: tess }, scene); c.material = m; return place(c, x, y, z, p); };
   const sph = (dia, x, y, z, m, p, sy = 1) => { const s = B.MeshBuilder.CreateSphere('s', { diameter: dia, segments: 20 }, scene); s.scaling.y = sy; s.material = m; return place(s, x, y, z, p); };
   const tor = (dia, thick, x, y, z, m, p) => { const t = B.MeshBuilder.CreateTorus('t', { diameter: dia, thickness: thick, tessellation: 32 }, scene); t.material = m; return place(t, x, y, z, p); };
-  return { mat, box, cyl, sph, tor, col };
+  return { mat, box, cyl, sph, tor, col, B };
 }
 
 const STEEL = '#B9C2CC', DARK = '#2B3340', WHITE = '#F4F7FA', RED = '#B8323C';
@@ -58,20 +58,36 @@ const MODELOS = {
   tubo(k, r) {
     const { mat, box, cyl, sph } = k;
     box(1.9, 0.25, 1.1, 0, 0.12, 0, mat('#8A97A6'), r);                                  // gradilla
+    const tubos = new k.B.TransformNode('tubos', r.getScene()); tubos.parent = r;
     [-0.55, 0.55].forEach((x, i) => {
-      cyl(0.5, 1.6, x, 1.05, 0, mat('#DDF1FF', { alpha: 0.28, spec: '#fff' }), r);
-      cyl(0.44, 0.95, x, 0.72, 0, mat(i ? '#9E1B27' : '#B8323C'), r);
-      sph(0.44, x, 0.27 + 0.0, 0, mat(i ? '#9E1B27' : '#B8323C'), r, 0.5);
-      cyl(0.56, 0.36, x, 1.9, 0, mat('#7B4BC4'), r);
+      const g = new k.B.TransformNode('t' + i, r.getScene()); g.parent = i ? r : tubos; g.position.set(x, 0, 0);
+      cyl(0.5, 1.6, 0, 1.05, 0, mat('#DDF1FF', { alpha: 0.28, spec: '#fff' }), g);
+      cyl(0.44, 0.95, 0, 0.72, 0, mat(i ? '#9E1B27' : '#B8323C'), g);
+      sph(0.44, 0, 0.27, 0, mat(i ? '#9E1B27' : '#B8323C'), g, 0.5);
+      cyl(0.56, 0.36, 0, 1.9, 0, mat('#7B4BC4'), g);
+      if (!i) { g.metadata = { mover: true }; }
     });
+    const g0 = r.getChildTransformNodes(false).find(n => n.name === 't0');
+    let giro = 0;
+    return {
+      onPaso(d) { if (d.id === 'homog') giro = 1; },
+      tick(dt) { if (giro > 0 && g0) { giro = Math.max(0, giro - dt / 2.2); const a = (1 - giro) * Math.PI * 8; g0.rotation.z = Math.sin(a / 2) * 0 + (Math.PI) * Math.abs(Math.sin(a / 4)); g0.position.y = 0.35 * Math.sin((1 - giro) * Math.PI); if (!giro) { g0.rotation.z = 0; g0.position.y = 0; } } },
+    };
   },
   capilares(k, r) {
     const { mat, box, cyl } = k;
     box(1.8, 0.2, 1.3, 0, 0.1, 0, mat('#E8E0CF'), r);
+    const sangre = [];
     [['#3B7BD8', -0.4], ['#E04B4B', 0.0], ['#3B7BD8', 0.4]].forEach(([c, z], i) => {
       const t = cyl(0.12, 1.6, 0, 0.32, z, mat('#EEF7FF', { alpha: 0.5, spec: '#fff' }), r, 12); t.rotation.z = Math.PI / 2;
-      const f = cyl(0.09, 0.9, -0.3, 0.32, z, mat(c), r, 12); f.rotation.z = Math.PI / 2;
+      const f = cyl(0.09, 1.0, -0.3, 0.32, z, mat('#C41E2E'), r, 12); f.rotation.z = Math.PI / 2; f.scaling.y = 0.05; sangre.push(f);
+      const band = cyl(0.13, 0.12, 0.72, 0.32, z, mat(c), r, 12); band.rotation.z = Math.PI / 2;
     });
+    let lleno = 0, objetivo = 0;
+    return {
+      onPaso(d) { if (d.id === 'llenar') objetivo = 0.75; },
+      tick(dt) { lleno += (objetivo - lleno) * Math.min(1, dt * 2.5); sangre.forEach(f => { f.scaling.y = Math.max(0.05, lleno); f.position.x = -0.8 + (1.0 * Math.max(0.05, lleno)) / 2; }); },
+    };
   },
   papel(k, r) {
     const { mat, box, cyl } = k;
@@ -87,14 +103,38 @@ const MODELOS = {
   },
   centrifuga(k, r) {
     const { mat, box, cyl, sph } = k, st = mat(STEEL, { spec: '#fff', pow: 80 });
+    const TN = r.getScene();
     cyl(2.2, 1.0, 0, 0.5, 0, mat('#E3E8EE'), r, 40);
     cyl(2.3, 0.08, 0, 1.04, 0, mat('#C9D1DA'), r, 40);
-    sph(2.1, 0, 1.04, 0, mat('#BBD3E6', { alpha: 0.55, spec: '#fff' }), r, 0.45);
-    cyl(1.2, 0.06, 0, 1.05, 0, st, r, 40);
-    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; box(0.06, 0.1, 0.18, Math.cos(a) * 0.5, 1.1, Math.sin(a) * 0.5, mat(DARK), r).rotation.y = -a; }
-    box(0.9, 0.3, 0.05, 0, 0.55, 1.08, mat('#10202B'), r);
-    box(0.7, 0.18, 0.02, 0, 0.55, 1.11, mat('#1EE08A', { emi: '#0B6' }), r);
-    [-0.8, 0.8].forEach(x => cyl(0.22, 0.12, x, 0.06, 0.6, mat(DARK), r));
+    cyl(1.9, 0.04, 0, 1.1, 0, mat('#8D99A6'), r, 40);                                    // cuba
+    const rotor = new k.B.TransformNode('rotor', TN); rotor.parent = r; rotor.position.y = 1.14;
+    cyl(1.5, 0.06, 0, 0, 0, st, rotor, 40);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const s2 = box(0.07, 0.08, 0.34, Math.cos(a) * 0.55, 0.05, Math.sin(a) * 0.55, mat(DARK), rotor); s2.rotation.y = -a + Math.PI / 2; }
+    const caps = [];
+    [0, 6].forEach(i => { const a = i / 12 * Math.PI * 2; const c = cyl(0.07, 0.62, Math.cos(a) * 0.55, 0.11, Math.sin(a) * 0.55, mat('#F2F7FB', { alpha: 0.6, spec: '#fff' }), rotor, 10); c.rotation.z = Math.PI / 2; c.rotation.y = -a + Math.PI / 2 - Math.PI / 2; c.rotation.x = 0; c.setEnabled(false); const f = cyl(0.05, 0.45, Math.cos(a) * 0.55, 0.11, Math.sin(a) * 0.55, mat('#C41E2E'), rotor, 10); f.rotation.z = Math.PI / 2; f.rotation.y = c.rotation.y; f.setEnabled(false); caps.push(c, f); });
+    const pivote = new k.B.TransformNode('tapa', TN); pivote.parent = r; pivote.position.set(0, 1.05, 1.05);
+    const dome = sph(2.1, 0, 0, -1.05, mat('#BBD3E6', { alpha: 0.55, spec: '#fff' }), pivote, 0.45);
+    box(0.3, 0.1, 0.1, 0, 0.18, -2.05, mat(DARK), pivote);
+    box(0.9, 0.3, 0.05, 0, 0.55, -1.08, mat('#10202B'), r);
+    const led = box(0.7, 0.18, 0.02, 0, 0.55, -1.11, mat('#1EE08A', { emi: '#0B6' }), r);
+    [-0.8, 0.8].forEach(x => cyl(0.22, 0.12, x, 0.06, -0.6, mat(DARK), r));
+    const E = { abierta: 0, giro: 0, vel: 0, objetivo: 0, tiempoGiro: 0, cargado: false };
+    pivote.rotation.x = 0;
+    return {
+      onPaso(d) {
+        if (d.id === 'cargar' && d.ok) { E.abierta = 1; setTimeout(() => { caps.forEach(c => c.setEnabled(true)); }, 450); setTimeout(() => { E.abierta = 0; }, 1500); }
+        if (d.id === 'cargar' && !d.ok) { E.abierta = 1; setTimeout(() => { caps.forEach(c => c.setEnabled(true)); E.abierta = 0; }, 450); }
+        if (d.id === 'centrifugar') { E.abierta = 0; E.tiempoGiro = 3.6; }
+      },
+      sobre(v) { if (!E.tiempoGiro && !E.cargado) E.abre = v; },
+      tick(dt, t, hint) {
+        const objAb = (E.abierta || (hint && !caps[0].isEnabled()) ? 1 : 0);
+        pivote.rotation.x += ((-1.75 * objAb) - pivote.rotation.x) * Math.min(1, dt * 6);
+        E.vel += ((E.tiempoGiro > 0 ? 14 : 0) - E.vel) * Math.min(1, dt * 2);
+        if (E.tiempoGiro > 0) { E.tiempoGiro -= dt; r.rotation.z = Math.sin(t * 60) * 0.004; } else r.rotation.z = 0;
+        rotor.rotation.y += E.vel * dt;
+      },
+    };
   },
   lector(k, r) {
     const { mat, box } = k;
@@ -113,10 +153,10 @@ const MODELOS = {
   },
   desecho(k, r) {
     const { mat, box, cyl } = k;
-    cyl(1.3, 1.5, 0, 0.75, 0, mat('#F5C518', { spec: '#333' }), r, 24, 1.1);
-    cyl(1.25, 0.18, 0, 1.55, 0, mat('#D32F2F'), r, 24);
-    box(0.5, 0.05, 0.05, 0, 1.58, 0.55, mat('#111'), r);
-    box(0.22, 0.22, 0.04, 0, 0.8, 0.6, mat('#222'), r).rotation.z = Math.PI / 4;
+    cyl(1.0, 1.1, 0, 0.55, 0, mat('#F5C518', { spec: '#333' }), r, 24, 1.1);
+    cyl(1.05, 0.14, 0, 1.15, 0, mat('#D32F2F'), r, 24);
+    box(0.4, 0.05, 0.05, 0, 1.2, -0.42, mat('#111'), r);
+    box(0.2, 0.2, 0.04, 0, 0.6, -0.5, mat('#222'), r).rotation.z = Math.PI / 4;
   },
   medio(k, r) {
     const { mat, cyl } = k;
@@ -161,18 +201,18 @@ const MODELOS = {
     box(1.15, 0.06, 0.32, 0, 0.23, 0.45, mat('#DDF1FF', { alpha: 0.5 }), r);
   },
   microscopio(k, r) {
-    const { mat, box, cyl, sph, tor } = k, b = mat('#2B3A4A', { spec: '#9AB' }), st = mat(STEEL, { spec: '#fff', pow: 80 });
-    box(1.7, 0.2, 1.4, 0, 0.1, 0, b, r);
-    box(0.34, 1.7, 0.34, 0.55, 1.0, -0.35, b, r);
-    const arm = box(0.34, 0.34, 1.2, 0.55, 1.78, -0.05, b, r); arm.rotation.x = 0.0;
-    const head = cyl(0.5, 0.9, 0.0, 2.05, 0.45, mat('#1D2733'), r, 24); head.rotation.x = -0.45;
-    cyl(0.22, 0.7, 0.0, 2.55, 0.0, st, r, 20).rotation.x = -0.45;
-    cyl(0.5, 0.2, 0.0, 1.55, 0.55, st, r, 24);
-    [-0.15, 0.15].forEach((x, i) => cyl(0.14, 0.5 + i * 0.1, x, 1.2, 0.55, st, r, 14));
-    box(1.0, 0.07, 0.9, 0.0, 0.85, 0.35, st, r);
-    box(0.5, 0.03, 0.18, 0.0, 0.9, 0.35, mat('#DDF1FF', { alpha: 0.7 }), r);
-    cyl(0.5, 0.1, 0.0, 0.3, 0.35, mat('#F4E27A', { emi: '#A98' }), r, 20);
-    cyl(0.18, 0.18, 0.95, 0.9, -0.1, st, r, 14).rotation.z = Math.PI / 2;
+    const { mat, box, cyl, sph } = k, b = mat('#2B3A4A', { spec: '#9AB' }), st = mat(STEEL, { spec: '#fff', pow: 80 });
+    box(1.9, 0.22, 1.7, 0, 0.11, 0, b, r);
+    box(0.4, 2.1, 0.4, 0, 1.25, 0.65, b, r);                                             // columna al fondo
+    box(0.4, 0.4, 1.35, 0, 2.2, 0.15, b, r);                                             // brazo hacia el usuario
+    box(0.62, 0.55, 0.62, 0, 2.15, -0.55, mat('#1D2733'), r);                            // cabezal
+    const oc = cyl(0.3, 1.0, 0, 2.62, -0.78, st, r, 20); oc.rotation.x = -0.6;          // oculares inclinados hacia el usuario
+    cyl(0.34, 0.12, 0, 2.2, -0.55, st, r, 24).position.y = 1.82;                         // revólver
+    [-0.18, 0.18].forEach((x, i) => cyl(0.17, 0.5 + i * 0.1, x, 1.5, -0.55, st, r, 14));
+    box(1.3, 0.08, 1.1, 0, 0.98, -0.45, st, r);                                          // platina
+    box(0.55, 0.03, 0.2, 0, 1.03, -0.45, mat('#DDF1FF', { alpha: 0.7 }), r);
+    cyl(0.5, 0.12, 0, 0.35, -0.45, mat('#F4E27A', { emi: '#A98' }), r, 20);
+    [-1, 1].forEach(s => cyl(0.3, 0.22, s * 0.3, 0.95, 0.65, st, r, 20).rotation.z = Math.PI / 2);   // tornillos de enfoque
   },
   calculadora(k, r) {
     const { mat, box } = k;
@@ -277,12 +317,12 @@ async function crearEscena(root, bench, practica) {
   const dorado = B.Color3.FromHexString('#FFC61A');
   objs.forEach(o => {
     const r = new B.TransformNode('o_' + o.id, scene); r.metadata = { id: o.id };
-    (MODELOS[o.art] || modeloGenerico)(k, r);
+    const an = (MODELOS[o.art] || modeloGenerico)(k, r);
     const malla = r.getChildMeshes();
     malla.forEach(m => { m.metadata = { id: o.id }; if (sombra) { sombra.addShadowCaster(m); } m.receiveShadows = true; });
     const aro = B.MeshBuilder.CreateTorus('aro', { diameter: 3.0, thickness: 0.07, tessellation: 48 }, scene); aro.parent = r; aro.position.y = 0.02; aro.isPickable = false;
     const am2 = new B.StandardMaterial('aro', scene); am2.emissiveColor = B.Color3.FromHexString('#12A56B'); am2.disableLighting = true; aro.material = am2; aro.setEnabled(false);
-    nodos[o.id] = { root: r, malla, aro, base: 0, hover: 1, hint: false, done: false };
+    nodos[o.id] = { root: r, malla, aro, base: 0, hover: 1, hint: false, done: false, an: an && typeof an === 'object' ? an : null };
     const lb = document.createElement('button'); lb.type = 'button'; lb.className = 's3-lbl'; lb.innerHTML = `<span>${o.label}</span><i>✓</i>`; lb.tabIndex = -1;
     lb.onclick = () => root.querySelector(`.obj[data-obj="${o.id}"]`)?.click();
     labelsEl.appendChild(lb); labels[o.id] = lb;
@@ -316,6 +356,9 @@ async function crearEscena(root, bench, practica) {
   root.querySelectorAll('.obj').forEach(b => obs.observe(b, { attributes: true, attributeFilter: ['class'] }));
   leerEstado();
 
+  const onPaso = e => objs.forEach(o => { const nd = nodos[o.id]; if (nd.an && nd.an.onPaso) nd.an.onPaso(e.detail); });
+  root.addEventListener('lab:paso', onPaso);
+
   // toques y cursor
   let hoverId = null;
   const idDe = pick => (pick && pick.hit && pick.pickedMesh && pick.pickedMesh.metadata) ? pick.pickedMesh.metadata.id : null;
@@ -330,16 +373,16 @@ async function crearEscena(root, bench, practica) {
     t += engine.getDeltaTime() / 1000;
     objs.forEach(o => { const nd = nodos[o.id]; const obj = hoverId === o.id ? 1.07 : 1;
       nd.hover += (obj - nd.hover || 0) * 0.2; nd.root.scaling.setAll(nd.hover || 1);
+      if (nd.an && nd.an.tick) nd.an.tick(engine.getDeltaTime() / 1000, t, nd.hint);
       nd.root.position.y = nd.hint ? 0.12 + Math.sin(t * 3) * 0.1 : 0; if (nd.hint) hl.blurHorizontalSize = 0.7 + Math.sin(t * 3) * 0.2; });
     const w = canvas.clientWidth, h = canvas.clientHeight, rw = engine.getRenderWidth(), rh = engine.getRenderHeight();
     const tm = scene.getTransformMatrix(), vp = camera.viewport.toGlobal(rw, rh);
-    objs.forEach(o => { const nd = nodos[o.id]; const p = B.Vector3.Project(new B.Vector3(nd.root.position.x, 0.15, nd.root.position.z + 1.45), B.Matrix.IdentityReadOnly, tm, vp);
+    objs.forEach(o => { const nd = nodos[o.id]; const p = B.Vector3.Project(new B.Vector3(nd.root.position.x, 0.1, nd.root.position.z - 1.5), B.Matrix.IdentityReadOnly, tm, vp);
       const L = labels[o.id]; L.style.transform = `translate(${(p.x * w / rw).toFixed(1)}px,${(p.y * h / rh).toFixed(1)}px) translate(-50%,-50%)`; L.style.visibility = p.z < 1 ? 'visible' : 'hidden'; });
-    if (!host.isConnected) liberar();
   });
-  engine.runRenderLoop(() => { if (vivo && !document.hidden) scene.render(); });
+  engine.runRenderLoop(() => { if (vivo && !host.isConnected) { liberar(); return; } if (vivo && !document.hidden) scene.render(); });
   const ro = new ResizeObserver(() => { engine.resize(); acomodar(); }); ro.observe(canvas);
-  function liberar() { if (!vivo) return; vivo = false; try { obs.disconnect(); ro.disconnect(); engine.stopRenderLoop(); scene.dispose(); engine.dispose(); } catch { /* ya liberado */ } }
+  function liberar() { if (!vivo) return; vivo = false; try { root.removeEventListener('lab:paso', onPaso); obs.disconnect(); ro.disconnect(); engine.stopRenderLoop(); } catch { /* ya liberado */ } setTimeout(() => { try { scene.dispose(); engine.dispose(); } catch { /* ya liberado */ } }, 0); }
   engine.resize(); acomodar();
   return { dispose() { liberar(); host.remove(); } };
 }

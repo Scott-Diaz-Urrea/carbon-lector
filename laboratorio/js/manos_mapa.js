@@ -23,5 +23,6 @@ export const MAPA = {
   microscopio: { transporte: T, partes: Z, ergonomia: T, luz: G, colocar: D, enfoque: G, aumento: Z, progresion: G, condensador: G, aceite: { g: 'llevar', de: 'aceite', a: 'microscopio', prop: 'pipeta', accion: 'tocar' }, inmersion: G, limpieza: F, reposo: G },
   glucosa: { epp: 'guantes', id: T, muestra: T, dilest: Z, pipeteo: { g: 'llevar', de: 'tubo', a: 'estandares', prop: 'pipeta', accion: 'tocar' }, incubar: D, lectura: G, factor: Z, lineal: E, conc: Z, informe: E, desecho: { g: 'llevar', de: 'estandares', a: 'desecho', prop: 'tubo', accion: 'soltar' } },
   pp2: { muestra: E, hto: Z, conteo: Z, ret: Z, cte: Z, retabs: Z, ipr: Z, hbcalc: Z, ref: E, frotis: T, puesto: X },
+  proteinas: { epp: 'guantes', id: T, muestra: T, calib: Z, z: Z, control: E, glob: Z, ag: Z, interpreta: E, patron: E, desecho: X },
   westgard: { cv: Z, z: Z, regla: E, error: E, decision: E, registro: E },
 };

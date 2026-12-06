@@ -16,7 +16,10 @@
      aumentado, distribución alterada o pérdidas (síndrome nefrótico, quemaduras); hiperalbuminemia casi solo en deshidratación.
    Globulinas = proteínas totales − albúmina; relación A/G = albúmina / globulinas. Los valores de los controles y de los
    pacientes los genera la app; el inserto de los controles Biosystems es un escaneo (no se pregunta su rango). El inserto no
-   da intervalo de referencia de globulinas ni de la relación A/G, por eso no se pregunta. */
+   da intervalo de referencia de globulinas ni de la relación A/G.
+   AMPLIACIÓN EXTERNA (avisada en pantalla): la relación A/G se interpreta con el rango orientativo que usan varios laboratorios (≈ 1,0-2,5; varía entre laboratorios y analizadores);
+   una relación baja refleja albúmina baja o globulinas altas y una alta, albúmina alta o globulinas bajas (p. ej. deshidratación); un valor normal no descarta enfermedad (MedlinePlus,
+   "Total protein and albumin/globulin (A/G) ratio"; Apollo Hospitals, "A/G ratio test"; resumen interpretativo de IDEXX). */
 
 const r = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(r(a, b + 1));
@@ -129,6 +132,8 @@ export default {
           return { intro: `<p>Proteínas totales: <b>${c.pt} g/L</b> (paciente ${c.postura}).</p>`, pregunta: '¿Cómo están las proteínas totales?', options: [opt('Disminuidas', k === 'bajo', m), opt('Dentro del intervalo', k === 'normal', m), opt('Aumentadas', k === 'alto', m)] }; },
         ctx => { const c = ctx.caso, k = cls(c.alb, refAlb(c)), m = `Con ${c.alb} g/L y una referencia de ${refAlb(c).join('–')} g/L (${c.edad} años), la albúmina está ${k === 'bajo' ? 'disminuida' : k === 'alto' ? 'aumentada' : 'normal'}.`;
           return { intro: `<p>Albúmina: <b>${c.alb} g/L</b> · edad ${c.edad} años.</p>`, pregunta: '¿Cómo está la albúmina?', options: [opt('Disminuida', k === 'bajo', m), opt('Dentro del intervalo', k === 'normal', m), opt('Aumentada', k === 'alto', m)] }; },
+        ctx => { const c = ctx.caso, v = ag(c), k = v < 1 ? 'bajo' : v > 2.5 ? 'alto' : 'normal', m = `Con A/G = ${fx(v, 2)}: ${k === 'bajo' ? 'menor de 1 (albúmina baja o globulinas altas)' : k === 'alto' ? 'mayor de 2,5' : 'dentro del rango orientativo 1,0–2,5'}.`;
+          return { intro: `<p>A/G = <b>${fx(v, 2)}</b>. (Ampliación con fuentes externas: el rango varía entre laboratorios, la guía y los insertos no lo dan.)</p>`, pregunta: '¿Cómo es la relación albúmina/globulinas?', options: [opt('Menor de 1', k === 'bajo', m), opt('Entre 1,0 y 2,5 (rango orientativo)', k === 'normal', m), opt('Mayor de 2,5', k === 'alto', m)] }; },
       ] } },
     { id: 'patron', obj: 'informe', titulo: 'Interpretación fisiopatológica', instruccion: 'Elige la interpretación que mejor explica el patrón.', pista: 'Mira qué pasa con las proteínas totales, la albúmina y las globulinas.',
       widget: { type: 'choice', intro: ctx => `<div class="orden"><div>PT <b>${ctx.caso.pt}</b> g/L · Alb <b>${ctx.caso.alb}</b> g/L<br>Glob <b>${glob(ctx.caso)}</b> g/L · A/G <b>${fx(ag(ctx.caso), 2)}</b></div></div>`,

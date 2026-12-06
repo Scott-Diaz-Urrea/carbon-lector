@@ -17,11 +17,11 @@ import gel from './practicas/gel.js';
 import calculadoras from './practicas/calculadoras.js';
 import hemoglobina from './practicas/hemoglobina.js';
 import frotis from './practicas/frotis.js';
+import reticulocitos from './practicas/reticulocitos.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [
-  ['Recuento de reticulocitos', 'Tinción supravital y cálculo del porcentaje.'],
   ['Uso del microscopio', 'Enfoque, objetivos e inmersión.'],
 ];
 

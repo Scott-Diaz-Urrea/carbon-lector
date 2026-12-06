@@ -5,6 +5,12 @@
      Tabla 2C (Staphylococcus spp., págs. 98-103): puntos de corte de zona en mm, medio, inóculo,
      incubación y comentarios generales (máx. 12 discos en placa de 150 mm, ≥24 mm entre centros,
      medir la zona de inhibición completa incluyendo el disco, fondo negro y luz reflejada).
+   - CLSI M100 Tabla 3J (pág. 216): D-test en Staphylococcus: solo para aislamientos resistentes a
+     eritromicina y sensibles o intermedios a clindamicina; discos de eritromicina 15 µg y clindamicina
+     2 µg separados 15-26 mm borde a borde; achatamiento de la zona de clindamicina junto al disco de
+     eritromicina (zona D) o crecimiento tenue dentro de su zona = resistencia inducible, y se informa
+     "clindamicina resistente". En la placa simulada ERI y CLI quedan a 26 mm entre centros = 20 mm
+     borde a borde (dentro del rango).
    - Clase "Resistencia en cocos Gram positivos" (Micro, Tema 2): cefoxitina 30 µg como marcador
      de SARM, D-test y resistencia inducible (MLSBi → clindamicina se informa R), casos clínicos.
    - Clase "Resistencia en bacilos Gram negativos" (Tema 3): sospecha de BLEE y confirmación con
@@ -14,9 +20,11 @@
    - Pautas docentes PP3 (UCEN): códigos T-10 a T-25 con descuentos leve −1 / moderado −3 / grave −6.
      La asignación de cada error del simulador a un código es aproximada.
 
-   NO se tomaron de las clases (y por eso no se preguntan): distancia exacta del D-test, efecto
-   numérico del inóculo sobre el halo y los puntos de corte de otros grupos de microorganismos.
-   El dibujo de la placa es esquemático (no son fotos reales). */
+   NO se afirma nada sobre el efecto numérico del inóculo en el halo ni se incluyen puntos de corte
+   de otros grupos de microorganismos (no están en las clases). El dibujo de la placa es
+   esquemático (no son fotos reales: las imágenes de las clases tienen derechos).
+   Códigos de pauta: cada error cita el código T-xx más cercano; una categoría S/I/R mal asignada
+   no tiene código propio en la pauta y se asimila a T-25 (se avisa en el mensaje). */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
   'Matías González', 'Benjamín Silva', 'Joaquín Contreras', 'Tomás Morales', 'Diego Araya',
@@ -159,12 +167,12 @@ function preguntasInforme(ctx) {
     if (P === 'dpos' || P === 'dneg') {
       const pos = P === 'dpos';
       q.push({
-        intro: `<p>Eritromicina <b>${ctx.medidas.ERI} mm (R)</b> y clindamicina <b>${ctx.medidas.CLI} mm</b> (S ≥ 21). En la placa, la zona de clindamicina ${pos ? 'está <b>achatada</b> hacia el disco de eritromicina (forma de “D”)' : 'es <b>redonda</b>, sin achatamiento'}.</p>`,
+        intro: `<p>Eritromicina <b>${ctx.medidas.ERI} mm (R)</b> y clindamicina <b>${ctx.medidas.CLI} mm</b> (S ≥ 21): corresponde el D-test (eritromicina R y clindamicina sensible), con los discos a 20 mm borde a borde. En la placa, la zona de clindamicina ${pos ? 'está <b>achatada</b> hacia el disco de eritromicina (forma de “D”)' : 'es <b>redonda</b>, sin achatamiento'}.</p>`,
         pregunta: '¿Qué informas para clindamicina?',
         options: pos ? [
           { label: 'D-test positivo (fenotipo MLSBi, gen erm): informo clindamicina como RESISTENTE', ok: true },
-          { label: 'Sensible, porque el halo mide ≥ 21 mm', ...wr('critico', '(T-23) El achatamiento revela resistencia inducible a clindamicina (MLSBi, mediada por erm). La clindamicina debe corregirse e informarse como resistente, aunque el halo sea ≥ 21 mm.') },
-          { label: 'Sensible, pero agrego un comentario de que la eritromicina es resistente', ...wr('mayor', '(T-23) No basta un comentario: con D-test positivo la clindamicina se informa resistente (puede fallar el tratamiento).') },
+          { label: 'Sensible, porque el halo mide ≥ 21 mm', ...wr('critico', '(T-33) El achatamiento revela resistencia inducible a clindamicina (MLSBi, mediada por erm). La clindamicina debe corregirse e informarse como resistente, aunque el halo sea ≥ 21 mm.') },
+          { label: 'Sensible, pero agrego un comentario de que la eritromicina es resistente', ...wr('critico', '(T-33) No basta un comentario: con D-test positivo la clindamicina se informa resistente (puede fallar el tratamiento).') },
         ] : [
           { label: 'D-test negativo (resistencia por eflujo, p. ej. msrA): informo clindamicina SENSIBLE', ok: true },
           { label: 'Resistente, porque la eritromicina es resistente', ...wr('mayor', '(T-23) Sin achatamiento (D-test negativo) la clindamicina se informa según su halo: sensible. Eritromicina resistente por sí sola no implica resistencia a clindamicina.') },
@@ -229,9 +237,9 @@ export default {
     ['Condiciones (CLSI M100)', '<b>Medio: agar Mueller-Hinton</b>. <b>Inóculo: suspensión equivalente a 0,5 McFarland</b> (≈ 1,5 × 10⁸ UFC/mL) de una cepa fresca (máx. 24 h) y pura. <b>Incubación: 35 ± 2 °C, aire ambiente, 16-18 h</b>. Máximo <b>12 discos en una placa de 150 mm</b> (6 en una de 100 mm), a <b>≥ 24 mm de centro a centro</b>.'],
     ['Cómo se mide', 'Se mide el diámetro de la <b>zona de inhibición completa</b> (hasta donde no hay crecimiento visible a ojo desnudo), <b>incluyendo el diámetro del disco (6 mm)</b>, sobre un fondo negro con luz reflejada. Se ignora el crecimiento tenue (20 % o menos del césped). Las zonas se leen a la unidad de mm más cercana.'],
     ['Cefoxitina: SARM', 'Disco de <b>cefoxitina 30 µg</b>: marcador de resistencia a meticilina (mecA/PBP2a; también detecta mecC). <b>S. aureus: S ≥ 22 mm, R ≤ 21 mm</b>. <b>S. epidermidis: S ≥ 25 mm, R ≤ 24 mm</b> (¡punto de corte de cada especie!). Si es resistente, todos los β-lactámicos (penicilinas, cefalosporinas I-IV y carbapenémicos) se informan resistentes; la excepción es la ceftarolina.'],
-    ['D-test', 'Eritromicina R + clindamicina con halo S y <b>zona achatada hacia la eritromicina</b> (forma de D) = resistencia inducible (MLSBi, gen <i>erm</i>): la <b>clindamicina se informa R</b>. Con zona redonda (D-test negativo, p. ej. eflujo por <i>msrA</i>) se informa según su halo.'],
+    ['D-test', 'Se hace en <i>Staphylococcus</i> <b>resistentes a eritromicina y sensibles o intermedios a clindamicina</b>, con los discos de eritromicina 15 µg y clindamicina 2 µg <b>separados 15-26 mm borde a borde</b>. Si la zona de clindamicina se <b>achata junto al disco de eritromicina</b> (forma de D), o hay crecimiento tenue dentro de su zona, hay resistencia inducible (MLSBi, gen <i>erm</i>): la <b>clindamicina se informa R</b> (comentario: "se presume resistente por detección de resistencia inducible"). Con zona redonda (D-test negativo, p. ej. eflujo por <i>msrA</i>) se informa según su halo.'],
     ['Enterobacterales', 'Ceftriaxona y ceftazidima R con carbapenémicos S: <b>sospecha de BLEE/AmpC</b>; se confirma con disco combinado con clavulanato (aumento &gt; 5 mm). Resistencia a un carbapenémico: probar <b>carbapenemasa</b> (fenotípico o molecular). Un mecanismo solo sospechado no se informa como confirmado. <b>SDD</b> (cefepima): sensible dependiente de la dosis.'],
-    ['Errores que cuestan puntos (PP3)', 'Inóculo no estandarizado dado por válido (T-12, grave); medio o condiciones no aplicables (T-13, grave); omitir un antimicrobiano pertinente (T-10, moderado); medir mal y cambiar la categoría (T-15, grave); punto de corte de otra especie (T-17, grave); informar un mecanismo confirmado solo por sospecha (T-21, grave).'],
+    ['Errores que cuestan puntos (PP3)', 'Inóculo no estandarizado dado por válido (T-12, grave); medio o condiciones no aplicables (T-13, grave); omitir un antimicrobiano pertinente (T-10, moderado); medir mal y cambiar la categoría (T-15, grave); punto de corte de otra especie (T-17, grave); no investigar resistencia inducible cuando corresponde (T-33, grave); informar un mecanismo confirmado solo por sospecha (T-21, grave).'],
   ],
 
   objetos: [
@@ -341,7 +349,7 @@ export default {
         type: 'choice',
         options: [
           { label: 'Máximo 12 discos en la placa de 150 mm, a ≥ 24 mm de centro a centro', ok: true },
-          { label: 'Poner 16 discos para aprovechar la placa; los halos que se toquen los mido igual', ok: false, sev: 'critico', msg: 'En una placa de 150 mm van como máximo 12 discos y a ≥ 24 mm de centro a centro: halos superpuestos impiden medir con exactitud.' },
+          { label: 'Poner 16 discos para aprovechar la placa; los halos que se toquen los mido igual', ok: false, sev: 'critico', msg: '(T-13) En una placa de 150 mm van como máximo 12 discos y a ≥ 24 mm de centro a centro: halos superpuestos impiden medir con exactitud.' },
           { label: 'Juntar los discos en el centro, tocándose, para ahorrar agar', ok: false, sev: 'mayor', msg: 'Los discos van separados por ≥ 24 mm de centro a centro; si se tocan, las zonas se superponen.' },
         ],
       },

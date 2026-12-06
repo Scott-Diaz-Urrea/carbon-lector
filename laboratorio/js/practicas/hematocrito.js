@@ -10,10 +10,12 @@
    homogeneización defectuosa, identificación); intervalos de referencia
    (hombre 47 ± 7 %, mujer 42 ± 5 %) y la regla Hb × 3 ± 3.
 
-   Lo que NO está escrito en esas guías y se tomó de la práctica general del
-   laboratorio (conviene confirmarlo con la docente): 8–10 inversiones suaves para
-   homogeneizar un tubo con EDTA, llenar el capilar hasta ~3/4 y poner el extremo
-   sellado hacia afuera del rotor.
+   Del Manual de Hematología Clínica (UCEN, ver. 10, enero 2026, micrométodo): llenar ~3/4 del
+   capilar inclinando tubo y capilar, sellar un extremo y colocar el extremo sellado en el borde
+   exterior de la platina de la centrífuga; sangre venosa con EDTA-K2 + capilar sin aditivo (azul).
+   10-12 inversiones del tubo con anticoagulante (mismo manual).
+   NO está en las guías (buena práctica, se avisa en el mensaje): limpiar el exterior del capilar.
+   Convención de la app: cargar dos capilares en ranuras opuestas para balancear el rotor.
 
    Una práctica es un objeto de datos: objetos del mesón, pasos (cada uno con su
    widget genérico de engine/widgets.js) y funciones pequeñas que traducen las
@@ -131,11 +133,11 @@ export default {
     },
     {
       id: 'homog', obj: 'tubo', titulo: 'Homogeneizar la muestra',
-      instruccion: 'Invierte el tubo suavemente unas 8 a 10 veces para mezclar la sangre que sedimentó.',
+      instruccion: 'Invierte el tubo suavemente entre 10 y 12 veces para mezclar la sangre que sedimentó.',
       pista: 'La sangre con EDTA sedimenta mientras espera en la gradilla.',
       skippable: true,
       omit: { sev: 'mayor', msg: 'No homogeneizaste el tubo. Los eritrocitos sedimentan y la sangre que tomas no representa a la muestra (las guías: "la homogeneización defectuosa falsea el resultado").', effect: ctx => { ctx.sinHomogeneizar = true; } },
-      widget: { type: 'count', objetivo: [8, 12] },
+      widget: { type: 'count', objetivo: [10, 12] },
     },
     {
       id: 'capilar', obj: 'capilares', titulo: 'Elegir el capilar',
@@ -161,7 +163,7 @@ export default {
       instruccion: 'Limpia la sangre que quedó por fuera del capilar con papel absorbente, sin tocar la punta.',
       pista: 'La sangre por fuera ensucia la plastilina y la centrífuga.',
       skippable: true,
-      omit: { sev: 'menor', msg: 'No limpiaste el exterior del capilar: la sangre por fuera contamina la plastilina, la centrífuga y el lector.' },
+      omit: { sev: 'menor', msg: 'No limpiaste el exterior del capilar: la sangre por fuera contamina la plastilina, la centrífuga y el lector. (Buena práctica de laboratorio: no es un paso escrito en las guías del curso.)' },
       widget: {
         type: 'choice', options: [
           { label: 'Pasar el papel por el costado del capilar, sin tocar la punta', ok: true },
@@ -175,7 +177,7 @@ export default {
       pista: 'Un mal sellado deja escapar eritrocitos al centrifugar.',
       widget: {
         type: 'choice', options: [
-          { label: 'Clavar el extremo seco en la plastilina en posición vertical, girar y retirar (tapón de unos 4–6 mm)', ok: true },
+          { label: 'Clavar el extremo seco en la plastilina en posición vertical, girar y retirar', ok: true },
           { label: 'Tocar apenas la plastilina con la punta, para no desperdiciarla', ok: false, sev: 'mayor', msg: 'Un sellado superficial no es hermético: al centrifugar se escapan eritrocitos y el hematocrito sale falsamente bajo.', effect: ctx => { ctx.malSellado = true; } },
           { label: 'Sellar el extremo que tiene sangre', ok: false, sev: 'menor', msg: 'Se sella el extremo seco. Clavar el extremo con sangre empuja la columna hacia arriba y forma burbujas.' },
         ],

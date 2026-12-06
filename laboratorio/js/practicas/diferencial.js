@@ -12,8 +12,11 @@
      recuento corregido = recuento × 100 / (100 + n.º de eritroblastos).
    - Manual de Hematología Clínica (fórmula leucocitaria según Schilling): valores absolutos.
 
-   Discrepancia del propio material: la clase da segmentados 2000-6500/µL y el manual
-   2200-6500/µL; por eso no se pregunta el absoluto de segmentados.
+   Discrepancia del propio material, resuelta: la clase da segmentados 2000-6500/µL y el manual
+   2200-6500/µL. Todos los demás rangos absolutos son exactamente el % de referencia aplicado a
+   4000-10000 leucocitos/µL (p. ej. linfocitos 30 % x 4000 = 1200 y 40 % x 10000 = 4000); con
+   segmentados 55 % x 4000 = 2200, así que el valor del manual (2200) es el coherente y es el que
+   usa la práctica (el 2000 de la clase se trata como errata).
    Los dibujos de las células son esquemáticos (no fotos) y simplifican la morfología. */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
@@ -24,7 +27,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmt = n => Math.round(n).toLocaleString('es-CL');
 
 const TIPOS = {
-  seg: { nombre: 'Segmentado', ab: 'Seg', rel: [55, 65], abs: null },
+  seg: { nombre: 'Segmentado', ab: 'Seg', rel: [55, 65], abs: [2200, 6500] },
   band: { nombre: 'Baciliforme', ab: 'Bac', rel: [3, 5], abs: [120, 500] },
   eos: { nombre: 'Eosinófilo', ab: 'Eos', rel: [2, 4], abs: [80, 400] },
   bas: { nombre: 'Basófilo', ab: 'Bas', rel: [0, 1], abs: [0, 100] },
@@ -114,7 +117,7 @@ function nuevoCaso(modo) {
   const nCampos = Math.ceil(tipos.length / 22), campos = [];
   for (let c = 0; c < nCampos; c++) campos.push(campo(null, tipos.slice(Math.floor(c * tipos.length / nCampos), Math.floor((c + 1) * tipos.length / nCampos))));
   const id = 'D-' + ri(10000, 99999), mismatch = modo !== 'guiado' && Math.random() < 0.12;
-  return { nombre, hombre, edad: ri(19, 80), wbc, objetivo, perfil, cnt, eri, campos, id, idLamina: mismatch ? 'D-' + ri(10000, 99999) : id, mismatch, absTipo: pick(['lin', 'mon', 'eos']) };
+  return { nombre, hombre, edad: ri(19, 80), wbc, objetivo, perfil, cnt, eri, campos, id, idLamina: mismatch ? 'D-' + ri(10000, 99999) : id, mismatch, absTipo: pick(['lin', 'mon', 'eos', 'seg']) };
 }
 
 function pctDe(ctx, t) { return ctx.conteo[t] * 100 / ctx.caso.objetivo; }
@@ -148,10 +151,10 @@ export default {
 
   teoria: [
     ['Fórmula leucocitaria', 'Es el recuento porcentual de las subpoblaciones de leucocitos en el frotis (fórmula de Schilling). Se informa en % (valor relativo) y se convierte a valor absoluto multiplicando el % por el recuento total de leucocitos por µL.'],
-    ['Dónde y cómo contar', 'Se cuenta en la <b>zona ideal o monocapa</b> (final del cuerpo y comienzo de la zona fina), donde los eritrocitos están uno al lado del otro sin sobreponerse demasiado. En la <b>zona gruesa</b> hay más linfocitos y en la <b>cola</b> un exceso de granulocitos y monocitos: contar ahí sesga la fórmula. Se observa con el objetivo de inmersión (100×).'],
+    ['Dónde y cómo contar', 'Se cuenta en la <b>zona ideal o monocapa</b> (final del cuerpo y comienzo de la zona fina), donde los eritrocitos están uno al lado del otro sin sobreponerse demasiado. En la <b>zona gruesa</b> hay más linfocitos y en la <b>cola</b> un exceso de granulocitos y monocitos: contar ahí sesga la fórmula. Para valorar la morfología leucocitaria (granulaciones, lóbulos), el manual indica observar en esa zona con el objetivo de inmersión (100×).'],
     ['Cuántas células contar', 'Depende del recuento de leucocitos del hemograma: <b>&gt; 3000/µL: 100 células</b>; <b>1500-3000: 50</b>; <b>500-1500: 30</b>; <b>&lt; 500: solo informe cualitativo</b> (no transformar a porcentaje; describir lo observado).'],
     ['Reconocer cada célula', '<b>Segmentado:</b> citoplasma abundante con finas granulaciones rosadas, núcleo de 2 a 5 lóbulos. <b>Baciliforme:</b> núcleo en bastón (estrangulación menor entre 1/2 y 1/3 del grosor). <b>Eosinófilo:</b> gruesas granulaciones naranjas, 2-3 lóbulos. <b>Basófilo:</b> gruesos gránulos azules sobre citoplasma y núcleo. <b>Linfocito:</b> pequeño (7-10 µm), núcleo redondo, alta relación N/C. <b>Monocito:</b> grande y pleomorfo, citoplasma gris-azulado, núcleo arriñonado.'],
-    ['Valores de referencia (adultos)', 'Relativos: segmentados 55-65 %, baciliformes 3-5 %, eosinófilos 2-4 %, basófilos 0-1 %, linfocitos 30-40 %, monocitos 4-8 %. Absolutos (/µL): linfocitos 1200-4000, monocitos 160-800, eosinófilos 80-400, basófilos 0-100, baciliformes 120-500.'],
+    ['Valores de referencia (adultos)', 'Relativos: segmentados 55-65 %, baciliformes 3-5 %, eosinófilos 2-4 %, basófilos 0-1 %, linfocitos 30-40 %, monocitos 4-8 %. Absolutos (/µL): segmentados 2200-6500, linfocitos 1200-4000, monocitos 160-800, eosinófilos 80-400, basófilos 0-100, baciliformes 120-500 (equivalen al % de referencia aplicado a 4000-10000 leucocitos/µL).'],
     ['Eritroblastos', 'Se cuentan aparte, como <b>n.º de eritroblastos por 100 leucocitos</b>. Si hay 1 o más, el recuento de leucocitos se corrige antes de informarlo: <b>leucocitos corregidos = recuento × 100 / (100 + n.º de eritroblastos)</b>.'],
   ],
 
@@ -207,12 +210,12 @@ export default {
     },
     {
       id: 'zona', obj: 'microscopio', titulo: 'Zona de lectura y objetivo',
-      instruccion: 'Elige dónde y con qué objetivo cuentas.',
+      instruccion: 'Elige en qué zona del frotis cuentas y con qué objetivo observas la morfología de los leucocitos.',
       pista: 'Los leucocitos no se reparten igual en todo el frotis.',
       widget: {
         type: 'choice',
         options: [
-          { label: 'En la zona ideal (monocapa, final del cuerpo y comienzo de la zona fina), con objetivo de inmersión 100×', ok: true },
+          { label: 'En la zona ideal (monocapa, final del cuerpo y comienzo de la zona fina), observando la morfología con el objetivo de inmersión 100×', ok: true },
           { label: 'En la cola del frotis, donde las células están más separadas', ok: false, sev: 'mayor', msg: 'En la cola hay un exceso de granulocitos y monocitos: la fórmula queda sesgada. Se cuenta en la zona ideal (monocapa).' },
           { label: 'En la zona gruesa, porque hay más células por campo', ok: false, sev: 'mayor', msg: 'En la zona gruesa hay más linfocitos que en la proporción real: la fórmula queda sesgada.' },
         ],

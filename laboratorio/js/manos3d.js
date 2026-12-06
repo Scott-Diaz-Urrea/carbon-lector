@@ -44,7 +44,15 @@ export function crearManos(B, k, scene, api) {
   cyl(0.065, 0.95, 0, 0.1, 0.5, mat('#C41E2E'), pCap, 10).rotation.x = Math.PI / 2;
   const pPorta = new B.TransformNode('pporta', scene); pPorta.parent = R; pPorta.setEnabled(false);
   box(0.55, 0.05, 1.2, 0, 0.12, 0.6, mat('#E6F2FA', { alpha: 0.7, spec: '#fff' }), pPorta);
-  const props = { generico: prop, capilar: pCap, porta: pPorta };
+  const pTubo = new B.TransformNode('ptubo', scene); pTubo.parent = R; pTubo.setEnabled(false);
+  cyl(0.3, 1.0, 0, 0.5, 0.5, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), pTubo, 14); cyl(0.26, 0.55, 0, 0.35, 0.5, mat('#C0623A', { alpha: 0.85 }), pTubo, 14); cyl(0.34, 0.2, 0, 1.05, 0.5, mat('#2F6FBF'), pTubo, 14);
+  const pPlaca = new B.TransformNode('pplaca', scene); pPlaca.parent = R; pPlaca.setEnabled(false);
+  cyl(0.95, 0.1, 0, 0.12, 0.55, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), pPlaca, 28); cyl(0.85, 0.06, 0, 0.12, 0.55, mat('#E6CF8D'), pPlaca, 28);
+  const pHisopo = new B.TransformNode('phisopo', scene); pHisopo.parent = R; pHisopo.setEnabled(false);
+  cyl(0.045, 1.5, 0, 0.1, 0.7, mat('#D8C9A3'), pHisopo, 8).rotation.x = Math.PI / 2; k.sph(0.2, 0, 0.1, 1.45, mat('#FFFFFF'), pHisopo);
+  const pPinza = new B.TransformNode('ppinza', scene); pPinza.parent = R; pPinza.setEnabled(false);
+  [-0.05, 0.05].forEach(x => { const b = box(0.04, 0.05, 1.1, x, 0.1, 0.65, mat('#B9C2CC', { spec: '#fff' }), pPinza); b.rotation.y = x * 0.6; });
+  const props = { generico: prop, capilar: pCap, porta: pPorta, pipeta, tubo: pTubo, placa: pPlaca, hisopo: pHisopo, pinza: pPinza };
   const ponerProp = n => Object.keys(props).forEach(k => props[k].setEnabled(k === n));
   root.setEnabled(false);
 

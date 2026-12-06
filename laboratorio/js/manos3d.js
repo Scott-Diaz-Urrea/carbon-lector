@@ -39,6 +39,13 @@ export function crearManos(B, k, scene, api) {
   cyl(0.1, 0.45, 0, 0, 1.0, mat('#2F6FBF'), pipeta, 12).rotation.x = Math.PI / 2;
   cyl(0.04, 0.4, 0, 0, 1.4, mat('#EEF7FF', { alpha: 0.6 }), pipeta, 8, 0.015).rotation.x = Math.PI / 2;
   const prop = cyl(0.16, 0.7, 0, 0.05, 0.35, mat('#DDF1FF', { alpha: 0.7, spec: '#fff' }), R, 10); prop.rotation.x = Math.PI / 2; prop.setEnabled(false);
+  const pCap = new B.TransformNode('pcap', scene); pCap.parent = R; pCap.setEnabled(false);
+  cyl(0.09, 1.5, 0, 0.1, 0.7, mat('#EEF7FF', { alpha: 0.55, spec: '#fff' }), pCap, 10).rotation.x = Math.PI / 2;
+  cyl(0.065, 0.95, 0, 0.1, 0.5, mat('#C41E2E'), pCap, 10).rotation.x = Math.PI / 2;
+  const pPorta = new B.TransformNode('pporta', scene); pPorta.parent = R; pPorta.setEnabled(false);
+  box(0.55, 0.05, 1.2, 0, 0.12, 0.6, mat('#E6F2FA', { alpha: 0.7, spec: '#fff' }), pPorta);
+  const props = { generico: prop, capilar: pCap, porta: pPorta };
+  const ponerProp = n => Object.keys(props).forEach(k => props[k].setEnabled(k === n));
   root.setEnabled(false);
 
   let enguantado = false, cola = [], actual = null, t = 0;
@@ -81,6 +88,18 @@ export function crearManos(B, k, scene, api) {
     pipetear: (p) => ({ dur: 3.6, ini() { mostrar(false, true, false, true); },
       f(tt) { const a = sm(tt / 0.7), b = sm((tt - 3.0) / 0.6), s = tt > 0.7 && tt < 2.7 ? Math.abs(Math.sin((tt - 0.7) * 2.4)) : 0;
         pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.6 - s * 1.0, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.7, 0, 0.7); } }),
+    llevar: (p, o, cfg, apiP) => { const A = apiP(cfg.de), Z = apiP(cfg.a), prof = cfg.accion === 'frotar' ? 0.35 : 0.9;
+      return { dur: 4.6, ini() { mostrar(false, true); ponerProp(null); },
+        f(tt) {
+          const e1 = sm(tt / 1.0), tr = sm((tt - 1.0) / 1.3), dip = sm((tt - 2.4) / 0.5) * (1 - sm((tt - 3.3) / 0.4)), sal = sm((tt - 3.8) / 0.8);
+          let x, y, z;
+          if (tt < 1.0) { x = mez(A.x + ent(A), A.x, e1); y = mez(1.0, 1.7, e1); z = mez(A.z - 5.5, A.z - 0.7, e1); }
+          else { x = mez(A.x, Z.x, tr); z = mez(A.z, Z.z, tr) - 0.7; y = 1.7 + 0.8 * Math.sin(tr * Math.PI) - dip * prof; }
+          if (cfg.accion === 'frotar' && tt > 2.4 && tt < 3.4) x += Math.sin((tt - 2.4) * 9) * 0.55;
+          pose(R, x + sal * ent(Z), y, z - sal * 5, 0.35 + 0.5 * dip, 0, 0.5 * (1 - sm((tt - 3.3) / 0.4)));
+          ponerProp(tt > 0.7 && tt < (cfg.accion === 'soltar' ? 3.4 : 3.8) ? cfg.prop : null);
+        } };
+    },
     frotar: (p) => ({ dur: 2.8, ini() { mostrar(false, true, false, false, false); },
       f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.3) / 0.5), sw = tt > 0.6 && tt < 2.3 ? Math.sin((tt - 0.6) * 7) * 0.8 : 0;
         pose(R, mez(p.x + ent(p), p.x, a) + sw + b * ent(p), mez(1.0, 1.55, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.9, 0, 0.5); } }),
@@ -95,7 +114,7 @@ export function crearManos(B, k, scene, api) {
     girar: (p) => ({ dur: 2.8, ini() { mostrar(false, true); },
       f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.3) / 0.5), ro = tt > 0.6 && tt < 2.3 ? Math.sin((tt - 0.6) * 3.2) * 0.9 : 0;
         pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.1, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.9, ro, 0.6); } }),
-    deslizar: (p) => ({ dur: 3.0, ini() { mostrar(false, true); },
+    deslizar: (p, o, cfg) => ({ dur: 3.0, ini() { mostrar(false, true); if (cfg && cfg.prop) ponerProp(cfg.prop); },
       f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.5) / 0.5), x = tt > 0.6 && tt < 2.5 ? -0.9 + 1.8 * sm((tt - 0.6) / 1.9) : -0.9;
         pose(R, mez(p.x + ent(p), p.x + x, a) + b * ent(p), mez(1.0, 1.7, a), mez(p.z - 5.5, p.z - 0.5, a) - b * 5, 0.85, 0, 0.55); } }),
     desechar: (p) => ({ dur: 3.0, ini() { mostrar(false, true, false, false, true); },
@@ -103,8 +122,9 @@ export function crearManos(B, k, scene, api) {
         pose(R, mez(p.x + ent(p), p.x, a) + b * ent(p), mez(1.0, 2.6, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.5, 0, 0.55 * (1 - c)); prop.setEnabled(tt < 1.6); } }),
   };
 
+  let cfgActual = null;
   function elegir(d, nodo) {
-    const mapa = MAPA[d.prac] && MAPA[d.prac][d.id]; if (mapa && GESTOS[mapa]) return mapa;
+    let mapa = MAPA[d.prac] && MAPA[d.prac][d.id]; cfgActual = null; if (mapa && typeof mapa === 'object') { cfgActual = mapa; mapa = mapa.g; } if (mapa && GESTOS[mapa]) return mapa;
     if (d.id === 'epp') return 'guantes';
     const w = d.w;
     if (d.id === 'homog' || w === 'count') return 'invertir';
@@ -119,7 +139,7 @@ export function crearManos(B, k, scene, api) {
     tick(dt) {
       if (!actual && cola.length) {
         const { d, nodo } = cola.shift(), tipo = elegir(d, nodo), p = nodo.position;
-        const g = GESTOS[tipo](p, tipo === 'tomar' || tipo === 'invertir' ? y => api.alzar(d.obj, y) : null);
+        const g = GESTOS[tipo](p, tipo === 'tomar' || tipo === 'invertir' ? y => api.alzar(d.obj, y) : null, cfgActual, id => { const q = api.pos(id); return q ? q.position : p; });
         actual = { g, tipo, obj: d.obj }; t = 0; root.setEnabled(true); g.ini();
       }
       if (!actual) return;

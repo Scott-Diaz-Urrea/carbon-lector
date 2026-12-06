@@ -7,6 +7,8 @@
 
    Se maneja con eventos `lab:paso` {id, obj, ok, w} del motor y no modifica las prácticas. */
 
+import { MAPA } from './manos_mapa.js';
+
 const PIEL = '#E0AE8A', GUANTE = '#4FA8EA';
 
 export function crearManos(B, k, scene, api) {
@@ -36,14 +38,16 @@ export function crearManos(B, k, scene, api) {
   cyl(0.18, 1.1, 0, 0, 0.3, mat('#F4F6F8', { spec: '#fff' }), pipeta, 14).rotation.x = Math.PI / 2;
   cyl(0.1, 0.45, 0, 0, 1.0, mat('#2F6FBF'), pipeta, 12).rotation.x = Math.PI / 2;
   cyl(0.04, 0.4, 0, 0, 1.4, mat('#EEF7FF', { alpha: 0.6 }), pipeta, 8, 0.015).rotation.x = Math.PI / 2;
+  const prop = cyl(0.16, 0.7, 0, 0.05, 0.35, mat('#DDF1FF', { alpha: 0.7, spec: '#fff' }), R, 10); prop.rotation.x = Math.PI / 2; prop.setEnabled(false);
   root.setEnabled(false);
 
   let enguantado = false, cola = [], actual = null, t = 0;
   const pose = (m, x, y, z, pitch = 0.5, roll = 0, curl = 0) => { m.position.set(x, y, z); m.rotation.set(pitch, 0, roll); m.curl(curl); };
   const sm = a => { a = Math.max(0, Math.min(1, a)); return a * a * (3 - 2 * a); };
   const mez = (a, b, e) => a + (b - a) * e;
-  const mostrar = (usarL, usarR, lapizOn, pipOn) => { L.setEnabled(usarL); R.setEnabled(usarR); lapiz.setEnabled(!!lapizOn); pipeta.setEnabled(!!pipOn); manos.forEach(m => { m.piel.setEnabled(!enguantado); m.guante.setEnabled(enguantado); }); };
+  const mostrar = (usarL, usarR, lapizOn, pipOn, propOn) => { L.setEnabled(usarL); R.setEnabled(usarR); lapiz.setEnabled(!!lapizOn); pipeta.setEnabled(!!pipOn); prop.setEnabled(!!propOn); manos.forEach(m => { m.piel.setEnabled(!enguantado); m.guante.setEnabled(enguantado); }); };
 
+  const ent = p => (p.x > 1.5 ? -2.0 : 2.0);   // las manos entran por el lado del centro para no salirse del encuadre
   /* cada gesto devuelve {dur, ini(), f(t)} con coordenadas del mundo; `p` es la posición del objetivo */
   const GESTOS = {
     guantes: (p) => ({ dur: 4.6,
@@ -59,7 +63,7 @@ export function crearManos(B, k, scene, api) {
       fin() { enguantado = true; } }),
     presionar: (p) => ({ dur: 2.4, ini() { mostrar(false, true); },
       f(tt) { const a = sm(tt / 0.6), s = tt > 0.6 && tt < 1.9 ? Math.abs(Math.sin((tt - 0.6) * 5)) : 0, b = tt > 1.9 ? sm((tt - 1.9) / 0.5) : 0;
-        pose(R, mez(p.x + 2.0, p.x + 0.1, a) + b * 2, mez(1.0, 2.4 - s * 0.9, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.85, 0, 0.6); } }),
+        pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.4 - s * 0.9, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.85, 0, 0.6); } }),
     tomar: (p, o) => ({ dur: 3.2, ini() { mostrar(true, true); },
       f(tt) { const a = sm(tt / 0.7), l = sm((tt - 0.7) / 0.5), h = sm((tt - 1.3) / 0.5), d = sm((tt - 2.0) / 0.5), b = sm((tt - 2.6) / 0.6);
         const alt = (l * (1 - d)) * 0.8;
@@ -73,13 +77,34 @@ export function crearManos(B, k, scene, api) {
         if (o) o(0.35 * Math.sin(Math.min(1, a) * 1.5)); } }),
     escribir: (p) => ({ dur: 3.4, ini() { mostrar(false, true, true); },
       f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.8) / 0.6), ci = tt > 0.6 && tt < 2.8 ? (tt - 0.6) * 6 : 0;
-        pose(R, mez(p.x + 2.0, p.x - 0.2, a) + Math.cos(ci) * 0.28 * (tt > 0.6 ? 1 : 0) + b * 2, mez(1.0, 0.75, a), mez(p.z - 5.5, p.z - 0.9, a) + Math.sin(ci) * 0.4 * (tt > 0.6 ? 1 : 0) - b * 5, 0.7, 0, 0.5); } }),
+        pose(R, mez(p.x + ent(p), p.x - 0.2, a) + Math.cos(ci) * 0.28 * (tt > 0.6 ? 1 : 0) + b * ent(p), mez(1.0, 0.75, a), mez(p.z - 5.5, p.z - 0.9, a) + Math.sin(ci) * 0.4 * (tt > 0.6 ? 1 : 0) - b * 5, 0.7, 0, 0.5); } }),
     pipetear: (p) => ({ dur: 3.6, ini() { mostrar(false, true, false, true); },
       f(tt) { const a = sm(tt / 0.7), b = sm((tt - 3.0) / 0.6), s = tt > 0.7 && tt < 2.7 ? Math.abs(Math.sin((tt - 0.7) * 2.4)) : 0;
-        pose(R, mez(p.x + 2.0, p.x + 0.1, a) + b * 2, mez(1.0, 2.6 - s * 1.0, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.7, 0, 0.7); } }),
+        pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.6 - s * 1.0, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.7, 0, 0.7); } }),
+    frotar: (p) => ({ dur: 2.8, ini() { mostrar(false, true, false, false, false); },
+      f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.3) / 0.5), sw = tt > 0.6 && tt < 2.3 ? Math.sin((tt - 0.6) * 7) * 0.8 : 0;
+        pose(R, mez(p.x + ent(p), p.x, a) + sw + b * ent(p), mez(1.0, 1.55, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.9, 0, 0.5); } }),
+    hundir: (p) => ({ dur: 2.8, ini() { mostrar(false, true, false, false, true); },
+      f(tt) { const a = sm(tt / 0.7), s = tt > 0.7 && tt < 2.0 ? sm(Math.min(1, (tt - 0.7) / 0.4)) * (1 - sm((tt - 1.5) / 0.4)) : 0, b = sm((tt - 2.2) / 0.6);
+        pose(R, mez(p.x + ent(p), p.x, a) + b * ent(p), mez(1.0, 2.5 - s * 1.2, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.5, 0, 0.55); } }),
+    depositar: (p) => ({ dur: 3.4, ini() { mostrar(true, true, false, false, true); },
+      f(tt) { const a = sm(tt / 0.7), d = sm((tt - 0.9) / 0.6), u = sm((tt - 1.9) / 0.5), b = sm((tt - 2.6) / 0.7);
+        manos.forEach(m => { const s = m === L ? -1 : 1;
+          pose(m, mez(p.x + s * 2.0, p.x + s * 0.7, a) + s * b * 1.6, mez(1.0, 2.4, a) - d * 1.0 + u * 0.7, mez(p.z - 5.5, p.z - 0.3, a) - b * 5.2, 0.35, s * -0.2, 0.5 * (1 - u)); });
+        prop.setEnabled(tt < 1.7); } }),
+    girar: (p) => ({ dur: 2.8, ini() { mostrar(false, true); },
+      f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.3) / 0.5), ro = tt > 0.6 && tt < 2.3 ? Math.sin((tt - 0.6) * 3.2) * 0.9 : 0;
+        pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.1, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.9, ro, 0.6); } }),
+    deslizar: (p) => ({ dur: 3.0, ini() { mostrar(false, true); },
+      f(tt) { const a = sm(tt / 0.6), b = sm((tt - 2.5) / 0.5), x = tt > 0.6 && tt < 2.5 ? -0.9 + 1.8 * sm((tt - 0.6) / 1.9) : -0.9;
+        pose(R, mez(p.x + ent(p), p.x + x, a) + b * ent(p), mez(1.0, 1.7, a), mez(p.z - 5.5, p.z - 0.5, a) - b * 5, 0.85, 0, 0.55); } }),
+    desechar: (p) => ({ dur: 3.0, ini() { mostrar(false, true, false, false, true); },
+      f(tt) { const a = sm(tt / 0.7), c = tt > 1.4 ? sm((tt - 1.4) / 0.4) : 0, b = sm((tt - 2.3) / 0.6);
+        pose(R, mez(p.x + ent(p), p.x, a) + b * ent(p), mez(1.0, 2.6, a), mez(p.z - 5.5, p.z - 0.6, a) - b * 5, 0.5, 0, 0.55 * (1 - c)); prop.setEnabled(tt < 1.6); } }),
   };
 
   function elegir(d, nodo) {
+    const mapa = MAPA[d.prac] && MAPA[d.prac][d.id]; if (mapa && GESTOS[mapa]) return mapa;
     if (d.id === 'epp') return 'guantes';
     const w = d.w;
     if (d.id === 'homog' || w === 'count') return 'invertir';

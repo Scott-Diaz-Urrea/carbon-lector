@@ -54,6 +54,51 @@
     "zonas": 121
   },
   {
+    "book": "aventuras",
+    "id": "explorador-en-la-jungla-con-binoculares-y-monos",
+    "title": "Explorador en la jungla",
+    "image": "img/laminas/aventuras/explorador-en-la-jungla-con-binoculares-y-monos.png",
+    "orden": 7,
+    "tema": "un explorador en la jungla con binoculares y monos",
+    "zonas": 152
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-de-flores-y-hojas",
+    "title": "Mandala de flores y hojas",
+    "image": "img/laminas/mandalas/mandala-de-flores-y-hojas.png",
+    "orden": 0,
+    "tema": "mandala de flores y hojas",
+    "zonas": 50
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-con-corazones-y-estrellas",
+    "title": "Mandala con corazones y estrellas",
+    "image": "img/laminas/mandalas/mandala-con-corazones-y-estrellas.png",
+    "orden": 1,
+    "tema": "mandala con corazones y estrellas",
+    "zonas": 88
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-de-soles-y-lunas",
+    "title": "Mandala de soles y lunas",
+    "image": "img/laminas/mandalas/mandala-de-soles-y-lunas.png",
+    "orden": 3,
+    "tema": "mandala de soles y lunas",
+    "zonas": 79
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-con-gatitos-tiernos-en-circulo",
+    "title": "Mandala con gatitos tiernos",
+    "image": "img/laminas/mandalas/mandala-con-gatitos-tiernos-en-circulo.png",
+    "orden": 4,
+    "tema": "mandala con gatitos tiernos en círculo",
+    "zonas": 115
+  },
+  {
     "book": "mandalas",
     "id": "mandala-de-copos-de-nieve",
     "title": "Mandala de copos de nieve",
@@ -61,6 +106,51 @@
     "orden": 5,
     "tema": "mandala de copos de nieve",
     "zonas": 97
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-marino-con-pulpo-y-peces",
+    "title": "Mandala marino con pulpo y peces",
+    "image": "img/laminas/mandalas/mandala-marino-con-pulpo-y-peces.png",
+    "orden": 6,
+    "tema": "mandala marino con pulpo y peces",
+    "zonas": 83
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-espacial-con-cohetes-y-planetas",
+    "title": "Mandala espacial con cohetes",
+    "image": "img/laminas/mandalas/mandala-espacial-con-cohetes-y-planetas.png",
+    "orden": 7,
+    "tema": "mandala espacial con cohetes y planetas",
+    "zonas": 62
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-de-pastelitos-y-dulces",
+    "title": "Mandala de pastelitos y dulces",
+    "image": "img/laminas/mandalas/mandala-de-pastelitos-y-dulces.png",
+    "orden": 8,
+    "tema": "mandala de pastelitos y dulces",
+    "zonas": 146
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-de-conchitas-y-olas",
+    "title": "Mandala de conchitas y olas",
+    "image": "img/laminas/mandalas/mandala-de-conchitas-y-olas.png",
+    "orden": 9,
+    "tema": "mandala de conchitas y olas",
+    "zonas": 97
+  },
+  {
+    "book": "mandalas",
+    "id": "mandala-de-flores-y-estrellas",
+    "title": "Mandala de flores y estrellas",
+    "image": "img/laminas/mandalas/mandala-de-flores-y-estrellas.png",
+    "orden": 10,
+    "tema": "mandala de flores y estrellas",
+    "zonas": 181
   },
   {
     "book": "numeros",
@@ -133,6 +223,24 @@
     "orden": 7,
     "tema": "un cohete despegando con estrellas",
     "zonas": 39
+  },
+  {
+    "book": "paisajes",
+    "id": "playa-con-palmeras-y-un-castillo-de-arena",
+    "title": "Playa con palmeras y un castillo",
+    "image": "img/laminas/paisajes/playa-con-palmeras-y-un-castillo-de-arena.png",
+    "orden": 6,
+    "tema": "una playa con palmeras y un castillo de arena",
+    "zonas": 109
+  },
+  {
+    "book": "paisajes",
+    "id": "cabana-en-las-montanas-con-pinos-y-un-rio",
+    "title": "Cabaña en las montañas con pinos",
+    "image": "img/laminas/paisajes/cabana-en-las-montanas-con-pinos-y-un-rio.png",
+    "orden": 7,
+    "tema": "una cabaña en las montañas con pinos y un río",
+    "zonas": 57
   },
   {
     "book": "peques",

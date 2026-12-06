@@ -70,7 +70,12 @@
         "mandala con mariposas en círculo",
         "mandala de soles y lunas",
         "mandala con gatitos tiernos en círculo",
-        "mandala de copos de nieve"
+        "mandala de copos de nieve",
+        "mandala marino con pulpo y peces",
+        "mandala espacial con cohetes y planetas",
+        "mandala de pastelitos y dulces",
+        "mandala de conchitas y olas",
+        "mandala de flores y estrellas"
       ]
     },
     "paisajes": {
@@ -81,7 +86,9 @@
         "un jardín con flores, mariposas y una fuente",
         "un bosque otoñal con hongos y un río",
         "un desierto con cactus y un sol grande",
-        "un fondo marino con corales, peces y algas"
+        "un fondo marino con corales, peces y algas",
+        "una playa con palmeras y un castillo de arena",
+        "una cabaña en las montañas con pinos y un río"
       ]
     }
   }

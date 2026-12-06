@@ -17,7 +17,7 @@ const err = (sev, msg) => ({ sev, msg });
 /* ---------- tap: una acción simple ---------- */
 function tap(step, ctx, mode, host, done) {
   const w = step.widget;
-  host.innerHTML = `<p>${w.texto}</p><button class="btn btn-main" data-go>${w.boton}</button>`;
+  host.innerHTML = `<p>${val(w.texto, ctx)}</p><button class="btn btn-main" data-go>${w.boton}</button>`;
   host.querySelector('[data-go]').onclick = () => done({ errors: [] });
 }
 

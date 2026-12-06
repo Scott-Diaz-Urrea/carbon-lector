@@ -24,8 +24,9 @@ import westgard from './practicas/westgard.js';
 import pp2 from './practicas/pp2.js';
 import proteinas from './practicas/proteinas.js';
 import creatinina from './practicas/creatinina.js';
+import lipidos from './practicas/lipidos.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos, microscopio, glucosa, westgard, pp2, proteinas, creatinina];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos, microscopio, glucosa, westgard, pp2, proteinas, creatinina, lipidos];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [];
 

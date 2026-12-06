@@ -208,7 +208,7 @@ export function runPractice(practica, modo, root, onExit) {
       if (!libre && estado[i] === 'pend' && !finTemprano && p.skippable) { estado[i] = 'omit'; errores.push({ paso: p.titulo, sev: p.omit.sev, msg: p.omit.msg, omitido: true }); }
     });
     terminado = true; closeSheet();
-    const puntaje = Math.max(0, 100 - errores.reduce((s, e) => s + pesos[e.sev], 0) - pistas * 2);
+    const puntaje = Math.max(0, 100 - errores.reduce((s, e) => s + (e.pts != null ? e.pts : pesos[e.sev]), 0) - pistas * 2);
     const critico = !practica.pesos && errores.some(e => e.sev === 'critico');
     const nota = puntaje >= exigencia ? 4 + 3 * (puntaje - exigencia) / (100 - exigencia) : 1 + 3 * puntaje / exigencia;
     const aprobado = !critico && puntaje >= exigencia;

@@ -230,3 +230,5 @@ h4 { margin: 16px 0 4px; }
 .gal figcaption { padding: 8px 10px 10px; font-size: 13.5px; line-height: 1.35; }
 .gal figcaption small { color: var(--soft); }
 .sheet .gal { grid-template-columns: 1fr; }
+
+.gelbox { margin: 6px 0; } .gelbox .gelsvg { width: 100%; max-width: 420px; height: auto; margin: 0 auto; }

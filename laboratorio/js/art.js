@@ -104,6 +104,17 @@ export const ART = {
     <rect x="31" y="20" width="38" height="14" rx="3" fill="#1D2633"/>
     ${[0, 1, 2].flatMap(r => [0, 1, 2].map(c => `<rect x="${31 + c * 13}" y="${42 + r * 13}" width="10" height="9" rx="2" fill="#B8C3D0" stroke="#556" stroke-width="1.2"/>`)).join('')}`),
 
+  gel: () => S(`
+    <rect x="10" y="30" width="80" height="48" rx="6" fill="#E9EEF5" stroke="#556" stroke-width="2.5"/>
+    <rect x="18" y="38" width="64" height="32" rx="3" fill="#B8D8E8" stroke="#6AA" stroke-width="1.5"/>
+    ${[0, 1, 2, 3, 4].map(i => `<rect x="${24 + i * 11}" y="40" width="7" height="4" fill="#335"/>`).join('')}
+    <rect x="12" y="22" width="10" height="8" fill="#D33"/><rect x="78" y="22" width="10" height="8" fill="#222"/>`),
+
+  transiluminador: () => S(`
+    <rect x="12" y="52" width="76" height="34" rx="6" fill="#2B3A4A" stroke="#556" stroke-width="2.5"/>
+    <rect x="22" y="58" width="56" height="22" rx="3" fill="#6C4BB5" opacity=".85"/>
+    <path d="M18 52 L30 16 H70 L82 52 Z" fill="#FFD76A" opacity=".35" stroke="#B8962A" stroke-width="2"/>`),
+
   desecho: () => S(`
     <path d="M24 30 L76 30 L70 88 L30 88 Z" fill="#FFD43B" stroke="#8A6D00" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="20" y="22" width="60" height="10" rx="3" fill="#E03131" stroke="#8A1C1C" stroke-width="2.5"/>

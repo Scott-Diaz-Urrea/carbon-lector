@@ -44,4 +44,12 @@ export const IMAGENES = {
     {"src": "img/clases/antibiograma/qc.jpg", "titulo": "Control de calidad del antibiograma (difusión en agar)", "fuente": "Clase Tema 21 — Control de calidad en microbiología (T.M. Mg. Claudia Durán, UCEN 2026), lámina 18"},
     {"src": "img/clases/antibiograma/agar.jpg", "titulo": "Profundidad del agar Mueller-Hinton", "fuente": "Clase Tema 21 — Control de calidad en microbiología (T.M. Mg. Claudia Durán, UCEN 2026), lámina 26"},
   ],
+  gel: [
+    {"src": "img/clases/gel/trama.jpg", "titulo": "El gel de agarosa: una trama que retrasa a las moléculas más grandes", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 8"},
+    {"src": "img/clases/gel/camara.jpg", "titulo": "Cámara de electroforesis horizontal, TAE y buffer de carga", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 9"},
+    {"src": "img/clases/gel/etbr.jpg", "titulo": "Bromuro de etidio: intercalante del DNA", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 10"},
+    {"src": "img/clases/gel/uv.jpg", "titulo": "Transiluminador de luz UV y micas protectoras", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 11"},
+    {"src": "img/clases/gel/corridas.jpg", "titulo": "Corridas electroforéticas de DNA genómico y productos de amplificación (escalera 100-3000 pb)", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 12"},
+    {"src": "img/clases/gel/lambda.jpg", "titulo": "DNA de bacteriófago λ digerido con EcoRI o BamHI", "fuente": "Clase Manipulación de ácidos nucleicos y fraccionamiento electroforético (Dr. Christian Palavecino, Genética Molecular y Bioinformática, UCEN 2026), lámina 23"},
+  ],
 };

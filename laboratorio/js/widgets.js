@@ -424,4 +424,83 @@ function sir(step, ctx, mode, host, done, practica) {
   };
 }
 
-export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read, panel, placa, sir };
+/* ---------- campos: contar células en cuadros del retículo (tocar o arrastrar para marcar) ---------- */
+function campos(step, ctx, mode, host, done, practica) {
+  const cs = ctx.caso.campos, marks = cs.map(c => c.cells.map(() => false));
+  let sel = 0, paint = null;
+  host.innerHTML = `
+    <p class="small">Toca una célula para contarla (o arrástrate para marcar varias). Toca otra vez para quitar la marca. Cuenta cada cuadro por separado.</p>
+    <div class="chips" data-tabs></div>
+    <div class="plate"><svg viewBox="-9 -9 118 118" data-svg></svg></div>
+    <p class="center">Este cuadro: <b data-n>0</b> · Total contado: <b data-t>0</b></p>
+    <button class="btn btn-ok" data-done>Entregar el recuento</button><div class="wfb"></div>`;
+  const svg = host.querySelector('[data-svg]'), guiado = mode === 'guiado';
+  const draw = () => {
+    const c = cs[sel], ex = ctx.caso.excluir;
+    let h = `<rect x="-9" y="-9" width="118" height="118" fill="#F6F8FA"/><rect x="0" y="0" width="100" height="100" fill="#FDFDFB" stroke="none"/>`;
+    const L = (x1, y1, x2, y2, bad) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${guiado ? (bad ? '#D3343B' : '#2F9E57') : '#3C5A78'}" stroke-width="${guiado ? 1.4 : 1}" ${guiado && bad ? 'stroke-dasharray="3 2"' : ''}/>`;
+    h += L(0, 0, 100, 0, ex.includes('t')) + L(0, 100, 100, 100, ex.includes('b')) + L(0, 0, 0, 100, ex.includes('l')) + L(100, 0, 100, 100, ex.includes('r'));
+    c.cells.forEach((k, i) => {
+      const on = marks[sel][i];
+      h += `<circle cx="${k.x}" cy="${k.y}" r="${k.r}" fill="${c.tipo === 'leu' ? '#7C5BB5' : '#D9576C'}" stroke="${on ? '#1C9B4F' : '#8B3040'}" stroke-width="${on ? 1.6 : .4}" opacity=".95"/>`;
+      if (c.tipo === 'eri') h += `<circle cx="${k.x}" cy="${k.y}" r="${k.r * .42}" fill="#F3B6C0" pointer-events="none"/>`;
+      if (on) h += `<circle cx="${k.x}" cy="${k.y}" r="${k.r * .35}" fill="#1C9B4F" pointer-events="none"/>`;
+    });
+    svg.innerHTML = h;
+    host.querySelector('[data-n]').textContent = marks[sel].filter(Boolean).length;
+    host.querySelector('[data-t]').textContent = marks.reduce((s, m) => s + m.filter(Boolean).length, 0);
+    host.querySelector('[data-tabs]').innerHTML = cs.map((x, i) => `<button class="chip${i === sel ? ' sel' : ''}${marks[i].some(Boolean) ? ' on' : ''}" data-k="${i}"><b>${x.nombre}</b><small>${marks[i].filter(Boolean).length} contadas</small></button>`).join('');
+    host.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { sel = +b.dataset.k; draw(); });
+  };
+  const pt = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const hit = (p) => {
+    let best = -1, bd = 1e9;
+    cs[sel].cells.forEach((k, i) => { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d <= k.r + 1.5 && d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  const apply = (e) => { const i = hit(pt(e)); if (i >= 0 && marks[sel][i] !== paint) { marks[sel][i] = paint; draw(); } };
+  svg.addEventListener('pointerdown', e => {
+    const i = hit(pt(e)); if (i < 0) return;
+    paint = !marks[sel][i]; svg.setPointerCapture(e.pointerId); apply(e);
+  });
+  svg.addEventListener('pointermove', e => { if (paint !== null) apply(e); });
+  const end = () => { paint = null; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  draw();
+  host.querySelector('[data-done]').onclick = () => {
+    let malos = 0, faltan = 0, total = 0, real = 0;
+    cs.forEach((c, ci) => c.cells.forEach((k, i) => {
+      const m = marks[ci][i]; if (m) total++; if (!k.out) real++;
+      if (m && k.out) malos++; if (!m && !k.out) faltan++;
+    }));
+    const toler = Math.max(2, Math.round(real * 0.03));
+    if (guiado && (malos > 0 || faltan > toler)) {
+      return warn(host, malos > 0 ? `Contaste ${malos} célula${malos > 1 ? 's' : ''} que toca${malos > 1 ? 'n' : ''} un borde que no se cuenta (inferior o derecho). Quita esas marcas.` : `Te faltan unas ${faltan} células dentro de los cuadros. Revisa cada cuadro.`);
+    }
+    const errors = [];
+    if (malos > 0) errors.push(err(malos >= 3 ? 'mayor' : 'menor', `Contaste ${malos} célula${malos > 1 ? 's' : ''} sobre los bordes que no se cuentan (inferior y derecho): sobrestima el recuento. Regla: no se consideran los elementos sobre 2 de los 4 bordes (2 continuos), en cada cuadro.`));
+    if (faltan > toler) errors.push(err('mayor', `Te faltaron ${faltan} células válidas (el valor real era ${real}, contaste ${total}): subestima el recuento.`));
+    ctx.contado = total; ctx.contadoReal = real;
+    done({ errors });
+  };
+}
+
+/* ---------- calc: calcular la concentración con la fórmula ---------- */
+function calc(step, ctx, mode, host, done, practica) {
+  const info = practica.calcInfo(ctx, mode === 'guiado');
+  host.innerHTML = `${info}
+    <label class="sl">Resultado (células/µL)<input type="text" inputmode="numeric" data-v placeholder="p. ej. 4500000" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
+    <button class="btn btn-ok" data-done>Confirmar resultado</button><div class="wfb"></div>`;
+  host.querySelector('[data-done]').onclick = () => {
+    const raw = host.querySelector('[data-v]').value.replace(/[.\s]/g, '').replace(',', '.');
+    const v = Number(raw);
+    if (!raw || !isFinite(v)) return warn(host, 'Escribe un número (células por µL).');
+    const exp = practica.calcular(ctx.caso, ctx.contado);
+    ctx.calculado = v; ctx.esperado = exp;
+    const ok = Math.abs(v - exp) <= exp * 0.01;
+    if (!ok && mode === 'guiado') return warn(host, 'No coincide. ' + practica.calcExplica(ctx.caso, ctx.contado));
+    done({ errors: ok ? [] : [err('mayor', 'Cálculo incorrecto. ' + practica.calcExplica(ctx.caso, ctx.contado))] });
+  };
+}
+
+export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read, panel, placa, sir, campos, calc };

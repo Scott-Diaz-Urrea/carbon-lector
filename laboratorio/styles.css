@@ -236,3 +236,18 @@ h4 { margin: 16px 0 4px; }
 
 .seq { font-family: ui-monospace, Consolas, monospace; word-break: break-all; font-size: 14px; letter-spacing: .5px; }
 .tbl.cod td, .tbl.cod th { font-size: 11px; padding: 4px 3px; white-space: nowrap; }
+
+/* ---- Mesón 3D ---- */
+.tog3d { font-weight: 800; font-size: 13px; min-width: 44px; }
+.bench.bench3d { display: block; padding: 0; overflow: hidden; position: relative; background: #DCEBF1; }
+.bench.bench3d .obj { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.bench.cargando3d::after { content: 'Cargando el mesón 3D…'; display: block; text-align: center; padding: 8px; font-weight: 700; color: var(--ink-soft, #567); }
+.s3-host { position: relative; width: 100%; height: min(66vh, 620px); min-height: 340px; }
+.s3-canvas { width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+.s3-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.s3-lbl { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; border-radius: 999px; padding: 4px 10px; font: 800 12px/1.2 inherit; background: rgba(255,255,255,.92); color: #123; box-shadow: 0 2px 8px rgba(20,60,75,.25); white-space: normal; max-width: 92px; text-align: center; font-size: 11.5px; will-change: transform; }
+.s3-lbl i { display: none; margin-left: 5px; color: var(--ok, #12A56B); font-style: normal; }
+.s3-lbl.done i { display: inline; }
+.s3-lbl.done { opacity: .75; }
+.s3-lbl.hint { background: #FFC61A; color: #3A2A00; }
+.s3-note { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #456; pointer-events: none; text-shadow: 0 1px 0 rgba(255,255,255,.8); }

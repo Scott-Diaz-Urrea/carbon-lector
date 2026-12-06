@@ -19,8 +19,9 @@ import hemoglobina from './practicas/hemoglobina.js';
 import frotis from './practicas/frotis.js';
 import reticulocitos from './practicas/reticulocitos.js';
 import microscopio from './practicas/microscopio.js';
+import glucosa from './practicas/glucosa.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos, microscopio];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos, microscopio, glucosa];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [];
 

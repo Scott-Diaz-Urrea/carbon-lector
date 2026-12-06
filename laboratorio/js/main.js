@@ -7,6 +7,7 @@
 import { LOGO } from './art.js';
 import { runPractice, MODOS } from './engine.js';
 import { attempts, best } from './store.js';
+import { IMAGENES } from './imagenes.js';
 import hematocrito from './practicas/hematocrito.js';
 import antibiograma from './practicas/antibiograma.js';
 import neubauer from './practicas/neubauer.js';
@@ -57,6 +58,7 @@ function intro(p) {
       <h3>Fundamentos</h3>
       ${p.teoria.map(([t, d], i) => `<details class="teo"${i === 0 ? ' open' : ''}><summary>${t}</summary><p>${d}</p></details>`).join('')}
       <p class="small">${p.fuente}</p>
+      ${IMAGENES[p.id] ? `<h3>Imágenes de la clase</h3><p class="small">Láminas de las clases del curso, reproducidas como apoyo de estudio.</p><div class="gal">${IMAGENES[p.id].map(g => `<figure><a href="${g.src}" target="_blank" rel="noopener"><img src="${g.src}" alt="${g.titulo}" loading="lazy"></a><figcaption><b>${g.titulo}</b><br><small>${g.fuente}</small></figcaption></figure>`).join('')}</div>` : ''}
       ${hist.length ? `<h3>Tus últimos intentos</h3><ul class="hist">${hist.map(a => `<li><span>${MODOS[a.modo].label}</span><span>${new Date(a.fecha).toLocaleDateString('es-CL')}</span><b class="${a.aprobado ? 'ok' : 'bad'}">${fmtNota(a.nota)}</b></li>`).join('')}</ul>` : ''}
     </section>`;
 }

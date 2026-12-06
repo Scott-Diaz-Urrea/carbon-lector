@@ -54,6 +54,7 @@ export function runPractice(practica, modo, root, onExit) {
         <button class="icon-btn" data-back aria-label="Salir">←</button>
         <div class="tb-title"><b>${practica.titulo}</b><small>${MODOS[modo].label} · ${ctx.caso.nombre}</small></div>
         ${IMAGENES[practica.id] && modo !== 'evaluacion' ? '<button class="icon-btn" data-gal aria-label="Imágenes de la clase">📷</button>' : ''}
+        <button class="icon-btn tog3d" data-3d hidden aria-label="Cambiar a vista 3D">3D</button>
         <div class="prog" data-prog></div>
       </header>
       <div class="guide" data-guide></div>
@@ -260,5 +261,6 @@ export function runPractice(practica, modo, root, onExit) {
   }
 
   root.querySelectorAll('.obj').forEach(b => b.onclick = () => onObject(b.dataset.obj));
+  import('./escena3d.js').then(m => m.montar(root, practica)).catch(() => { const t = root.querySelector('[data-3d]'); if (t) t.hidden = true; });
   refresh();
 }

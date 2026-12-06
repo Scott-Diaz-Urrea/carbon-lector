@@ -2,6 +2,11 @@
    Láminas incluidas en los libros (además de las de books.js). */
 export const CATALOGO = [
   {"book": "aventuras", "id": "superheroina-nina-original-con-capa-volando-sobr", "title": "Superheroína niña original", "image": "img/laminas/aventuras/superheroina-nina-original-con-capa-volando-sobr.png"},
+  {"book": "aventuras", "id": "superheroe-nino-original-con-antifaz-y-capa-salt", "title": "Superhéroe niño original", "image": "img/laminas/aventuras/superheroe-nino-original-con-antifaz-y-capa-salt.png"},
+  {"book": "aventuras", "id": "robot-amistoso-rescatando-a-un-gatito-de-un-arbo", "title": "Robot amistoso", "image": "img/laminas/aventuras/robot-amistoso-rescatando-a-un-gatito-de-un-arbo.png"},
+  {"book": "aventuras", "id": "dinosaurio-grande-y-amable-caminando-en-la-selva", "title": "Dinosaurio grande y amable", "image": "img/laminas/aventuras/dinosaurio-grande-y-amable-caminando-en-la-selva.png"},
+  {"book": "aventuras", "id": "nave-espacial-aterrizando-en-un-planeta-con-crat", "title": "Nave espacial", "image": "img/laminas/aventuras/nave-espacial-aterrizando-en-un-planeta-con-crat.png"},
+  {"book": "aventuras", "id": "nina-pirata-en-un-barco-con-un-loro", "title": "Niña pirata en un barco", "image": "img/laminas/aventuras/nina-pirata-en-un-barco-con-un-loro.png"},
   {"book": "mandalas", "id": "mandala-de-copos-de-nieve", "title": "Mandala de copos de nieve", "image": "img/laminas/mandalas/mandala-de-copos-de-nieve.png"},
   {"book": "numeros", "id": "caracol-con-caparazon-en-espiral-y-una-bandera-d", "title": "Caracol con caparazón en espiral", "image": "img/laminas/numeros/caracol-con-caparazon-en-espiral-y-una-bandera-d.png"},
   {"book": "numeros", "id": "pez-tropical-con-escamas-grandes", "title": "Pez tropical con escamas grandes", "image": "img/laminas/numeros/pez-tropical-con-escamas-grandes.png"},

@@ -215,3 +215,10 @@ h4 { margin: 16px 0 4px; }
 
 .back-repaso { display: inline-block; margin: 14px 16px 0; padding: 9px 14px; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; color: var(--accent); }
 .plate svg[data-svg] { touch-action: none; }
+.orden-hoy { margin: 4px 0; padding: 8px 10px; border-radius: 10px; background: #FFF9E0; border-left: 4px solid #E0B400; font-size: 13.5px; }
+.esq { margin: 6px 0 0; text-align: center; font-size: 12px; color: var(--soft); }
+
+.pp3-nota { margin: 14px 16px; padding: 4px 14px 14px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.pp3-nota input { display: block; width: 100%; margin-top: 6px; padding: 10px; border: 2px solid var(--line); border-radius: 10px; font-size: 16px; }
+.pp3-nota .row { gap: 10px; margin-top: 8px; }
+.pp3-out p { margin: 8px 0 0; }

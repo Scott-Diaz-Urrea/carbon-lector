@@ -247,6 +247,7 @@ export function runPractice(practica, modo, root, onExit) {
     root.querySelector('[data-back]').onclick = onExit;
     root.querySelector('[data-exit]').onclick = onExit;
     root.querySelector('[data-again]').onclick = () => runPractice(practica, modo, root, onExit);
+    if (practica.afterResult) practica.afterResult(root, ctx, r);
     window.scrollTo(0, 0);
   }
 

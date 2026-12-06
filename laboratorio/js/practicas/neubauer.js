@@ -13,11 +13,13 @@
    leucocitos: dilución 1/10 o 1/20, 16 cuadros totales, 64 contados (4 mm² de las esquinas).
    Con recuentos muy bajos se recomienda aumentar la superficie de conteo sin cambiar la dilución.
 
-   Convención de esta práctica (la clase dice que se pueden elegir 2 bordes continuos): se
-   cuentan los bordes superior e izquierdo; NO se cuentan el inferior y el derecho.
+   Regla de bordes de la clase: se pueden elegir los 2 bordes (continuos) que no se cuentan. En cada
+   caso la práctica usa una de las 4 combinaciones posibles y la muestra siempre en pantalla (es
+   una convención, no una pregunta): superior+izquierdo, superior+derecho, inferior+izquierdo o
+   inferior+derecho.
    Lo que no está en la clase y por eso no se pregunta: volumen exacto a cargar, rangos de
-   referencia e interpretación clínica. Las 8–10 inversiones del tubo son práctica general
-   (confirmar con la docente). Los dibujos son esquemáticos, no fotos. */
+   referencia e interpretación clínica. Las inversiones del tubo (10 a 12) salen del Manual de
+   Hematología Clínica (UCEN 2026). Los dibujos son esquemáticos, no fotos. */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
   'Matías González', 'Benjamín Silva', 'Joaquín Contreras', 'Tomás Morales', 'Diego Araya',
@@ -29,7 +31,7 @@ const CFG = {
   eri: { nombre: 'eritrocitos', FD: 200, total: 25, contados: 5, r: 3.4, interior: [26, 92], tipo: 'eri', campos: ['Cuadro central', 'Esquina superior izquierda', 'Esquina superior derecha', 'Esquina inferior izquierda', 'Esquina inferior derecha'], liquido: 'Hayem I o suero fisiológico' },
   leu: { nombre: 'leucocitos', FD: 20, total: 16, contados: 64, r: 4.2, interior: [12, 60], tipo: 'leu', campos: ['Esquina 1', 'Esquina 2', 'Esquina 3', 'Esquina 4'], liquido: 'Hayem II' },
 };
-const EXCLUIR = ['b', 'r'];
+const PARES = [['t', 'l'], ['t', 'r'], ['b', 'l'], ['b', 'r']];
 
 function calcular(caso, N) { const c = CFG[caso.tipo]; return N * c.FD * 10 * c.total / c.contados; }
 function calcExplica(caso, N) {
@@ -37,7 +39,7 @@ function calcExplica(caso, N) {
   return `X/µL = N × FD × 10 × cuadros totales / cuadros contados = ${N} × ${c.FD} × 10 × ${c.total} / ${c.contados} = ${calcular(caso, N).toLocaleString('es-CL')} células/µL.`;
 }
 
-function celdas(cfg) {
+function celdas(cfg, EXCLUIR) {
   const cells = [], r = cfg.r, min = 2 * r + 0.7;
   const libre = (x, y) => cells.every(k => Math.hypot(k.x - x, k.y - y) >= min);
   const poner = (x, y, edge) => { if (!libre(x, y)) return false; cells.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, r, out: edge ? EXCLUIR.includes(edge) : false, edge }); return true; };
@@ -56,13 +58,13 @@ function celdas(cfg) {
 }
 
 function nuevoCaso(modo) {
-  const tipo = Math.random() < 0.5 ? 'eri' : 'leu', cfg = CFG[tipo];
+  const tipo = Math.random() < 0.5 ? 'eri' : 'leu', cfg = CFG[tipo], excluir = pick(PARES);
   const hombre = Math.random() < 0.5;
   const nombre = pick(NOMBRES.filter(n => hombre === /^(Matías|Benjamín|Joaquín|Tomás|Diego|Pedro|Luis|Jorge)/.test(n)));
-  const campos = cfg.campos.map(n => ({ nombre: n, tipo: cfg.tipo, cells: celdas(cfg) }));
+  const campos = cfg.campos.map(n => ({ nombre: n, tipo: cfg.tipo, cells: celdas(cfg, excluir) }));
   const N = campos.reduce((s, c) => s + c.cells.filter(k => !k.out).length, 0);
   const id = 'N-' + ri(10000, 99999), mismatch = modo !== 'guiado' && Math.random() < 0.12;
-  const caso = { tipo, nombre, hombre, edad: ri(19, 80), id, idTubo: mismatch ? 'N-' + ri(10000, 99999) : id, mismatch, campos, excluir: EXCLUIR, N };
+  const caso = { tipo, nombre, hombre, edad: ri(19, 80), id, idTubo: mismatch ? 'N-' + ri(10000, 99999) : id, mismatch, campos, excluir, N };
   caso.real = calcular(caso, N);
   return caso;
 }
@@ -98,7 +100,7 @@ export default {
     ['¿Para qué sirve?', 'Contar células (eritrocitos, leucocitos, plaquetas) en sangre, líquidos biológicos (LCR, sinovial, pleural, peritoneal...) y suspensiones celulares, con una cámara de volumen conocido (hemocitómetro) y un cubre cámara.'],
     ['Líquido de dilución', '<b>Eritrocitos:</b> Hayem I o suero fisiológico (dilución sugerida 1/100 o 1/200). <b>Leucocitos:</b> Hayem II (1/10 o 1/20). <b>Plaquetas:</b> citrato de sodio 0,106 M. Siempre con cubre cámara (nunca cubreobjeto) y en una cámara limpia y seca: una cámara sucia o seca puede redistribuir las células y falsear el resultado.'],
     ['Cargar y mirar', 'Después de cargar, reposo de <b>3 a 5 minutos</b> en una placa de Petri con cámara húmeda. Se ubica el retículo con <b>10×</b> y se cuenta con <b>40×</b>. <b>NUNCA</b> se usa aceite de inmersión (100×). Regula el condensador y el diafragma para ver bien las divisiones.'],
-    ['Regla de bordes', 'En cada cuadro (1 × 1 mm o similar) <b>no se consideran las células que están sobre 2 de los 4 bordes</b> (2 continuos), porque se sobrestimaría el recuento. Aquí se cuentan los bordes <b>superior e izquierdo</b> y no los bordes <b>inferior y derecho</b>.'],
+    ['Regla de bordes', 'En cada cuadro (1 × 1 mm o similar) <b>no se consideran las células que están sobre 2 de los 4 bordes</b> (2 continuos), porque se sobrestimaría el recuento. La clase permite elegir cuáles (siempre 2 continuos): en cada ejercicio se te indica la combinación del día.'],
     ['Fórmula', '<b>X/µL = N × factor de dilución × 10 × cuadros totales / cuadros contados</b>. El 10 sale de la profundidad de 0,1 mm. <b>Eritrocitos:</b> 25 cuadros totales (1 mm²), 5 contados (80 cuadritos de 400). <b>Leucocitos:</b> 16 cuadros por mm², 64 contados (los 4 mm² de las esquinas).'],
     ['Recuentos muy bajos', 'Se recomienda <b>aumentar la superficie de conteo</b> habitual, sin modificar los factores de dilución recomendados (y usar la superficie realmente contada en la fórmula).'],
   ],
@@ -145,11 +147,11 @@ export default {
     },
     {
       id: 'homog', obj: 'tubo', titulo: 'Homogeneizar la muestra',
-      instruccion: 'Invierte el tubo suavemente unas 8 a 10 veces antes de tomar la muestra.',
+      instruccion: 'Invierte el tubo suavemente entre 10 y 12 veces antes de tomar la muestra.',
       pista: 'Las células sedimentan mientras el tubo espera.',
       skippable: true,
       omit: { sev: 'mayor', msg: 'No homogeneizaste el tubo: las células sedimentan y la alícuota no representa a la muestra.' },
-      widget: { type: 'count', objetivo: [8, 12] },
+      widget: { type: 'count', objetivo: [10, 12] },
     },
     {
       id: 'diluir', obj: 'diluyente', titulo: 'Elegir el líquido de dilución',
@@ -208,7 +210,7 @@ export default {
     },
     {
       id: 'contar', obj: 'microscopio', titulo: 'Contar las células',
-      instruccion: 'Cuenta las células de cada cuadro. Los bordes inferior y derecho no se cuentan (en verde los que sí, en rojo los que no).',
+      instruccion: 'Cuenta las células de cada cuadro. La convención del día (qué 2 bordes no se cuentan) aparece sobre el cuadro; en modo guiado además se pintan en verde los bordes que sí cuentan y en rojo los que no.',
       pista: 'No se cuentan las células sobre 2 de los 4 bordes.',
       widget: { type: 'campos' },
     },

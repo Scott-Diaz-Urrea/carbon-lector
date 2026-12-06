@@ -54,7 +54,7 @@ function count(step, ctx, mode, host, done) {
   let n = 0;
   host.innerHTML = `
     <div class="invert"><div class="invert-tube" style="transform:rotate(0deg)">${tubeSVG()}</div></div>
-    <p class="center">Inversiones: <b data-n>0</b>${mode === 'guiado' ? ` · objetivo ${min}–${max - 2}` : ''}</p>
+    <p class="center">Inversiones: <b data-n>0</b>${mode === 'guiado' ? ` · objetivo ${min}–${max}` : ''}</p>
     <div class="row"><button class="btn btn-main" data-inv>↻ Invertir suavemente</button><button class="btn" data-shake>Agitar con fuerza</button></div>
     <button class="btn btn-ok" data-done>Listo</button><div class="wfb"></div>`;
   const tube = host.querySelector('.invert-tube');
@@ -126,7 +126,7 @@ function slots(step, ctx, mode, host, done) {
   const n = step.widget.n; const used = new Set(); let afuera = true;
   host.innerHTML = `
     <div class="rotor-wrap"><svg class="rotor" viewBox="-110 -110 220 220"></svg></div>
-    <p class="center small">Toca una ranura para poner o quitar un capilar (máximo 2: muestra y duplicado).</p>
+    <p class="center small">Toca una ranura para poner o quitar un capilar (usa 2, en ranuras opuestas, para balancear el rotor).</p>
     <div class="seg"><span>Extremo sellado:</span><button data-o="1" class="on">Hacia afuera</button><button data-o="0">Hacia el centro</button></div>
     <button class="btn btn-ok" data-done>Cerrar la tapa</button><div class="wfb"></div>`;
   const svg = host.querySelector('.rotor');
@@ -163,12 +163,12 @@ function slots(step, ctx, mode, host, done) {
     if (arr.length === 0) return warn(host, 'Todavía no pusiste ningún capilar.');
     const balanced = arr.length === 2 && Math.abs(arr[0] - arr[1]) === n / 2;
     if (!balanced) {
-      const msg = arr.length === 1 ? 'Un solo capilar deja el rotor desbalanceado: se procesa en duplicado y cada capilar va enfrente del otro.' : 'Los dos capilares no quedaron en ranuras opuestas: el rotor queda desbalanceado.';
+      const msg = arr.length === 1 ? 'Un solo capilar deja el rotor desbalanceado: la carga debe quedar balanceada, con los capilares en ranuras opuestas.' : 'Los dos capilares no quedaron en ranuras opuestas: el rotor queda desbalanceado.';
       if (mode === 'guiado') return warn(host, msg);
       ctx.desbalance = msg;
     } else ctx.desbalance = null;
     if (!afuera) {
-      const msg = 'El extremo sellado va hacia afuera, contra el borde del rotor. Hacia el centro, la fuerza centrífuga empuja la sangre al extremo abierto y se pierde.';
+      const msg = 'El extremo sellado va en el borde exterior de la platina de la centrífuga (Manual de Hematología Clínica). Hacia el centro, la fuerza centrífuga empuja la sangre hacia el extremo abierto y se pierde.';
       if (mode === 'guiado') return warn(host, msg);
       ctx.alReves = true; errors.push(err('mayor', msg));
     } else ctx.alReves = false;
@@ -307,6 +307,7 @@ function placa(step, ctx, mode, host, done, practica) {
   let sel = 0;
   host.innerHTML = `
     <div class="plate"><svg viewBox="-80 -80 160 160" data-svg></svg></div>
+    <p class="esq">Imagen esquemática (no es una fotografía real).</p>
     <p class="center"><b data-lbl></b> · regla: <b data-val></b> mm</p>
     <p class="small center">Arrastra desde el disco hacia el borde del halo (la regla pasa por el centro) o usa los botones. Mide el diámetro completo, incluido el disco.</p>
     <div class="row"><button class="btn" data-m>− 1 mm</button><button class="btn" data-p>+ 1 mm</button></div>
@@ -417,7 +418,7 @@ function sir(step, ctx, mode, host, done, practica) {
     const esp = graves.filter(x => x.especie);
     if (esp.length) errors.push({ sev: 'critico', msg: '(T-17) Usaste el punto de corte de otra especie. ' + esp.map(x => x.txt).join(' ') });
     const otros = graves.filter(x => !x.especie);
-    if (otros.length) errors.push({ sev: 'critico', msg: '(T-25) Cambiaste el significado clínico del resultado (S ↔ R). ' + otros.map(x => x.txt).join(' ') });
+    if (otros.length) errors.push({ sev: 'critico', msg: '(T-25, asimilado: la pauta no tiene un código propio para una categoría mal asignada) Cambiaste el significado clínico del resultado (S ↔ R). ' + otros.map(x => x.txt).join(' ') });
     if (mod.length) errors.push({ sev: 'mayor', msg: 'Categoría de susceptibilidad incorrecta. ' + mod.map(x => x.txt).join(' ') });
     ctx.reportado = {}; discos.forEach((d, i) => { ctx.reportado[d.id] = resp[i]; });
     done({ errors });
@@ -426,12 +427,16 @@ function sir(step, ctx, mode, host, done, practica) {
 
 /* ---------- campos: contar células en cuadros del retículo (tocar o arrastrar para marcar) ---------- */
 function campos(step, ctx, mode, host, done, practica) {
+  const BN = { t: 'superior', b: 'inferior', l: 'izquierdo', r: 'derecho' };
+  const exTxt = ctx.caso.excluir.map(e => BN[e]).join(' y ');
   const cs = ctx.caso.campos, marks = cs.map(c => c.cells.map(() => false));
   let sel = 0, paint = null;
   host.innerHTML = `
     <p class="small">Toca una célula para contarla (o arrástrate para marcar varias). Toca otra vez para quitar la marca. Cuenta cada cuadro por separado.</p>
+    <p class="orden-hoy"><b>Convención de hoy:</b> no cuentas las células sobre los bordes <b>${exTxt}</b> de cada cuadro (se cuentan las de los otros dos bordes).</p>
     <div class="chips" data-tabs></div>
     <div class="plate"><svg viewBox="-9 -9 118 118" data-svg></svg></div>
+    <p class="esq">Imagen esquemática (no es una fotografía real).</p>
     <p class="center">Este cuadro: <b data-n>0</b> · Total contado: <b data-t>0</b></p>
     <button class="btn btn-ok" data-done>Entregar el recuento</button><div class="wfb"></div>`;
   const svg = host.querySelector('[data-svg]'), guiado = mode === 'guiado';
@@ -475,10 +480,10 @@ function campos(step, ctx, mode, host, done, practica) {
     }));
     const toler = Math.max(2, Math.round(real * 0.03));
     if (guiado && (malos > 0 || faltan > toler)) {
-      return warn(host, malos > 0 ? `Contaste ${malos} célula${malos > 1 ? 's' : ''} que toca${malos > 1 ? 'n' : ''} un borde que no se cuenta (inferior o derecho). Quita esas marcas.` : `Te faltan unas ${faltan} células dentro de los cuadros. Revisa cada cuadro.`);
+      return warn(host, malos > 0 ? `Contaste ${malos} célula${malos > 1 ? 's' : ''} que toca${malos > 1 ? 'n' : ''} un borde que no se cuenta (${exTxt}). Quita esas marcas.` : `Te faltan unas ${faltan} células dentro de los cuadros. Revisa cada cuadro.`);
     }
     const errors = [];
-    if (malos > 0) errors.push(err(malos >= 3 ? 'mayor' : 'menor', `Contaste ${malos} célula${malos > 1 ? 's' : ''} sobre los bordes que no se cuentan (inferior y derecho): sobrestima el recuento. Regla: no se consideran los elementos sobre 2 de los 4 bordes (2 continuos), en cada cuadro.`));
+    if (malos > 0) errors.push(err(malos >= 3 ? 'mayor' : 'menor', `Contaste ${malos} célula${malos > 1 ? 's' : ''} sobre los bordes que no se cuentan (${exTxt}): sobrestima el recuento. Regla: no se consideran los elementos sobre 2 de los 4 bordes (2 continuos), en cada cuadro.`));
     if (faltan > toler) errors.push(err('mayor', `Te faltaron ${faltan} células válidas (el valor real era ${real}, contaste ${total}): subestima el recuento.`));
     ctx.contado = total; ctx.contadoReal = real;
     done({ errors });
@@ -516,6 +521,7 @@ function frotis(step, ctx, mode, host, done, practica) {
     <div class="chips" data-tabs></div>
     <div class="plate"><svg viewBox="0 0 100 100" data-svg></svg></div>
     <div class="chips pick tipos" data-tipos></div>
+    <p class="esq">Imagen esquemática (no es una fotografía real).</p>
     <p class="center">Leucocitos contados: <b data-n>0</b> / ${ctx.caso.objetivo}</p>
     <button class="btn btn-ok" data-done>Entregar el recuento</button><div class="wfb"></div>`;
   const svg = host.querySelector('[data-svg]');

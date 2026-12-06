@@ -18,12 +18,11 @@ import calculadoras from './practicas/calculadoras.js';
 import hemoglobina from './practicas/hemoglobina.js';
 import frotis from './practicas/frotis.js';
 import reticulocitos from './practicas/reticulocitos.js';
+import microscopio from './practicas/microscopio.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras, hemoglobina, frotis, reticulocitos, microscopio];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
-const PROXIMAS = [
-  ['Uso del microscopio', 'Enfoque, objetivos e inmersión.'],
-];
+const PROXIMAS = [];
 
 const app = document.getElementById('app');
 const fmtNota = n => n.toFixed(1).replace('.', ',');

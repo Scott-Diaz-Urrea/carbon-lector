@@ -115,6 +115,17 @@ export const ART = {
     <rect x="22" y="58" width="56" height="22" rx="3" fill="#6C4BB5" opacity=".85"/>
     <path d="M18 52 L30 16 H70 L82 52 Z" fill="#FFD76A" opacity=".35" stroke="#B8962A" stroke-width="2"/>`),
 
+  portaobjetos: () => S(`
+    <rect x="12" y="34" width="76" height="30" rx="3" fill="#E6F2FA" stroke="#6A8CA6" stroke-width="2.5"/>
+    <rect x="14" y="36" width="16" height="26" fill="#fff" stroke="#9BB" stroke-width="1"/>
+    <path d="M34 50 Q52 44 70 50 Q52 56 34 50 Z" fill="#B8323C" opacity=".8"/>`),
+
+  colorante: () => S(`
+    <rect x="30" y="34" width="40" height="52" rx="6" fill="#6C4BB5" stroke="#3B2A78" stroke-width="2.5"/>
+    <rect x="40" y="22" width="20" height="14" rx="3" fill="#2B3A4A" stroke="#556" stroke-width="2"/>
+    <rect x="36" y="48" width="28" height="20" rx="3" fill="#fff" opacity=".85"/>
+    <text x="50" y="62" font-size="10" font-weight="800" text-anchor="middle" fill="#3B2A78">MGG</text>`),
+
   desecho: () => S(`
     <path d="M24 30 L76 30 L70 88 L30 88 Z" fill="#FFD43B" stroke="#8A6D00" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="20" y="22" width="60" height="10" rx="3" fill="#E03131" stroke="#8A1C1C" stroke-width="2.5"/>

@@ -27,6 +27,7 @@ const fmtNota = n => n.toFixed(1).replace('.', ',');
 
 function home() {
   app.innerHTML = `
+    <a class="back-repaso" href="https://claude.ai/artifact/1Zknjri5RM2oubcsy5BwhX" target="_blank" rel="noopener noreferrer">← Volver a Repaso TM</a>
     <header class="hero"><div class="hero-logo">${LOGO}</div>
       <div><h1>LabVirtual TM</h1><p>Practica las técnicas del laboratorio clínico cuando quieras, desde el celular o el computador.</p></div></header>
     <section class="cards">

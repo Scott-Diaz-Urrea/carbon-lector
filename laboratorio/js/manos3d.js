@@ -39,19 +39,27 @@ export function crearManos(B, k, scene, api) {
   cyl(0.1, 0.45, 0, 0, 1.0, mat('#2F6FBF'), pipeta, 12).rotation.x = Math.PI / 2;
   cyl(0.04, 0.4, 0, 0, 1.4, mat('#EEF7FF', { alpha: 0.6 }), pipeta, 8, 0.015).rotation.x = Math.PI / 2;
   const prop = cyl(0.16, 0.7, 0, 0.05, 0.35, mat('#DDF1FF', { alpha: 0.7, spec: '#fff' }), R, 10); prop.rotation.x = Math.PI / 2; prop.setEnabled(false);
-  const pCap = new B.TransformNode('pcap', scene); pCap.parent = R; pCap.setEnabled(false);
-  cyl(0.09, 1.5, 0, 0.1, 0.7, mat('#EEF7FF', { alpha: 0.55, spec: '#fff' }), pCap, 10).rotation.x = Math.PI / 2;
-  cyl(0.065, 0.95, 0, 0.1, 0.5, mat('#C41E2E'), pCap, 10).rotation.x = Math.PI / 2;
-  const pPorta = new B.TransformNode('pporta', scene); pPorta.parent = R; pPorta.setEnabled(false);
-  box(0.55, 0.05, 1.2, 0, 0.12, 0.6, mat('#E6F2FA', { alpha: 0.7, spec: '#fff' }), pPorta);
-  const pTubo = new B.TransformNode('ptubo', scene); pTubo.parent = R; pTubo.setEnabled(false);
-  cyl(0.3, 1.0, 0, 0.5, 0.5, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), pTubo, 14); cyl(0.26, 0.55, 0, 0.35, 0.5, mat('#C0623A', { alpha: 0.85 }), pTubo, 14); cyl(0.34, 0.2, 0, 1.05, 0.5, mat('#2F6FBF'), pTubo, 14);
-  const pPlaca = new B.TransformNode('pplaca', scene); pPlaca.parent = R; pPlaca.setEnabled(false);
-  cyl(0.95, 0.1, 0, 0.12, 0.55, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), pPlaca, 28); cyl(0.85, 0.06, 0, 0.12, 0.55, mat('#E6CF8D'), pPlaca, 28);
-  const pHisopo = new B.TransformNode('phisopo', scene); pHisopo.parent = R; pHisopo.setEnabled(false);
-  cyl(0.045, 1.5, 0, 0.1, 0.7, mat('#D8C9A3'), pHisopo, 8).rotation.x = Math.PI / 2; k.sph(0.2, 0, 0.1, 1.45, mat('#FFFFFF'), pHisopo);
-  const pPinza = new B.TransformNode('ppinza', scene); pPinza.parent = R; pPinza.setEnabled(false);
-  [-0.05, 0.05].forEach(x => { const b = box(0.04, 0.05, 1.1, x, 0.1, 0.65, mat('#B9C2CC', { spec: '#fff' }), pPinza); b.rotation.y = x * 0.6; });
+  // Forjas de props: la misma geometría sirve para el objeto en la mano y para el que queda en el destino.
+  const forjas = {
+    capilar: par => { const n = new B.TransformNode('pcap', scene); n.parent = par;
+      cyl(0.09, 1.5, 0, 0.1, 0.7, mat('#EEF7FF', { alpha: 0.55, spec: '#fff' }), n, 10).rotation.x = Math.PI / 2;
+      cyl(0.065, 0.95, 0, 0.1, 0.5, mat('#C41E2E'), n, 10).rotation.x = Math.PI / 2; return n; },
+    porta: par => { const n = new B.TransformNode('pporta', scene); n.parent = par; box(0.55, 0.05, 1.2, 0, 0.12, 0.6, mat('#E6F2FA', { alpha: 0.7, spec: '#fff' }), n); return n; },
+    tubo: par => { const n = new B.TransformNode('ptubo', scene); n.parent = par;
+      cyl(0.3, 1.0, 0, 0.5, 0.5, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), n, 14); cyl(0.26, 0.55, 0, 0.35, 0.5, mat('#C0623A', { alpha: 0.85 }), n, 14); cyl(0.34, 0.2, 0, 1.05, 0.5, mat('#2F6FBF'), n, 14); return n; },
+    placa: par => { const n = new B.TransformNode('pplaca', scene); n.parent = par;
+      cyl(0.95, 0.1, 0, 0.12, 0.55, mat('#DDF1FF', { alpha: 0.35, spec: '#fff' }), n, 28); cyl(0.85, 0.06, 0, 0.12, 0.55, mat('#E6CF8D'), n, 28); return n; },
+    hisopo: par => { const n = new B.TransformNode('phisopo', scene); n.parent = par;
+      cyl(0.045, 1.5, 0, 0.1, 0.7, mat('#D8C9A3'), n, 8).rotation.x = Math.PI / 2; k.sph(0.2, 0, 0.1, 1.45, mat('#FFFFFF'), n); return n; },
+    pinza: par => { const n = new B.TransformNode('ppinza', scene); n.parent = par;
+      [-0.05, 0.05].forEach(x => { const b = box(0.04, 0.05, 1.1, x, 0.1, 0.65, mat('#B9C2CC', { spec: '#fff' }), n); b.rotation.y = x * 0.6; }); return n; },
+  };
+  const pCap = forjas.capilar(R), pPorta = forjas.porta(R), pTubo = forjas.tubo(R), pPlaca = forjas.placa(R), pHisopo = forjas.hisopo(R), pPinza = forjas.pinza(R);
+  [pCap, pPorta, pTubo, pPlaca, pHisopo, pPinza].forEach(n => n.setEnabled(false));
+  const colocados = {};   // objetos que quedan en el destino: clave destino:prop
+  const quitarColocado = (obj, prop) => { const c = colocados[obj + ':' + prop]; if (c) { c.dispose(); delete colocados[obj + ':' + prop]; } };
+  const colocar = (obj, cfg) => { const dest = api.pos(obj); if (!dest || !cfg.queda || !forjas[cfg.prop]) return; quitarColocado(obj, cfg.prop);
+    const q = cfg.queda, n = forjas[cfg.prop](dest); n.position.set(q.x || 0, q.y || 0, q.z || 0); n.rotation.set(q.rx || 0, q.ry || 0, 0); n.scaling.setAll(q.s || 1); colocados[obj + ':' + cfg.prop] = n; };
   const props = { generico: prop, capilar: pCap, porta: pPorta, pipeta, tubo: pTubo, placa: pPlaca, hisopo: pHisopo, pinza: pPinza };
   const ponerProp = n => Object.keys(props).forEach(k => props[k].setEnabled(k === n));
   root.setEnabled(false);
@@ -97,8 +105,10 @@ export function crearManos(B, k, scene, api) {
       f(tt) { const a = sm(tt / 0.7), b = sm((tt - 3.0) / 0.6), s = tt > 0.7 && tt < 2.7 ? Math.abs(Math.sin((tt - 0.7) * 2.4)) : 0;
         pose(R, mez(p.x + ent(p), p.x + 0.1, a) + b * ent(p), mez(1.0, 2.6 - s * 1.0, a), mez(p.z - 5.5, p.z - 0.7, a) - b * 5, 0.7, 0, 0.7); } }),
     llevar: (p, o, cfg, apiP) => { const A = apiP(cfg.de), Z = apiP(cfg.a), prof = cfg.accion === 'frotar' ? 0.35 : 0.9;
-      return { dur: 4.6, ini() { mostrar(false, true); ponerProp(null); },
+      let puesto = false;
+      return { dur: 4.6, ini() { mostrar(false, true); ponerProp(null); quitarColocado(cfg.de, cfg.prop); },
         f(tt) {
+          if (!puesto && tt >= 3.4) { puesto = true; colocar(cfg.a, cfg); }
           const e1 = sm(tt / 1.0), tr = sm((tt - 1.0) / 1.3), dip = sm((tt - 2.4) / 0.5) * (1 - sm((tt - 3.3) / 0.4)), sal = sm((tt - 3.8) / 0.8);
           let x, y, z;
           if (tt < 1.0) { x = mez(A.x + ent(A), A.x, e1); y = mez(1.0, 1.7, e1); z = mez(A.z - 5.5, A.z - 0.7, e1); }

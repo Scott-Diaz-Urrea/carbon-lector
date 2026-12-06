@@ -7,6 +7,8 @@
 
    Babylon.js (Apache-2.0) vive en vendor/babylon.js y se descarga solo cuando se abre una práctica en 3D. */
 
+import { crearManos } from './manos3d.js';
+
 let babylonP = null;
 function cargarBabylon() {
   if (window.BABYLON) return Promise.resolve(window.BABYLON);
@@ -48,53 +50,12 @@ const STEEL = '#B9C2CC', DARK = '#2B3340', WHITE = '#F4F7FA', RED = '#B8323C';
 /* Cada modelo se arma centrado en (0,0,0), apoyado sobre y = 0, de ~2 unidades de alto como máximo. */
 const MODELOS = {
   guantes(k, r) {
-    const { mat, box, cyl, sph, B } = k, g = mat('#5CB6F0', { spec: '#9CF' }), piel = mat('#E0AE8A', { spec: '#554', pow: 20 });
-    const sc = r.getScene();
+    const { mat, box, cyl } = k, g = mat('#5CB6F0', { spec: '#9CF' });
     box(1.5, 0.9, 1.0, 0, 0.45, 0, mat('#EAF0F5'), r);                                   // caja dispensadora
     box(1.2, 0.05, 0.12, 0, 0.92, 0, mat('#222'), r);
     box(0.8, 0.22, 0.4, -0.1, 1.05, 0.1, g, r);
     [-0.32, -0.1, 0.12, 0.34].forEach((x, i) => cyl(0.16, 0.7 + (i % 2) * 0.12, x, 1.45, 0.1, g, r, 16));
     cyl(0.17, 0.5, 0.6, 1.25, 0.1, g, r, 16).rotation.z = -0.9;
-    // manos: dos manos (piel) con su guante encima, que se colocan al ponerse los guantes
-    const mano = (lado, material, esc) => {
-      const n = new B.TransformNode('mano', sc); n.parent = r; n.scaling.setAll(esc);
-      box(0.62, 0.16, 0.62, 0, 0, 0, material, n);                                           // palma
-      [-0.22, -0.075, 0.075, 0.22].forEach((x, i) => { const f = new B.TransformNode('dedo', sc); f.parent = n; f.position.set(x, 0, 0.31); const seg = box(0.115, 0.13, 0.5 + (i === 1 || i === 2 ? 0.08 : 0), 0, 0, 0.25 + (i === 1 || i === 2 ? 0.04 : 0), material, f); n['f' + i] = f; });
-      const pulgar = new B.TransformNode('pulgar', sc); pulgar.parent = n; pulgar.position.set(lado * 0.34, 0, 0.0); pulgar.rotation.y = lado * -0.7; box(0.12, 0.13, 0.4, 0, 0, 0.2, material, pulgar); n.pulgar = pulgar;
-      box(0.5, 0.15, 0.4, 0, 0, -0.45, material, n);                                         // muñeca
-      return n;
-    };
-    const manos = [-1, 1].map(l => ({ l, piel: mano(l, piel, 1.15), guante: mano(l, g, 1.3) }));
-    manos.forEach(h => { h.piel.setEnabled(false); h.guante.setEnabled(false); });
-    let t = -1;
-    const base = h => ({ x: h.l * 0.8, y: 1.9, z: -0.2 });
-    return {
-      onPaso(d) { if (d.id === 'epp') { t = 0; manos.forEach(h => { h.piel.setEnabled(true); h.guante.setEnabled(true); h.guante.scaling.setAll(1.3); h.guante.position.y = 4; }); } },
-      tick(dt, tt) {
-        if (t < 0) return; t += dt;
-        manos.forEach(h => {
-          const b = base(h);
-          // 0-0,9 s: las manos suben desde la caja y se abren, mostrando la palma
-          const a = Math.min(1, t / 0.9), e = a * a * (3 - 2 * a);
-          h.piel.position.set(h.l * (1.1 - 0.15 * e), 0.9 + (b.y - 0.9) * e, 0.0 - 1.6 * e);
-          h.piel.rotation.set(-1.25 * e, 0, h.l * -0.15 * e);
-          // 0,9-2,1 s: el guante baja y se ajusta sobre la mano
-          const c = Math.max(0, Math.min(1, (t - 0.9) / 1.2)), ec = c * c * (3 - 2 * c);
-          h.guante.position.set(h.piel.position.x, h.piel.position.y + 1.1 * (1 - ec), h.piel.position.z);
-          h.guante.rotation.copyFrom(h.piel.rotation);
-          h.guante.scaling.setAll(1.15 + 0.15 * (1 - ec));
-          h.guante.setEnabled(t > 0.9);
-          h.piel.setEnabled(t < 2.1 || true);
-          // 2,1-3,3 s: abren y cierran los dedos para ajustar
-          const w = t > 2.1 ? Math.sin((t - 2.1) * 9) * 0.55 * (1 - Math.max(0, (t - 3.0) / 0.3)) : 0;
-          [0, 1, 2, 3].forEach(i => { h.guante['f' + i].rotation.x = w * (i % 2 ? 1 : 0.8); h.piel['f' + i].rotation.x = w * (i % 2 ? 1 : 0.8); });
-          // 3,3-4,0 s: bajan y quedan listas sobre el mesón
-          const dsc = Math.max(0, Math.min(1, (t - 3.3) / 0.7));
-          if (dsc > 0) { const ee = dsc * dsc; h.piel.position.y = b.y + (0.5 - b.y) * ee; h.guante.position.y = h.piel.position.y; h.piel.position.z = -1.6 + ee * 1.0; h.guante.position.z = h.piel.position.z; h.piel.rotation.x = -1.25 * (1 - ee); h.guante.rotation.x = h.piel.rotation.x; }
-        });
-        if (t > 4.6) { t = -1; manos.forEach(h => { h.piel.setEnabled(false); h.guante.setEnabled(false); }); }
-      },
-    };
   },
   tubo(k, r) {
     const { mat, box, cyl, sph } = k;
@@ -397,7 +358,8 @@ async function crearEscena(root, bench, practica) {
   root.querySelectorAll('.obj').forEach(b => obs.observe(b, { attributes: true, attributeFilter: ['class'] }));
   leerEstado();
 
-  const onPaso = e => objs.forEach(o => { const nd = nodos[o.id]; if (nd.an && nd.an.onPaso) nd.an.onPaso(e.detail); });
+  const manos = crearManos(B, k, scene, { pos: id => nodos[id] ? nodos[id].root : null, alzar: (id, y) => { if (nodos[id]) nodos[id].lift = y; } });
+  const onPaso = e => { objs.forEach(o => { const nd = nodos[o.id]; if (nd.an && nd.an.onPaso) nd.an.onPaso(e.detail); }); manos.onPaso(e.detail); };
   root.addEventListener('lab:paso', onPaso);
 
   // toques y cursor
@@ -415,7 +377,8 @@ async function crearEscena(root, bench, practica) {
     objs.forEach(o => { const nd = nodos[o.id]; const obj = hoverId === o.id ? 1.07 : 1;
       nd.hover += (obj - nd.hover || 0) * 0.2; nd.root.scaling.setAll(nd.hover || 1);
       if (nd.an && nd.an.tick) nd.an.tick(engine.getDeltaTime() / 1000, t, nd.hint);
-      nd.root.position.y = nd.hint ? 0.12 + Math.sin(t * 3) * 0.1 : 0; if (nd.hint) hl.blurHorizontalSize = 0.7 + Math.sin(t * 3) * 0.2; });
+      nd.lift = nd.lift || 0; nd.root.position.y = (nd.hint ? 0.12 + Math.sin(t * 3) * 0.1 : 0) + nd.lift; if (nd.hint) hl.blurHorizontalSize = 0.7 + Math.sin(t * 3) * 0.2; });
+    manos.tick(engine.getDeltaTime() / 1000);
     const w = canvas.clientWidth, h = canvas.clientHeight, rw = engine.getRenderWidth(), rh = engine.getRenderHeight();
     const tm = scene.getTransformMatrix(), vp = camera.viewport.toGlobal(rw, rh);
     objs.forEach(o => { const nd = nodos[o.id]; const p = B.Vector3.Project(new B.Vector3(nd.root.position.x, 0.1, nd.root.position.z - 1.5), B.Matrix.IdentityReadOnly, tm, vp);

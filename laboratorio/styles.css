@@ -212,3 +212,5 @@ h4 { margin: 16px 0 4px; }
 .tbl th, .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: center; }
 .tbl th:first-child, .tbl td:first-child { text-align: left; }
 .tbl th { font-size: 12px; color: var(--soft); }
+
+.back-repaso { display: inline-block; margin: 14px 16px 0; padding: 9px 14px; border-radius: 99px; background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: 14px; color: var(--accent); }

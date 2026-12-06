@@ -487,20 +487,81 @@ function campos(step, ctx, mode, host, done, practica) {
 
 /* ---------- calc: calcular la concentración con la fórmula ---------- */
 function calc(step, ctx, mode, host, done, practica) {
-  const info = practica.calcInfo(ctx, mode === 'guiado');
+  const w = step.widget;
+  const info = w.info ? w.info(ctx, mode === 'guiado') : practica.calcInfo(ctx, mode === 'guiado');
   host.innerHTML = `${info}
-    <label class="sl">Resultado (células/µL)<input type="text" inputmode="numeric" data-v placeholder="p. ej. 4500000" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
+    <label class="sl">${w.etiqueta || 'Resultado (células/µL)'}<input type="text" inputmode="decimal" data-v placeholder="${w.ejemplo || 'p. ej. 4500000'}" style="display:block;width:100%;margin-top:6px;padding:12px;border:2px solid var(--line);border-radius:12px;font-size:18px"></label>
     <button class="btn btn-ok" data-done>Confirmar resultado</button><div class="wfb"></div>`;
   host.querySelector('[data-done]').onclick = () => {
-    const raw = host.querySelector('[data-v]').value.replace(/[.\s]/g, '').replace(',', '.');
+    const raw = host.querySelector('[data-v]').value.replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     const v = Number(raw);
-    if (!raw || !isFinite(v)) return warn(host, 'Escribe un número (células por µL).');
-    const exp = practica.calcular(ctx.caso, ctx.contado);
-    ctx.calculado = v; ctx.esperado = exp;
-    const ok = Math.abs(v - exp) <= exp * 0.01;
-    if (!ok && mode === 'guiado') return warn(host, 'No coincide. ' + practica.calcExplica(ctx.caso, ctx.contado));
-    done({ errors: ok ? [] : [err('mayor', 'Cálculo incorrecto. ' + practica.calcExplica(ctx.caso, ctx.contado))] });
+    if (!raw || !isFinite(v)) return warn(host, 'Escribe un número.');
+    const exp = w.esperado ? w.esperado(ctx) : practica.calcular(ctx.caso, ctx.contado);
+    const expl = w.explica ? w.explica(ctx) : practica.calcExplica(ctx.caso, ctx.contado);
+    const key = w.guardar || 'calculado';
+    ctx[key] = v; ctx[key === 'calculado' ? 'esperado' : key + 'Esperado'] = exp;
+    const ok = Math.abs(v - exp) <= Math.max(exp * (w.tol || 0.01), w.tolAbs || 0);
+    if (!ok && mode === 'guiado') return warn(host, 'No coincide. ' + expl);
+    done({ errors: ok ? [] : [err('mayor', (w.codigo || '') + 'Cálculo incorrecto. ' + expl)] });
   };
 }
 
-export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read, panel, placa, sir, campos, calc };
+/* ---------- frotis: clasificar leucocitos en campos de un frotis dibujado (contador diferencial) ---------- */
+function frotis(step, ctx, mode, host, done, practica) {
+  const cs = ctx.caso.campos, TIPOS = practica.TIPOS, guiado = mode === 'guiado';
+  const asg = cs.map(c => c.cells.map(() => null));
+  let sel = 0, activo = null, revelar = false;
+  host.innerHTML = `
+    <p class="small">Elige un tipo de célula en el contador y toca las células para clasificarlas. Toca otra vez una célula clasificada para quitarle la marca. Cuenta <b>${ctx.caso.objetivo} leucocitos</b>; los eritroblastos se anotan aparte.</p>
+    <div class="chips" data-tabs></div>
+    <div class="plate"><svg viewBox="0 0 100 100" data-svg></svg></div>
+    <div class="chips pick tipos" data-tipos></div>
+    <p class="center">Leucocitos contados: <b data-n>0</b> / ${ctx.caso.objetivo}</p>
+    <button class="btn btn-ok" data-done>Entregar el recuento</button><div class="wfb"></div>`;
+  const svg = host.querySelector('[data-svg]');
+  const total = () => cs.reduce((s, c, ci) => s + asg[ci].filter(a => a && a !== 'eri').length, 0);
+  const draw = () => {
+    const c = cs[sel];
+    let h = `<rect width="100" height="100" fill="#F9E9E4"/>` + c.fondo.map(f => `<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="#EFA9A6" stroke="#E08C8C" stroke-width=".3" opacity=".85"/><circle cx="${f.x}" cy="${f.y}" r="${f.r * .38}" fill="#F7CFCB" opacity=".8"/>`).join('');
+    c.cells.forEach((k, i) => {
+      h += practica.dibujo(k);
+      const a = asg[sel][i];
+      if (a) h += `<circle cx="${k.x}" cy="${k.y}" r="${k.r + 1.1}" fill="none" stroke="${revelar && a !== k.tipo ? '#D3343B' : '#1C9B4F'}" stroke-width="1"/><text x="${k.x}" y="${k.y - k.r - 1.8}" font-size="3.6" font-weight="800" text-anchor="middle" fill="${revelar && a !== k.tipo ? '#D3343B' : '#14703A'}" paint-order="stroke" stroke="#fff" stroke-width=".8">${TIPOS[a].ab}</text>`;
+    });
+    svg.innerHTML = h;
+    host.querySelector('[data-n]').textContent = total();
+    host.querySelector('[data-tabs]').innerHTML = cs.map((x, i) => `<button class="chip${i === sel ? ' sel' : ''}${asg[i].every(Boolean) ? ' on' : ''}" data-k="${i}"><b>Campo ${i + 1}</b><small>${asg[i].filter(Boolean).length}/${x.cells.length}</small></button>`).join('');
+    host.querySelector('[data-tipos]').innerHTML = Object.entries(TIPOS).map(([id, t]) => {
+      const n = cs.reduce((s, cc, ci) => s + asg[ci].filter(a => a === id).length, 0);
+      return `<button class="chip${activo === id ? ' sel' : ''}" data-t="${id}"><b>${t.nombre}</b><small>${n}</small></button>`;
+    }).join('');
+    host.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { sel = +b.dataset.k; draw(); });
+    host.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { activo = b.dataset.t; draw(); });
+  };
+  const pt = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  svg.addEventListener('pointerdown', e => {
+    const p = pt(e); let best = -1, bd = 1e9;
+    cs[sel].cells.forEach((k, i) => { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d <= k.r + 1.8 && d < bd) { bd = d; best = i; } });
+    if (best < 0) return;
+    if (asg[sel][best] && (asg[sel][best] === activo || !activo)) asg[sel][best] = null;
+    else if (!activo) return warn(host, 'Primero elige en el contador el tipo de célula.');
+    else asg[sel][best] = activo;
+    host.querySelector('.wfb').innerHTML = ''; draw();
+  });
+  draw();
+  host.querySelector('[data-done]').onclick = () => {
+    const sin = asg.reduce((s, a) => s + a.filter(x => !x).length, 0);
+    if (sin) return warn(host, `Faltan ${sin} células por clasificar (revisa todos los campos).`);
+    let mal = 0; const conf = {}; const cuenta = {}; Object.keys(TIPOS).forEach(t => cuenta[t] = 0);
+    cs.forEach((c, ci) => c.cells.forEach((k, i) => { const a = asg[ci][i]; cuenta[a]++; if (a !== k.tipo) { mal++; const key = TIPOS[k.tipo].nombre.toLowerCase() + ' → ' + TIPOS[a].nombre.toLowerCase(); conf[key] = (conf[key] || 0) + 1; } }));
+    const N = ctx.caso.objetivo, tol = Math.max(2, Math.round(N * 0.03));
+    const top = Object.entries(conf).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `${k} (${n})`).join('; ');
+    if (guiado && mal > tol) { revelar = true; draw(); return warn(host, `Hay ${mal} células mal clasificadas (marcadas en rojo). Repasa los criterios de la teoría. ${top ? 'Confusiones: ' + top + '.' : ''}`); }
+    const errors = [];
+    if (mal > tol) errors.push(err(mal > N * 0.1 ? 'critico' : 'mayor', `${mal} de ${cs.reduce((s, c) => s + c.cells.length, 0)} células mal clasificadas. Confusiones principales: ${top}. Una clasificación incorrecta cambia la fórmula leucocitaria.`));
+    ctx.conteo = cuenta; ctx.malClasif = mal;
+    done({ errors });
+  };
+}
+
+export const WIDGETS = { tap, choice, quiz, count, hold, slots, dial, read, panel, placa, sir, campos, calc, frotis };

@@ -233,3 +233,6 @@ h4 { margin: 16px 0 4px; }
 
 .gelbox { margin: 6px 0; } .gelbox .gelsvg { width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
 .gelbox { position: relative; overflow-x: auto; } .gelbox .gelzoom { margin: 0 0 6px; } .gelbox.zoom .gelsvg { width: 220%; max-width: none; }
+
+.seq { font-family: ui-monospace, Consolas, monospace; word-break: break-all; font-size: 14px; letter-spacing: .5px; }
+.tbl.cod td, .tbl.cod th { font-size: 11px; padding: 4px 3px; white-space: nowrap; }

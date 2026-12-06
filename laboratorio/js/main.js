@@ -14,8 +14,9 @@ import neubauer from './practicas/neubauer.js';
 import pp3 from './practicas/pp3.js';
 import diferencial from './practicas/diferencial.js';
 import gel from './practicas/gel.js';
+import calculadoras from './practicas/calculadoras.js';
 
-const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel];
+const PRACTICAS = [pp3, antibiograma, hematocrito, neubauer, diferencial, gel, calculadoras];
 // Próximas prácticas, todas con guía real del curso de Hematología ya disponible.
 const PROXIMAS = [
   ['Hemoglobina (cianmetahemoglobina)', 'Reactivo de Drabkin, lectura a 540 nm y curva con estándar.'],

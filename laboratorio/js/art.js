@@ -126,6 +126,13 @@ export const ART = {
     <rect x="36" y="48" width="28" height="20" rx="3" fill="#fff" opacity=".85"/>
     <text x="50" y="62" font-size="10" font-weight="800" text-anchor="middle" fill="#3B2A78">MGG</text>`),
 
+  aceite: () => S(`
+    <rect x="34" y="36" width="32" height="50" rx="7" fill="#F2D88B" stroke="#8A6D1C" stroke-width="2.5"/>
+    <rect x="42" y="20" width="16" height="18" rx="3" fill="#4B4B4B" stroke="#222" stroke-width="2"/>
+    <path d="M50 8 V20" stroke="#4B4B4B" stroke-width="4" stroke-linecap="round"/>
+    <rect x="38" y="52" width="24" height="16" rx="3" fill="#fff" opacity=".85"/>
+    <text x="50" y="63" font-size="8" font-weight="800" text-anchor="middle" fill="#6a4a00">ACEITE</text>`),
+
   desecho: () => S(`
     <path d="M24 30 L76 30 L70 88 L30 88 Z" fill="#FFD43B" stroke="#8A6D00" stroke-width="2.5" stroke-linejoin="round"/>
     <rect x="20" y="22" width="60" height="10" rx="3" fill="#E03131" stroke="#8A1C1C" stroke-width="2.5"/>

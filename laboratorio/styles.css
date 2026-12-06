@@ -232,3 +232,4 @@ h4 { margin: 16px 0 4px; }
 .sheet .gal { grid-template-columns: 1fr; }
 
 .gelbox { margin: 6px 0; } .gelbox .gelsvg { width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.gelbox { position: relative; overflow-x: auto; } .gelbox .gelzoom { margin: 0 0 6px; } .gelbox.zoom .gelsvg { width: 220%; max-width: none; }

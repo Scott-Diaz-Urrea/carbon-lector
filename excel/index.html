@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Atajos de teclado y fórmulas de Excel, con hoja de práctica y ejercicios.">
+<title>Atajos de Excel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: cuaderno de planilla — encabezado sobrio, pestañas, hoja a la izquierda y ejercicios a la derecha */
+:root{
+  --bg:#f3f6f1; --panel:#ffffff; --ink:#17221c; --muted:#56675c; --line:#d2dbd3;
+  --accent:#1c6a45; --accent-ink:#ffffff; --accent-soft:#e1efe6;
+  --key:#fbfcfa; --key-edge:#b4c1b7; --head:#eaf0e8; --sel:#d6eadc; --clip:#1c6a45;
+  --good:#1b7a44; --bad:#b3261e; --warn:#9a5a00;
+  --f-body:'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --f-mono:'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111814; --panel:#18211b; --ink:#e4ece6; --muted:#98aa9e; --line:#2d3a32;
+  --accent:#5fc48f; --accent-ink:#0b1a12; --accent-soft:#1d3327;
+  --key:#212b25; --key-edge:#3c4b42; --head:#1d2620; --sel:#1f3b2b; --clip:#5fc48f;
+  --good:#6cd496; --bad:#ff8a80; --warn:#e3a54c; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#111814; --panel:#18211b; --ink:#e4ece6; --muted:#98aa9e; --line:#2d3a32;
+  --accent:#5fc48f; --accent-ink:#0b1a12; --accent-soft:#1d3327;
+  --key:#212b25; --key-edge:#3c4b42; --head:#1d2620; --sel:#1f3b2b; --clip:#5fc48f;
+  --good:#6cd496; --bad:#ff8a80; --warn:#e3a54c; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:flex;flex-direction:column;gap:18px}
+.hero{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;
+  border-radius:18px;padding:28px clamp(18px,4vw,40px) 30px;color:#fff;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 96px),
+    linear-gradient(130deg,#0f5a37 0%,#1c7a4c 45%,#2f9e63 75%,#f2b632 140%);
+  box-shadow:0 14px 34px -18px rgba(15,90,55,.7)}
+.hello{position:relative;z-index:1;min-width:0;max-width:640px}
+.hi{margin:0;font-size:clamp(30px,5.4vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;
+  animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.hi::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.25em;border-radius:50%;background:#f2b632;vertical-align:.12em;box-shadow:0 0 0 6px rgba(242,182,50,.25)}
+.sub{margin:6px 0 16px;font-size:18px;color:#d9f2e3}
+h1{margin:0;font-size:clamp(20px,2.6vw,26px);line-height:1.2;display:inline-block;background:#fff;color:#0f5a37;border-radius:8px;padding:2px 12px;
+  border-bottom:4px solid #c8dccf}
+.lead{margin:12px 0 0;color:#e6f6ec;max-width:56ch;font-size:17px}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.deco .k{position:absolute;font-family:var(--f-mono);font-weight:600;font-size:15px;color:#0f5a37;background:#f7fbf8;border:1px solid #cfe3d6;border-bottom-width:5px;border-radius:9px;padding:6px 12px;opacity:.9;
+  animation:float 6s ease-in-out infinite;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.deco{left:auto!important;width:min(34%,400px)}
+.deco .k1{right:12%;top:14%;transform:rotate(-8deg)}
+.deco .k2{right:52%;top:10%;animation-delay:-1s;transform:rotate(6deg)}
+.deco .k3{right:6%;top:46%;animation-delay:-2s;transform:rotate(10deg)}
+.deco .k4{right:62%;top:42%;animation-delay:-3s;transform:rotate(-5deg);background:#f2b632;border-color:#d89b17;color:#3b2a00}
+.deco .k5{right:30%;top:68%;animation-delay:-4s;transform:rotate(-3deg)}
+.deco .k6{right:70%;top:74%;animation-delay:-5s;transform:rotate(7deg)}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.hero{flex-direction:column;align-items:flex-start}
+@media (max-width:1100px){.deco{display:none}}
+@media (prefers-reduced-motion: reduce){.deco .k,.hi{animation:none}}
+nav.tabs{border-bottom:0;gap:8px}
+nav.tabs a{border:2px solid var(--line);border-radius:999px;margin:0;padding:8px 18px;background:var(--panel)}
+nav.tabs a.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.meter{height:14px}
+.meter i{background:linear-gradient(90deg,var(--accent),#f2b632)}
+.ex.done{background:var(--accent-soft)}
+.prog.full{border-color:#f2b632;box-shadow:0 0 0 3px rgba(242,182,50,.35)}
+.lang{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.18);padding:8px 10px;border-radius:999px}
+.lang span{color:#fff;font-size:14px;padding-left:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+nav.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;text-decoration:none;color:var(--muted);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-color:var(--accent)}
+nav.tabs a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:15px}
+kbd{font-family:var(--f-mono);font-size:.82em;font-weight:600;background:var(--key);color:var(--ink);border:1px solid var(--key-edge);border-bottom-width:3px;border-radius:6px;padding:1px 7px;white-space:nowrap;display:inline-block;line-height:1.5}
+.plus{color:var(--muted);margin:0 2px;font-size:.85em}
+code{font-family:var(--f-mono);font-size:.9em;background:var(--head);border-radius:5px;padding:1px 6px}
+button.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+
+/* práctica */
+.practice{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media (max-width:1000px){.practice{grid-template-columns:minmax(0,1fr)}}
+.sheetcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar .tb{font:inherit;min-width:38px;height:36px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;cursor:pointer;padding:0 9px}
+.toolbar .tb:hover{border-color:var(--accent)}
+.toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.fbar{display:flex;gap:8px;align-items:center}
+.namebox{font-family:var(--f-mono);font-size:14px;width:78px;flex:none;text-align:center;border:1px solid var(--line);border-radius:6px;padding:6px 4px;background:var(--bg)}
+.fx{font-family:var(--f-mono);font-style:italic;color:var(--muted);flex:none}
+#bar{flex:1;min-width:0;font-family:var(--f-mono);font-size:15px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--panel);color:var(--ink)}
+.hint{font-size:14px;color:var(--warn);min-height:1.2em}
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+#grid:focus{outline:none}
+#grid:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+table.xl{border-collapse:collapse;font-size:15px;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
+table.xl th{background:var(--head);color:var(--muted);font-weight:400;font-size:13px;border:1px solid var(--line);padding:2px 6px;min-width:34px}
+table.xl th.hl{background:var(--accent-soft);color:var(--ink);font-weight:700}
+table.xl td{border:1px solid var(--line);height:30px;min-width:92px;max-width:150px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell;background:var(--panel)}
+table.xl td.colA{min-width:150px}
+table.xl td.n{text-align:right}
+table.xl td.in{background:var(--sel)}
+table.xl td.act{outline:2px solid var(--accent);outline-offset:-2px;background:var(--panel)}
+table.xl td.clip{box-shadow:inset 0 0 0 2px var(--clip);background-image:repeating-linear-gradient(90deg,transparent 0 6px,transparent 6px 12px)}
+table.xl td.b{font-weight:700} table.xl td.i{font-style:italic} table.xl td.u{text-decoration:underline} table.xl td.s{text-decoration:line-through}
+table.xl td.e{color:var(--bad)}
+table.xl td.editing{font-family:var(--f-mono);font-size:14px}
+.side{display:flex;flex-direction:column;gap:12px}
+.prog{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meter{height:10px;background:var(--head);border-radius:99px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.exgroup h3{margin:6px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ex{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.ex.done{border-left-color:var(--good)}
+.ex.cur{border-color:var(--accent);border-left-color:var(--accent)}
+.ex .t{display:flex;gap:8px;align-items:flex-start;font-weight:700}
+.ex .st{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;margin-top:2px}
+.ex.done .st{background:var(--good);border-color:var(--good);color:var(--panel)}
+.ex .how{margin:6px 0 0 30px;font-size:15px}
+.ex details{margin:6px 0 0 30px;font-size:14px;color:var(--muted)}
+.ex summary{cursor:pointer;color:var(--accent);font-weight:700}
+
+/* atajos */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{font:inherit;flex:1;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel);color:var(--ink)}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat h2{font-size:20px;margin:18px 0 8px}
+.sc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.cat .list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cat .list .sc:last-child{border-bottom:0}
+.sc .what{min-width:0}
+.sc .what small{display:block;color:var(--muted);font-size:13px}
+.sc .keys{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sc .keys .other{font-size:13px;color:var(--muted)}
+.pill{font-size:13px;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+button.pill.try{border-color:var(--accent);color:var(--accent);font-weight:700;cursor:pointer;font-family:inherit}
+@media (max-width:640px){.sc{grid-template-columns:minmax(0,1fr) auto}.sc .keys{grid-column:1/2}}
+
+/* fórmulas */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fcard h3{margin:0;font-family:var(--f-mono);font-size:18px}
+.fcard h3 small{font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted);margin-left:6px}
+.fcard p{margin:0}
+.fcard .ex1{font-family:var(--f-mono);font-size:14px;background:var(--head);border-radius:7px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.exrow{display:flex;gap:8px;align-items:stretch;min-width:0}
+.exrow .ex1{flex:1;min-width:0}
+button.copy{flex:none;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:7px;padding:0 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.copy:hover{filter:brightness(1.08)}
+button.copy.ok{background:#f2b632;color:#3b2a00}
+.fcard .res{font-size:14px;color:var(--muted)}
+.fcard .res b{color:var(--ink);font-family:var(--f-mono)}
+.fcard .btn{align-self:flex-start;margin-top:auto}
+.basics{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.basics ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,560px);text-align:center;z-index:20}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast kbd{background:var(--bg);color:var(--ink);border-color:var(--muted)}
+#toast small{display:block;opacity:.8;font-size:13px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hello">
+      <p class="hi">¡Hola, don Enrique!</p>
+      <p class="sub" id="saludo">Qué bueno verlo por aquí.</p>
+      <h1>Atajos de Excel</h1>
+      <p class="lead">Todos los atajos de teclado y las fórmulas más usadas, con una hoja para practicar y ejercicios que se corrigen solos.</p>
+      <div class="deco" aria-hidden="true">
+        <span class="k k1">Ctrl</span><span class="k k2">C</span><span class="k k3">V</span><span class="k k4">Z</span><span class="k k5">=SUMA</span><span class="k k6">F4</span>
+      </div>
+    </div>
+    <div class="lang">
+      <span>Mi Excel está en</span>
+      <div class="seg" role="group" aria-label="Idioma de Excel">
+        <button id="lg-es" type="button">Español</button>
+        <button id="lg-en" type="button">Inglés</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="#practicar" data-tab="practicar">Practicar</a>
+    <a href="#atajos" data-tab="atajos">Lista de atajos</a>
+    <a href="#formulas" data-tab="formulas">Fórmulas</a>
+  </nav>
+
+  <section id="v-practicar">
+    <div class="practice">
+      <div class="sheetcard">
+        <div class="note">Haz clic en una celda y usa el teclado como en Excel. Cada atajo que uses aparece abajo en un aviso. Para los atajos necesitas un teclado (PC o notebook); en el celular puedes practicar las fórmulas.</div>
+        <div class="toolbar">
+          <button class="tb" id="t-b" type="button" title="Negrita"><b>N</b></button>
+          <button class="tb" id="t-i" type="button" title="Cursiva"><i>K</i></button>
+          <button class="tb" id="t-u" type="button" title="Subrayado"><u>S</u></button>
+          <span class="sep"></span>
+          <button class="tb" id="t-pct" type="button" title="Porcentaje">%</button>
+          <button class="tb" id="t-cur" type="button" title="Moneda">$</button>
+          <span class="sep"></span>
+          <button class="tb" id="t-undo" type="button" title="Deshacer">↶</button>
+          <button class="tb" id="t-redo" type="button" title="Rehacer">↷</button>
+          <span class="sep"></span>
+          <button class="tb" id="t-show" type="button">Ver fórmulas</button>
+          <button class="tb" id="t-reset" type="button">Reiniciar hoja</button>
+        </div>
+        <div class="fbar">
+          <div class="namebox" id="namebox">A1</div>
+          <span class="fx">fx</span>
+          <input id="bar" type="text" autocomplete="off" spellcheck="false" aria-label="Barra de fórmulas">
+        </div>
+        <div class="hint" id="hint"></div>
+        <div class="gridwrap"><div id="grid" tabindex="0" aria-label="Hoja de práctica"></div></div>
+        <div id="confirmReset" hidden class="note">¿Volver la hoja a como estaba al principio? Se borra lo que escribiste. <button class="btn primary" id="rs-yes" type="button">Sí, reiniciar</button> <button class="btn" id="rs-no" type="button">Cancelar</button></div>
+      </div>
+      <aside class="side">
+        <div class="prog">
+          <div class="row"><b>Tu avance</b><span id="progtxt">0 de 0</span></div>
+          <div class="meter"><i id="progbar"></i></div>
+        </div>
+        <div id="exlist"></div>
+        <button class="btn" id="resetProg" type="button">Borrar mi avance</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="v-atajos" hidden>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar: copiar, negrita, fecha…" aria-label="Buscar atajo">
+      <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <p class="note" style="margin-top:12px">La primera tecla que ves es la de tu Excel (cambia el idioma arriba). Debajo, en gris, está la del otro idioma. Si un atajo no te funciona, prueba con la otra: depende de la versión. Los marcados con <b>Pruébalo</b> funcionan en la hoja de práctica.</p>
+    <div id="sclist"></div>
+  </section>
+
+  <section id="v-formulas" hidden>
+    <div class="basics">
+      <b>Lo básico para escribir fórmulas</b>
+      <ul id="basics"></ul>
+    </div>
+    <div class="fgrid" id="fgrid" style="margin-top:14px"></div>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const COLS=8, ROWS=14, LET='ABCDEFGH';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get('xl_lang','es'); if(lang!=='es'&&lang!=='en')lang='es';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Atajos ---------- */
+const SC=[
+ // cat, acción, detalle, es, en, sim
+ ['Básicos','Copiar','',['Ctrl+C'],['Ctrl+C'],'copy'],
+ ['Básicos','Cortar','',['Ctrl+X'],['Ctrl+X'],'cut'],
+ ['Básicos','Pegar','',['Ctrl+V'],['Ctrl+V'],'paste'],
+ ['Básicos','Pegado especial','Pegar solo valores, formatos, etc.',['Ctrl+Alt+V'],['Ctrl+Alt+V'],null],
+ ['Básicos','Deshacer','',['Ctrl+Z'],['Ctrl+Z'],'undo'],
+ ['Básicos','Rehacer / repetir','',['Ctrl+Y'],['Ctrl+Y'],'redo'],
+ ['Básicos','Guardar','',['Ctrl+G'],['Ctrl+S'],null],
+ ['Básicos','Guardar como','',['F12'],['F12'],null],
+ ['Básicos','Buscar','',['Ctrl+B'],['Ctrl+F'],null],
+ ['Básicos','Reemplazar','',['Ctrl+L'],['Ctrl+H'],null],
+ ['Básicos','Imprimir','',['Ctrl+P'],['Ctrl+P'],null],
+ ['Básicos','Libro nuevo','',['Ctrl+U'],['Ctrl+N'],null],
+ ['Básicos','Abrir un archivo','',['Ctrl+A'],['Ctrl+O'],null],
+ ['Básicos','Cerrar el libro','',['Ctrl+F4'],['Ctrl+F4'],null],
+ ['Básicos','Ir a una celda','Escribe la celda, por ejemplo B20',['Ctrl+I','F5'],['Ctrl+G','F5'],null],
+ ['Moverse','Moverse una celda','',['Flechas'],['Arrows'],'nav'],
+ ['Moverse','Saltar al borde de los datos','Al final de una lista de un solo golpe',['Ctrl+Flecha'],['Ctrl+Arrow'],'nav'],
+ ['Moverse','Ir a la celda A1','',['Ctrl+Inicio'],['Ctrl+Home'],'nav'],
+ ['Moverse','Ir a la última celda con datos','',['Ctrl+Fin'],['Ctrl+End'],'nav'],
+ ['Moverse','Ir al inicio de la fila','',['Inicio'],['Home'],'nav'],
+ ['Moverse','Bajar o subir una pantalla','',['Av Pág','Re Pág'],['PgDn','PgUp'],'nav'],
+ ['Moverse','Cambiar a la hoja siguiente / anterior','',['Ctrl+Av Pág','Ctrl+Re Pág'],['Ctrl+PgDn','Ctrl+PgUp'],null],
+ ['Moverse','Aceptar y bajar / ir a la derecha','',['Enter','Tab'],['Enter','Tab'],'nav'],
+ ['Moverse','Aceptar y subir / ir a la izquierda','',['Shift+Enter','Shift+Tab'],['Shift+Enter','Shift+Tab'],'nav'],
+ ['Seleccionar','Ampliar la selección','',['Shift+Flecha'],['Shift+Arrow'],'nav'],
+ ['Seleccionar','Seleccionar hasta el borde de los datos','Selecciona una lista completa',['Ctrl+Shift+Flecha'],['Ctrl+Shift+Arrow'],'nav'],
+ ['Seleccionar','Seleccionar la columna completa','',['Ctrl+Espacio'],['Ctrl+Space'],'selCol'],
+ ['Seleccionar','Seleccionar la fila completa','',['Shift+Espacio'],['Shift+Space'],'selRow'],
+ ['Seleccionar','Seleccionar todo','',['Ctrl+E'],['Ctrl+A'],'selAll'],
+ ['Seleccionar','Seleccionar hasta A1','',['Ctrl+Shift+Inicio'],['Ctrl+Shift+Home'],'nav'],
+ ['Editar','Editar la celda','Entra a la celda sin borrar lo que tiene',['F2'],['F2'],'edit'],
+ ['Editar','Cancelar lo que estás escribiendo','',['Esc'],['Esc'],'nav'],
+ ['Editar','Borrar el contenido','Deja el formato',['Supr'],['Delete'],'del'],
+ ['Editar','Rellenar hacia abajo','Copia la celda de arriba (o la primera fila de la selección)',['Ctrl+J'],['Ctrl+D'],'fillDown'],
+ ['Editar','Rellenar hacia la derecha','',['Ctrl+D'],['Ctrl+R'],'fillRight'],
+ ['Editar','Escribir lo mismo en varias celdas','Selecciona, escribe y usa este atajo',['Ctrl+Enter'],['Ctrl+Enter'],'nav'],
+ ['Editar','Nueva línea dentro de la celda','',['Alt+Enter'],['Alt+Enter'],null],
+ ['Editar','Poner la fecha de hoy','',['Ctrl+;'],['Ctrl+;'],'date'],
+ ['Editar','Poner la hora actual','',['Ctrl+Shift+:'],['Ctrl+Shift+:'],'time'],
+ ['Editar','Agregar un comentario o nota','',['Shift+F2'],['Shift+F2'],null],
+ ['Editar','Revisar la ortografía','',['F7'],['F7'],null],
+ ['Formato','Negrita','En el navegador Ctrl+N abre otra ventana; aquí usa el botón N',['Ctrl+N'],['Ctrl+B'],'bold'],
+ ['Formato','Cursiva','',['Ctrl+K'],['Ctrl+I'],'italic'],
+ ['Formato','Subrayado','',['Ctrl+S'],['Ctrl+U'],'underline'],
+ ['Formato','Tachado','',['Ctrl+5'],['Ctrl+5'],'strike'],
+ ['Formato','Abrir "Formato de celdas"','',['Ctrl+1'],['Ctrl+1'],null],
+ ['Formato','Formato de porcentaje','',['Ctrl+Shift+%'],['Ctrl+Shift+%'],'pct'],
+ ['Formato','Formato de moneda','',['Ctrl+Shift+$'],['Ctrl+Shift+$'],'cur'],
+ ['Formato','Número con separador de miles','',['Ctrl+Shift+!'],['Ctrl+Shift+!'],'num'],
+ ['Fórmulas','Autosuma','Suma los números de arriba. En teclado español es Alt+Shift+0',['Alt+='],['Alt+='],'autosum'],
+ ['Fórmulas','Fijar una referencia con $','Mientras escribes la fórmula, con el cursor sobre la celda: A1 → $A$1',['F4'],['F4'],'abs'],
+ ['Fórmulas','Insertar función','',['Shift+F3'],['Shift+F3'],null],
+ ['Fórmulas','Recalcular','',['F9'],['F9'],null],
+ ['Filas y columnas','Insertar filas o celdas','',['Ctrl++'],['Ctrl++'],null],
+ ['Filas y columnas','Eliminar filas o celdas','',['Ctrl+-'],['Ctrl+-'],null],
+ ['Filas y columnas','Ocultar filas','',['Ctrl+9'],['Ctrl+9'],null],
+ ['Filas y columnas','Ocultar columnas','',['Ctrl+0'],['Ctrl+0'],null],
+ ['Filas y columnas','Poner o quitar filtros','',['Ctrl+Shift+L'],['Ctrl+Shift+L'],null],
+ ['Filas y columnas','Convertir en tabla','Si no funciona: Insertar → Tabla',['Ctrl+T'],['Ctrl+T'],null],
+ ['Hojas y libro','Hoja nueva','',['Shift+F11'],['Shift+F11'],null],
+ ['Hojas y libro','Mostrar u ocultar la cinta de opciones','',['Ctrl+F1'],['Ctrl+F1'],null],
+ ['Hojas y libro','Pantalla completa / cambiar de ventana','',['Alt+Tab'],['Alt+Tab'],null],
+].map(a=>({cat:a[0],what:a[1],note:a[2],es:a[3],en:a[4],sim:a[5]}));
+
+const KEYNAME={'inicio':'home','fin':'end','av pág':'pagedown','re pág':'pageup','supr':'delete','esc':'escape','espacio':'space','home':'home','end':'end','pgdn':'pagedown','pgup':'pageup','delete':'delete','space':'space','enter':'enter','tab':'tab'};
+function canonDisp(s){
+  let key,mods;
+  if(s.endsWith('++')){mods=s.slice(0,-2).split('+').filter(Boolean);key='+'}
+  else{const p=s.split('+');key=p.pop();mods=p}
+  if(!key)return null;
+  let k=key.toLowerCase(); k=KEYNAME[k]||k;
+  const m=mods.map(x=>x.toLowerCase());
+  const sym=k.length===1&&!/[a-z0-9ñ]/.test(k);
+  const out=[]; if(m.includes('ctrl'))out.push('ctrl'); if(m.includes('alt'))out.push('alt'); if(m.includes('shift')&&!sym)out.push('shift');
+  out.push(k); return out.join('+');
+}
+function canonEv(e){
+  let k=e.key; if(k===' ')k='space'; k=k.toLowerCase();
+  if(k==='spacebar')k='space'; if(k==='del')k='delete'; if(k==='esc')k='escape';
+  const sym=k.length===1&&!/[a-z0-9ñ]/.test(k);
+  const out=[]; if(e.ctrlKey||e.metaKey)out.push('ctrl'); if(e.altKey)out.push('alt'); if(e.shiftKey&&!sym)out.push('shift');
+  out.push(k); return out.join('+');
+}
+function lookupMap(){const m={};SC.forEach(s=>s[lang].forEach(d=>{const c=canonDisp(d);if(c&&!m[c])m[c]=s}));return m}
+let LOOK=lookupMap();
+
+function kbdHTML(s){
+  if(s==='Flechas'||s==='Arrows')return '<kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>';
+  let parts; if(s.endsWith('++'))parts=s.slice(0,-2).split('+').concat(['+']); else parts=s.split('+');
+  return parts.map(p=>{const t=p==='Flecha'?'Flecha ↓':p==='Arrow'?'Arrow ↓':p;return '<kbd>'+esc(t)+'</kbd>'}).join('<span class="plus">+</span>');
+}
+function K(es,en){const s=lang==='es'?es:en;return kbdHTML(s)}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- Hoja: datos ---------- */
+const cIdx=s=>{let n=0;for(const ch of s.toUpperCase())n=n*26+(ch.charCodeAt(0)-64);return n-1};
+const cName=i=>{let s='';i++;while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+const ref=(r,c)=>cName(c)+(r+1);
+function parseRef(s){const m=/^\$?([A-Z]{1,2})\$?(\d+)$/i.exec(s);if(!m)return null;return[+m[2]-1,cIdx(m[1])]}
+
+function seed(){
+  const c={};
+  const put=(r,v,f)=>{c[r]={raw:String(v)};if(f)c[r].fmt=f};
+  [['A1','Producto'],['B1','Cantidad'],['C1','Precio'],['D1','Total'],['E1','% del total'],['F1','Alumno'],['G1','Nota'],['H1','Estado']].forEach(x=>put(x[0],x[1]));
+  const prod=[['Pan',3,1200],['Leche',2,990],['Huevos',1,3500],['Arroz',4,1300],['Azúcar',2,1100]];
+  prod.forEach((p,i)=>{put('A'+(i+2),p[0]);put('B'+(i+2),p[1]);put('C'+(i+2),p[2],'cur');c['D'+(i+2)]={raw:'',fmt:'cur'}});
+  put('A7','Total'); c.D7={raw:'',fmt:'cur'};
+  const al=[['Ana',6.2],['Beto',3.8],['Carla',5.5],['Diego',4],['Elena',6.8]];
+  al.forEach((p,i)=>{put('F'+(i+2),p[0]);put('G'+(i+2),p[1])});
+  put('F7','Promedio');put('F8','Aprobados');put('F9','Nota máxima');
+  put('A12','Buscar precio de:');put('B12','Arroz');
+  return c;
+}
+let cells=store.get('xl_cells',null); if(!cells||typeof cells!=='object')cells=seed();
+let did=new Set(store.get('xl_did',[])); let done=new Set(store.get('xl_done',[]));
+function save(){store.set('xl_cells',cells)}
+function mark(f){if(!did.has(f)){did.add(f);store.set('xl_did',[...did])}}
+
+/* ---------- Motor de fórmulas ---------- */
+class XErr{constructor(k,msg){this.k=k;this.msg=msg}}
+const ERRT={div:['#¡DIV/0!','#DIV/0!'],value:['#¡VALOR!','#VALUE!'],name:['#¿NOMBRE?','#NAME?'],na:['#N/A','#N/A'],ref:['#¡REF!','#REF!'],circ:['#CIRC','#CIRC'],parse:['#ERROR','#ERROR'],num:['#¡NUM!','#NUM!']};
+const errText=e=>ERRT[e.k][lang==='es'?0:1];
+const ES2EN={'SUMA':'SUM','PROMEDIO':'AVERAGE','MAX':'MAX','MIN':'MIN','CONTAR':'COUNT','CONTARA':'COUNTA','CONTAR.SI':'COUNTIF','SUMAR.SI':'SUMIF','PROMEDIO.SI':'AVERAGEIF','SI':'IF','Y':'AND','O':'OR','NO':'NOT','REDONDEAR':'ROUND','ENTERO':'INT','ABS':'ABS','RAIZ':'SQRT','POTENCIA':'POWER','PRODUCTO':'PRODUCT','BUSCARV':'VLOOKUP','CONCATENAR':'CONCATENATE','CONCAT':'CONCAT','MAYUSC':'UPPER','MINUSC':'LOWER','LARGO':'LEN','IZQUIERDA':'LEFT','DERECHA':'RIGHT','ESPACIOS':'TRIM','HOY':'TODAY','AHORA':'NOW','SI.ERROR':'IFERROR','CONTAR.BLANCO':'COUNTBLANK'};
+const EN2ES={}; Object.keys(ES2EN).forEach(k=>{if(!EN2ES[ES2EN[k]])EN2ES[ES2EN[k]]=k}); EN2ES.CONCAT='CONCAT';
+
+function tokenize(src){
+  const t=[];let i=0;const sep=lang==='es'?';':',';
+  const numRe=lang==='es'?/^\d+(?:[.,]\d+)?/:/^\d+(?:\.\d+)?/;
+  while(i<src.length){
+    const ch=src[i];
+    if(/\s/.test(ch)){i++;continue}
+    if(ch==='"'){let j=i+1,s='';for(;;){if(j>=src.length)throw new Error('Falta cerrar las comillas "');if(src[j]==='"'){if(src[j+1]==='"'){s+='"';j+=2;continue}break}s+=src[j++]}t.push({t:'str',v:s});i=j+1;continue}
+    const rest=src.slice(i);let m;
+    if(m=/^\$?[A-Za-z]{1,2}\$?\d+(?![A-Za-z0-9_(.])/.exec(rest)){t.push({t:'ref',v:m[0].toUpperCase()});i+=m[0].length;continue}
+    if(m=numRe.exec(rest)){t.push({t:'num',v:parseFloat(m[0].replace(',','.'))});i+=m[0].length;continue}
+    if(m=/^[A-Za-zÁÉÍÓÚÑáéíóúñ_][A-Za-z0-9ÁÉÍÓÚÑáéíóúñ_.]*/.exec(rest)){
+      const name=m[0].toUpperCase();i+=m[0].length;
+      let j=i;while(j<src.length&&/\s/.test(src[j]))j++;
+      if(src[j]==='('){t.push({t:'func',v:name})}
+      else if(['VERDADERO','TRUE'].includes(name))t.push({t:'bool',v:true});
+      else if(['FALSO','FALSE'].includes(name))t.push({t:'bool',v:false});
+      else t.push({t:'name',v:name});
+      continue}
+    const two=src.substr(i,2);
+    if(['<=','>=','<>'].includes(two)){t.push({t:'op',v:two});i+=2;continue}
+    if('+-*/^&=<>%'.includes(ch)){t.push({t:'op',v:ch});i++;continue}
+    if(ch==='('){t.push({t:'lp'});i++;continue}
+    if(ch===')'){t.push({t:'rp'});i++;continue}
+    if(ch===':'){t.push({t:'colon'});i++;continue}
+    if(ch===sep){t.push({t:'sep'});i++;continue}
+    if(ch===','&&lang==='es')throw new Error('En Excel en español los datos de una función se separan con punto y coma ( ; ), no con coma.');
+    if(ch===';'&&lang==='en')throw new Error('In English Excel, separate arguments with a comma ( , ).');
+    throw new Error('No entiendo el símbolo '+ch);
+  }
+  return t;
+}
+const pcache=new Map();
+function parseF(src){
+  const key=lang+'|'+src; if(pcache.has(key))return pcache.get(key);
+  const T=tokenize(src);let p=0;
+  const peek=()=>T[p],next=()=>T[p++];
+  const isOp=(...v)=>peek()&&peek().t==='op'&&v.includes(peek().v);
+  function expr(){let l=cat();while(isOp('=','<>','<','>','<=','>=')){const o=next().v;l={k:'bin',o,l,r:cat()}}return l}
+  function cat(){let l=add();while(isOp('&')){next();l={k:'bin',o:'&',l,r:add()}}return l}
+  function add(){let l=mul();while(isOp('+','-')){const o=next().v;l={k:'bin',o,l,r:mul()}}return l}
+  function mul(){let l=pw();while(isOp('*','/')){const o=next().v;l={k:'bin',o,l,r:pw()}}return l}
+  function pw(){let l=un();while(isOp('^')){next();l={k:'bin',o:'^',l,r:un()}}return l}
+  function un(){if(isOp('-')){next();return{k:'neg',x:un()}}if(isOp('+')){next();return un()}return post()}
+  function post(){let x=prim();while(isOp('%')){next();x={k:'pct',x}}return x}
+  function prim(){
+    const tk=next();if(!tk)throw new Error('A la fórmula le falta algo al final.');
+    if(tk.t==='num'||tk.t==='str'||tk.t==='bool')return{k:'lit',v:tk.v};
+    if(tk.t==='ref'){if(peek()&&peek().t==='colon'){next();const b=next();if(!b||b.t!=='ref')throw new Error('El rango está incompleto (ejemplo: A1:A5).');return{k:'range',a:tk.v,b:b.v}}return{k:'ref',v:tk.v}}
+    if(tk.t==='func'){next();const args=[];if(peek()&&peek().t==='rp'){next();return{k:'fn',n:tk.v,args}}
+      for(;;){args.push(expr());const q=next();if(!q)throw new Error('Falta cerrar el paréntesis ).');if(q.t==='sep')continue;if(q.t==='rp')break;throw new Error('Revisa los separadores de la función.')}
+      return{k:'fn',n:tk.v,args}}
+    if(tk.t==='lp'){const e=expr();const q=next();if(!q||q.t!=='rp')throw new Error('Falta cerrar el paréntesis ).');return e}
+    if(tk.t==='name')return{k:'badname',v:tk.v};
+    throw new Error('Hay un símbolo fuera de lugar.');
+  }
+  const ast=expr(); if(p<T.length)throw new Error('Sobra algo en la fórmula. ¿Falta un operador?');
+  pcache.set(key,ast);return ast;
+}
+let cache=new Map(),visiting=new Set();
+function literal(raw){if(/^-?\d+(\.\d+)?$/.test(raw))return parseFloat(raw);return raw}
+function getVal(r){
+  r=r.replace(/\$/g,'');
+  if(cache.has(r))return cache.get(r);
+  if(visiting.has(r))return new XErr('circ','La fórmula se usa a sí misma (referencia circular).');
+  const c=cells[r];let v=null;
+  if(c&&c.raw!=null&&c.raw!==''){
+    if(c.raw[0]==='='&&c.raw.length>1){visiting.add(r);v=evalFormula(c.raw.slice(1));visiting.delete(r)}
+    else v=literal(c.raw);
+  }
+  cache.set(r,v);return v;
+}
+function evalFormula(src){
+  try{const v=ev(parseF(src));if(v&&v.range)return new XErr('value','Una fórmula sola no puede mostrar un rango completo. Usa por ejemplo SUMA(...).');return v}
+  catch(e){if(e instanceof XErr)return e;return new XErr('parse',e.message||String(e))}
+}
+function rangeVal(a,b){
+  const A=parseRef(a),B=parseRef(b);if(!A||!B)return new XErr('ref');
+  const r0=Math.min(A[0],B[0]),r1=Math.max(A[0],B[0]),c0=Math.min(A[1],B[1]),c1=Math.max(A[1],B[1]);
+  const rows=[];for(let r=r0;r<=r1;r++){const row=[];for(let c=c0;c<=c1;c++)row.push(getVal(ref(r,c)));rows.push(row)}
+  return{range:true,rows};
+}
+function parseNumText(s){
+  s=String(s).trim();
+  if(lang==='es'){
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))return parseFloat(s.replace(/\./g,'').replace(',','.'));
+    if(/^-?\d+(,\d+)?$/.test(s))return parseFloat(s.replace(',','.'));
+  }else{
+    if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))return parseFloat(s.replace(/,/g,''));
+  }
+  if(/^-?\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  return null;
+}
+function toNum(v){
+  if(v instanceof XErr)return v; if(v===null||v===undefined)return 0;
+  if(typeof v==='number')return v; if(typeof v==='boolean')return v?1:0;
+  if(v&&v.range)return new XErr('value');
+  const n=parseNumText(v);return n===null?new XErr('value','Estás haciendo un cálculo con un texto.'):n;
+}
+function gen(v){
+  if(!isFinite(v))return new XErr('num');
+  const loc=lang==='es'?'es-CL':'en-US';
+  return parseFloat(v.toPrecision(12)).toLocaleString(loc,{useGrouping:false,maximumFractionDigits:10});
+}
+function toText(v){if(v===null||v===undefined)return'';if(typeof v==='number')return String(gen(v));if(typeof v==='boolean')return lang==='es'?(v?'VERDADERO':'FALSO'):(v?'TRUE':'FALSE');return String(v)}
+function truthy(v){if(v instanceof XErr)return v;if(typeof v==='boolean')return v;if(v===null)return false;if(typeof v==='number')return v!==0;const s=String(v).toUpperCase();if(s==='VERDADERO'||s==='TRUE')return true;if(s==='FALSO'||s==='FALSE')return false;return new XErr('value')}
+function cmp(a,b){
+  if(a===null)a=typeof b==='string'?'':0; if(b===null)b=typeof a==='string'?'':0;
+  if(typeof a==='number'&&typeof b==='number')return a<b?-1:a>b?1:0;
+  if(typeof a==='string'&&typeof b==='string'){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}
+  if(typeof a==='boolean'&&typeof b==='boolean')return (a?1:0)-(b?1:0);
+  const rank=v=>typeof v==='number'?0:typeof v==='string'?1:2;return rank(a)-rank(b);
+}
+function ev(n){
+  switch(n.k){
+    case 'lit':return n.v;
+    case 'ref':{const p=parseRef(n.v);if(!p||p[0]<0)return new XErr('ref');return getVal(n.v)}
+    case 'range':return rangeVal(n.a,n.b);
+    case 'badname':return new XErr('name','No conozco "'+n.v+'". Si es texto, escríbelo entre comillas.');
+    case 'neg':{const v=toNum(ev(n.x));return v instanceof XErr?v:-v}
+    case 'pct':{const v=toNum(ev(n.x));return v instanceof XErr?v:v/100}
+    case 'bin':{
+      const l=ev(n.l),r=ev(n.r);
+      if(l instanceof XErr)return l; if(r instanceof XErr)return r;
+      if((l&&l.range)||(r&&r.range))return new XErr('value','Aquí va una celda, no un rango.');
+      if(n.o==='&')return toText(l)+toText(r);
+      if(['=','<>','<','>','<=','>='].includes(n.o)){const c=cmp(l,r);return{'=':c===0,'<>':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0}[n.o]}
+      const a=toNum(l),b=toNum(r);if(a instanceof XErr)return a;if(b instanceof XErr)return b;
+      if(n.o==='+')return a+b;if(n.o==='-')return a-b;if(n.o==='*')return a*b;
+      if(n.o==='/')return b===0?new XErr('div','No se puede dividir por cero.'):a/b;
+      if(n.o==='^')return Math.pow(a,b);
+    }
+    case 'fn':{
+      const f=FN[n.n];if(!f)return new XErr('name','No conozco la función "'+n.n+'". Revisa cómo se escribe.');
+      return f(n.args.map(ev));
+    }
+  }
+  return new XErr('parse');
+}
+function flat(args){const out=[];for(const a of args){if(a&&a.range)a.rows.forEach(r=>r.forEach(v=>out.push({v,inRange:true})));else out.push({v:a,inRange:false})}return out}
+function nums(args){const out=[];for(const x of flat(args)){if(x.v instanceof XErr)return x.v;if(x.inRange){if(typeof x.v==='number')out.push(x.v)}else{const n=toNum(x.v);if(n instanceof XErr)return n;out.push(n)}}return out}
+function matcher(crit){
+  if(typeof crit==='number')return v=>typeof v==='number'?v===crit:(parseNumText(v)===crit);
+  const s=toText(crit);const m=/^(<=|>=|<>|<|>|=)?(.*)$/.exec(s);const op=m[1]||'=';const val=m[2];
+  const nv=parseNumText(val);
+  if(nv!==null)return v=>{const x=typeof v==='number'?v:(v===null?null:parseNumText(v));if(x===null)return op==='<>';return{'=':x===nv,'<>':x!==nv,'<':x<nv,'>':x>nv,'<=':x<=nv,'>=':x>=nv}[op]};
+  const re=new RegExp('^'+val.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i');
+  return v=>{const t=toText(v);const ok=re.test(t);return op==='<>'?!ok:(op==='='?ok:false)};
+}
+const cellsOf=v=>v&&v.range?v.rows.flat():[v];
+const FN={};
+function def(names,fn){names.split(' ').forEach(n=>FN[n]=fn)}
+def('SUMA SUM',a=>{const n=nums(a);return n instanceof XErr?n:n.reduce((s,x)=>s+x,0)});
+def('PROMEDIO AVERAGE',a=>{const n=nums(a);if(n instanceof XErr)return n;return n.length?n.reduce((s,x)=>s+x,0)/n.length:new XErr('div','No hay números para promediar.')});
+def('MAX',a=>{const n=nums(a);return n instanceof XErr?n:(n.length?Math.max(...n):0)});
+def('MIN',a=>{const n=nums(a);return n instanceof XErr?n:(n.length?Math.min(...n):0)});
+def('PRODUCTO PRODUCT',a=>{const n=nums(a);return n instanceof XErr?n:n.reduce((s,x)=>s*x,1)});
+def('CONTAR COUNT',a=>flat(a).filter(x=>typeof x.v==='number'||(!x.inRange&&parseNumText(x.v)!==null)).length);
+def('CONTARA COUNTA',a=>flat(a).filter(x=>x.v!==null&&x.v!=='').length);
+def('CONTAR.BLANCO COUNTBLANK',a=>flat(a).filter(x=>x.v===null||x.v==='').length);
+def('SI IF',a=>{const c=truthy(a[0]);if(c instanceof XErr)return c;return c?(a.length>1?a[1]:true):(a.length>2?a[2]:false)});
+def('Y AND',a=>{for(const x of flat(a)){const t=truthy(x.v);if(t instanceof XErr)return t;if(!t)return false}return true});
+def('O OR',a=>{for(const x of flat(a)){const t=truthy(x.v);if(t instanceof XErr)return t;if(t)return true}return false});
+def('NO NOT',a=>{const t=truthy(a[0]);return t instanceof XErr?t:!t});
+def('REDONDEAR ROUND',a=>{const x=toNum(a[0]),d=toNum(a[1]??0);if(x instanceof XErr)return x;if(d instanceof XErr)return d;const f=Math.pow(10,d);return Math.sign(x)*Math.round(Math.abs(x)*f+1e-9)/f});
+def('ENTERO INT',a=>{const x=toNum(a[0]);return x instanceof XErr?x:Math.floor(x)});
+def('ABS',a=>{const x=toNum(a[0]);return x instanceof XErr?x:Math.abs(x)});
+def('RAIZ SQRT',a=>{const x=toNum(a[0]);if(x instanceof XErr)return x;return x<0?new XErr('num'):Math.sqrt(x)});
+def('POTENCIA POWER',a=>{const x=toNum(a[0]),y=toNum(a[1]);if(x instanceof XErr)return x;if(y instanceof XErr)return y;return Math.pow(x,y)});
+def('CONTAR.SI COUNTIF',a=>{if(a.length<2)return new XErr('value');const m=matcher(a[1]);return cellsOf(a[0]).filter(v=>v!==null&&m(v)).length});
+def('SUMAR.SI SUMIF',a=>{const m=matcher(a[1]);const src=cellsOf(a[0]);const sum=a[2]?cellsOf(a[2]):src;let s=0;src.forEach((v,i)=>{if(v!==null&&m(v)&&typeof sum[i]==='number')s+=sum[i]});return s});
+def('PROMEDIO.SI AVERAGEIF',a=>{const m=matcher(a[1]);const src=cellsOf(a[0]);const sum=a[2]?cellsOf(a[2]):src;let s=0,n=0;src.forEach((v,i)=>{if(v!==null&&m(v)&&typeof sum[i]==='number'){s+=sum[i];n++}});return n?s/n:new XErr('div')});
+def('BUSCARV VLOOKUP',a=>{
+  const v=a[0],t=a[1],col=toNum(a[2]);if(v instanceof XErr)return v;if(!t||!t.range)return new XErr('value','El segundo dato debe ser una tabla, por ejemplo A2:C6.');
+  if(col instanceof XErr)return col;if(col<1||col>t.rows[0].length)return new XErr('ref','La columna pedida está fuera de la tabla.');
+  const exact=a.length>3?!truthy(a[3]):false;
+  if(exact){for(const row of t.rows)if(row[0]!==null&&cmp(row[0],v)===0)return row[col-1];return new XErr('na','No encontré "'+toText(v)+'" en la primera columna.')}
+  let hit=null;for(const row of t.rows){if(row[0]===null)continue;if(cmp(row[0],v)<=0)hit=row;else break}
+  return hit?hit[col-1]:new XErr('na');
+});
+def('CONCATENAR CONCATENATE CONCAT',a=>{let s='';for(const x of flat(a)){if(x.v instanceof XErr)return x.v;s+=toText(x.v)}return s});
+def('MAYUSC UPPER',a=>toText(a[0]).toUpperCase());
+def('MINUSC LOWER',a=>toText(a[0]).toLowerCase());
+def('LARGO LEN',a=>toText(a[0]).length);
+def('ESPACIOS TRIM',a=>toText(a[0]).trim().replace(/\s+/g,' '));
+def('IZQUIERDA LEFT',a=>{const n=a.length>1?toNum(a[1]):1;return n instanceof XErr?n:toText(a[0]).slice(0,n)});
+def('DERECHA RIGHT',a=>{const n=a.length>1?toNum(a[1]):1;if(n instanceof XErr)return n;const s=toText(a[0]);return n?s.slice(-n):''});
+def('HOY TODAY',()=>fmtDate(new Date()));
+def('AHORA NOW',()=>fmtDate(new Date())+' '+fmtTime(new Date()));
+def('SI.ERROR IFERROR',a=>a[0] instanceof XErr?(a[1]??''):a[0]);
+const pad=n=>String(n).padStart(2,'0');
+function fmtDate(d){return lang==='es'?pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear():pad(d.getMonth()+1)+'/'+pad(d.getDate())+'/'+d.getFullYear()}
+function fmtTime(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
+
+function fmtVal(v,f){
+  if(v===null||v===undefined)return'';
+  if(v instanceof XErr)return errText(v);
+  if(typeof v==='boolean')return toText(v);
+  if(typeof v==='number'){
+    const loc=lang==='es'?'es-CL':'en-US';
+    if(f==='pct')return (v*100).toLocaleString(loc,{maximumFractionDigits:2})+'%';
+    if(f==='cur')return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString(loc,{maximumFractionDigits:0});
+    if(f==='num')return v.toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2});
+    const g=gen(v);return g instanceof XErr?errText(g):g;
+  }
+  return String(v);
+}
+function mapOutside(s,fn){return s.split(/("(?:[^"]|"")*")/).map((seg,i)=>i%2?seg:fn(seg)).join('')}
+function translate(raw,to){
+  if(!raw||raw[0]!=='=')return raw;
+  return mapOutside(raw,seg=>{
+    if(to==='en'){seg=seg.replace(/(\d),(\d)/g,'$1.$2').replace(/;/g,',');
+      seg=seg.replace(/([A-Za-zÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑ.]*)(?=\s*\()/g,n=>ES2EN[n.toUpperCase()]||n);
+      seg=seg.replace(/\bVERDADERO\b/gi,'TRUE').replace(/\bFALSO\b/gi,'FALSE');}
+    else{seg=seg.replace(/,/g,';').replace(/(\d)\.(\d)/g,'$1,$2');
+      seg=seg.replace(/([A-Za-z][A-Za-z.]*)(?=\s*\()/g,n=>EN2ES[n.toUpperCase()]||n);
+      seg=seg.replace(/\bTRUE\b/gi,'VERDADERO').replace(/\bFALSE\b/gi,'FALSO');}
+    return seg;
+  });
+}
+function shiftF(raw,dr,dc){
+  if(!raw||raw[0]!=='=')return raw;
+  return mapOutside(raw,seg=>seg.replace(/(?<![A-Za-z0-9_.$])(\$?)([A-Za-z]{1,2})(\$?)(\d+)(?![A-Za-z0-9_(.])/g,(m,d1,col,d2,row)=>{
+    let c=cIdx(col),r=+row;if(!d1)c+=dc;if(!d2)r+=dr;if(c<0||r<1)return lang==='es'?'#¡REF!':'#REF!';return d1+cName(c)+d2+r}));
+}
+
+/* ---------- Hoja: selección y edición ---------- */
+let sel={ar:0,ac:0,er:0,ec:0};
+let editing=false,editRef=null,showF=false,clip=null,dragging=false;
+let undoS=[],redoS=[];
+const rect=()=>({r0:Math.min(sel.ar,sel.er),r1:Math.max(sel.ar,sel.er),c0:Math.min(sel.ac,sel.ec),c1:Math.max(sel.ac,sel.ec)});
+const clampR=r=>Math.max(0,Math.min(ROWS-1,r)),clampC=c=>Math.max(0,Math.min(COLS-1,c));
+const has=(r,c)=>{const x=cells[ref(r,c)];return !!(x&&x.raw!==''&&x.raw!=null)};
+const inside=(r,c)=>r>=0&&r<ROWS&&c>=0&&c<COLS;
+function setActive(r,c){sel={ar:clampR(r),ac:clampC(c),er:clampR(r),ec:clampC(c)}}
+function jump(r,c,dr,dc){
+  let nr=r+dr,nc=c+dc;if(!inside(nr,nc))return[r,c];
+  if(has(r,c)&&has(nr,nc)){while(inside(nr+dr,nc+dc)&&has(nr+dr,nc+dc)){nr+=dr;nc+=dc}return[nr,nc]}
+  while(!has(nr,nc)&&inside(nr+dr,nc+dc)){nr+=dr;nc+=dc}return[nr,nc];
+}
+function pushUndo(){undoS.push(JSON.stringify(cells));if(undoS.length>100)undoS.shift();redoS=[]}
+function cell(r){return cells[r]||(cells[r]={raw:''})}
+function rawForEdit(r){const x=cells[r];if(!x||!x.raw)return'';const v=x.raw;if(v[0]!=='='&&/^-?\d+(\.\d+)?$/.test(v)){if(x.fmt==='pct')return gen(parseFloat(v)*100)+'%';return lang==='es'?v.replace('.',','):v}return v}
+function normInput(s,r){
+  s=s.replace(/\s+$/,'');
+  if(s==='')return{raw:''};
+  if(s[0]==='='||s[0]==='+'&&s.length>1&&/[A-Za-z(]/.test(s[1]))return{raw:s[0]==='+'?'='+s.slice(1):s};
+  let m;
+  if(m=/^(-?[\d.,]+)\s*%$/.exec(s)){const n=parseNumText(m[1]);if(n!==null)return{raw:String(n/100),fmt:'pct'}}
+  if(m=/^\$\s*(-?[\d.,]+)$/.exec(s)){const n=parseNumText(m[1]);if(n!==null)return{raw:String(n),fmt:'cur'}}
+  const n=parseNumText(s);if(n!==null)return{raw:String(n)};
+  return{raw:s};
+}
+function setInput(r,text){const o=normInput(text,r);const c=cell(r);c.raw=o.raw;if(o.fmt)c.fmt=o.fmt;}
+
+function startEdit(text){
+  editing=true;editRef=ref(sel.ar,sel.ac);const bar=$('bar');bar.value=text;bar.focus();
+  const L=bar.value.length;try{bar.setSelectionRange(L,L)}catch(e){}
+  renderGrid();
+}
+function commit(dr,dc,all){
+  if(!editing)return;const bar=$('bar');const text=bar.value;
+  pushUndo();
+  if(all){const R=rect();const base=normInput(text);for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){const c2=cell(ref(r,c));c2.raw=shiftF(base.raw,r-sel.ar,c-sel.ac);if(base.fmt)c2.fmt=base.fmt}mark('ctrlEnter')}
+  else setInput(editRef,text);
+  if(/\$[A-Z]|[A-Z]\$\d/i.test(text)&&text[0]==='=')mark('abs');
+  editing=false;
+  if(!all&&(dr||dc)){setActive(sel.ar+dr,sel.ac+dc)}
+  save();after();$('grid').focus();
+}
+function cancelEdit(){editing=false;$('hint').textContent='';renderAll();$('grid').focus()}
+function after(){renderAll();checkEx()}
+
+/* acciones */
+function forSel(fn){const R=rect();for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++)fn(cell(ref(r,c)),r,c)}
+function toggleFlag(f){pushUndo();const R=rect();let all=true;forSel(c=>{if(!c[f])all=false});forSel(c=>{if(all)delete c[f];else c[f]=1});save();after()}
+function setFmt(f){pushUndo();forSel(c=>{c.fmt=f});save();after()}
+function doCopy(cut){const R=rect();const data=[];for(let r=R.r0;r<=R.r1;r++){const row=[];for(let c=R.c0;c<=R.c1;c++)row.push(JSON.parse(JSON.stringify(cells[ref(r,c)]||{raw:''})));data.push(row)}clip={data,r0:R.r0,c0:R.c0,r1:R.r1,c1:R.c1,cut};mark(cut?'cut':'copy');renderGrid()}
+function doPaste(){
+  if(!clip){toast('Primero copia algo con '+K('Ctrl+C','Ctrl+C'));return}
+  pushUndo();const R=rect();const h=clip.data.length,w=clip.data[0].length;
+  const tr=(h===1&&w===1)?R.r1-R.r0+1:h, tc=(h===1&&w===1)?R.c1-R.c0+1:w;
+  if(clip.cut){for(let r=clip.r0;r<=clip.r1;r++)for(let c=clip.c0;c<=clip.c1;c++)delete cells[ref(r,c)]}
+  for(let i=0;i<tr;i++)for(let j=0;j<tc;j++){const r=R.r0+i,c=R.c0+j;if(!inside(r,c))continue;const src=clip.data[i%h][j%w];const o=JSON.parse(JSON.stringify(src));
+    if(!clip.cut)o.raw=shiftF(o.raw,r-(clip.r0+i%h),c-(clip.c0+j%w));cells[ref(r,c)]=o}
+  if(clip.cut)clip=null;mark('paste');save();after();
+}
+function doUndo(){if(!undoS.length){toast('No hay nada que deshacer');return}redoS.push(JSON.stringify(cells));cells=JSON.parse(undoS.pop());mark('undo');save();after()}
+function doRedo(){if(!redoS.length){toast('No hay nada que rehacer');return}undoS.push(JSON.stringify(cells));cells=JSON.parse(redoS.pop());mark('redo');save();after()}
+function doFill(down){
+  pushUndo();const R=rect();
+  if(down){
+    if(R.r0===R.r1){if(R.r0===0)return;for(let c=R.c0;c<=R.c1;c++){const s=cells[ref(R.r0-1,c)]||{raw:''};const o=JSON.parse(JSON.stringify(s));o.raw=shiftF(o.raw,1,0);cells[ref(R.r0,c)]=o}}
+    else for(let c=R.c0;c<=R.c1;c++){const s=cells[ref(R.r0,c)]||{raw:''};for(let r=R.r0+1;r<=R.r1;r++){const o=JSON.parse(JSON.stringify(s));o.raw=shiftF(o.raw,r-R.r0,0);cells[ref(r,c)]=o}}
+    mark('fillDown');
+  }else{
+    if(R.c0===R.c1){if(R.c0===0)return;for(let r=R.r0;r<=R.r1;r++){const s=cells[ref(r,R.c0-1)]||{raw:''};const o=JSON.parse(JSON.stringify(s));o.raw=shiftF(o.raw,0,1);cells[ref(r,R.c0)]=o}}
+    else for(let r=R.r0;r<=R.r1;r++){const s=cells[ref(r,R.c0)]||{raw:''};for(let c=R.c0+1;c<=R.c1;c++){const o=JSON.parse(JSON.stringify(s));o.raw=shiftF(o.raw,0,c-R.c0);cells[ref(r,c)]=o}}
+    mark('fillRight');
+  }
+  save();after();
+}
+function doDelete(){pushUndo();forSel(c=>{c.raw=''});mark('del');save();after()}
+function doAutosum(){
+  const r=sel.ar,c=sel.ac;cache.clear();const isNum=(r,c)=>inside(r,c)&&typeof getVal(ref(r,c))==='number';
+  let txt;
+  if(isNum(r-1,c)){let s=r-1;while(isNum(s-1,c))s--;txt=ref(s,c)+':'+ref(r-1,c)}
+  else if(isNum(r,c-1)){let s=c-1;while(isNum(r,s-1))s--;txt=ref(r,s)+':'+ref(r,c-1)}
+  else txt='';
+  mark('autosum');setActive(r,c);startEdit('='+(lang==='es'?'SUMA':'SUM')+'('+txt+')');
+}
+function selCol(){sel.ar=0;sel.er=ROWS-1;mark('selCol');renderAll();checkEx()}
+function selRow(){sel.ac=0;sel.ec=COLS-1;mark('selRow');renderAll();checkEx()}
+function selAll(){sel={ar:0,ac:0,er:ROWS-1,ec:COLS-1};mark('selAll');renderAll();checkEx()}
+function stamp(t){pushUndo();cell(ref(sel.ar,sel.ac)).raw=t;mark(t.includes(':')?'time':'date');save();after()}
+const ACT={copy:()=>doCopy(false),cut:()=>doCopy(true),paste:doPaste,undo:doUndo,redo:doRedo,
+  bold:()=>{toggleFlag('b');mark('bold')},italic:()=>{toggleFlag('i');mark('italic')},underline:()=>{toggleFlag('u');mark('underline')},strike:()=>{toggleFlag('s');mark('strike')},
+  pct:()=>{setFmt('pct');mark('pct')},cur:()=>{setFmt('cur');mark('cur')},num:()=>{setFmt('num');mark('num')},
+  fillDown:()=>doFill(true),fillRight:()=>doFill(false),del:doDelete,autosum:doAutosum,selCol,selRow,selAll,
+  date:()=>stamp(fmtDate(new Date())),time:()=>stamp(fmtTime(new Date())),
+  edit:()=>{mark('f2');startEdit(rawForEdit(ref(sel.ar,sel.ac)))}};
+
+function shortcutToast(s,sim){
+  const keys=s[lang].map(kbdHTML).join(' o ');
+  toast(keys+' &nbsp;'+esc(s.what)+(sim?'':'<small>En Excel hace esto. Aquí en la página no se simula.</small>'));
+}
+
+/* ---------- Render de la hoja ---------- */
+function renderGrid(){
+  cache.clear();const R=rect();const g=$('grid');
+  const clipR=clip?{r0:clip.r0,r1:clip.r1,c0:clip.c0,c1:clip.c1}:null;
+  let h='<table class="xl"><thead><tr><th></th>';
+  for(let c=0;c<COLS;c++)h+='<th class="'+(c>=R.c0&&c<=R.c1?'hl':'')+'">'+LET[c]+'</th>';
+  h+='</tr></thead><tbody>';
+  for(let r=0;r<ROWS;r++){
+    h+='<tr><th class="'+(r>=R.r0&&r<=R.r1?'hl':'')+'">'+(r+1)+'</th>';
+    for(let c=0;c<COLS;c++){
+      const id=ref(r,c),x=cells[id]||{};let txt,cls=[];
+      if(c===0)cls.push('colA');
+      if(editing&&id===editRef){txt=$('bar').value;cls.push('editing')}
+      else if(showF&&x.raw&&x.raw[0]==='='){txt=x.raw}
+      else{const v=getVal(id);txt=fmtVal(v,x.fmt);if(typeof v==='number')cls.push('n');if(v instanceof XErr)cls.push('e')}
+      if(r>=R.r0&&r<=R.r1&&c>=R.c0&&c<=R.c1&&!(R.r0===R.r1&&R.c0===R.c1))cls.push('in');
+      if(r===sel.ar&&c===sel.ac)cls.push('act');
+      if(clipR&&r>=clipR.r0&&r<=clipR.r1&&c>=clipR.c0&&c<=clipR.c1)cls.push('clip');
+      ['b','i','u','s'].forEach(f=>{if(x[f])cls.push(f)});
+      h+='<td data-r="'+r+'" data-c="'+c+'" class="'+cls.join(' ')+'">'+esc(txt)+'</td>';
+    }
+    h+='</tr>';
+  }
+  g.innerHTML=h+'</tbody></table>';
+  const multi=!(R.r0===R.r1&&R.c0===R.c1);
+  $('namebox').textContent=multi?(R.r1-R.r0+1)+'F × '+(R.c1-R.c0+1)+'C':ref(sel.ar,sel.ac);
+}
+function renderBar(){
+  if(editing)return;const id=ref(sel.ar,sel.ac);$('bar').value=rawForEdit(id);
+  const v=getVal(id);$('hint').textContent=(v instanceof XErr&&v.msg)?v.msg:'';
+}
+function renderAll(){renderGrid();renderBar()}
+
+/* teclado en la hoja */
+$('grid').addEventListener('keydown',e=>{
+  if(editing)return;
+  const ctrl=e.ctrlKey||e.metaKey,k=e.key;
+  const dirs={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  if(dirs[k]&&!e.altKey){
+    e.preventDefault();const[dr,dc]=dirs[k];
+    if(e.shiftKey){const p=ctrl?jump(sel.er,sel.ec,dr,dc):[clampR(sel.er+dr),clampC(sel.ec+dc)];sel.er=p[0];sel.ec=p[1];mark(ctrl?'ctrlShiftArrow':'shiftArrow');if(ctrl)toast(K('Ctrl+Shift+Flecha','Ctrl+Shift+Arrow')+' Seleccionar hasta el borde de los datos')}
+    else{const p=ctrl?jump(sel.ar,sel.ac,dr,dc):[sel.ar+dr,sel.ac+dc];setActive(p[0],p[1]);mark(ctrl?'ctrlArrow':'arrow');if(ctrl)toast(K('Ctrl+Flecha','Ctrl+Arrow')+' Saltar al borde de los datos')}
+    renderAll();checkEx();return;
+  }
+  if(k==='Enter'&&!ctrl&&!e.altKey){e.preventDefault();setActive(sel.ar+(e.shiftKey?-1:1),sel.ac);renderAll();return}
+  if(k==='Tab'){e.preventDefault();setActive(sel.ar,sel.ac+(e.shiftKey?-1:1));renderAll();return}
+  if(k==='Home'){e.preventDefault();if(ctrl&&e.shiftKey){sel.er=0;sel.ec=0;toast(K('Ctrl+Shift+Inicio','Ctrl+Shift+Home')+' Seleccionar hasta A1')}else if(ctrl){setActive(0,0);mark('ctrlHome');toast(K('Ctrl+Inicio','Ctrl+Home')+' Ir a A1')}else setActive(sel.ar,0);renderAll();checkEx();return}
+  if(k==='End'&&ctrl){e.preventDefault();let mr=0,mc=0;for(const id in cells){if(cells[id].raw){const p=parseRef(id);if(p){mr=Math.max(mr,p[0]);mc=Math.max(mc,p[1])}}}setActive(mr,mc);mark('ctrlEnd');toast(K('Ctrl+Fin','Ctrl+End')+' Ir a la última celda con datos');renderAll();checkEx();return}
+  if((k==='PageDown'||k==='PageUp')&&!ctrl){e.preventDefault();setActive(sel.ar+(k==='PageDown'?10:-10),sel.ac);renderAll();return}
+  if(k==='Escape'){clip=null;renderGrid();return}
+  if(k==='Backspace'&&!ctrl){e.preventDefault();startEdit('');return}
+  if(ctrl||e.altKey||/^F\d{1,2}$/.test(k)||k==='Delete'||(e.shiftKey&&k===' ')){
+    const c=canonEv(e);const s=LOOK[c];
+    if(s){e.preventDefault();const fn=s.sim&&ACT[s.sim];if(fn)fn();shortcutToast(s,!!fn);return}
+    if(k==='Delete'){e.preventDefault();doDelete();return}
+    return;
+  }
+  if(k.length===1){e.preventDefault();startEdit(k)}
+});
+/* barra de fórmulas */
+const bar=$('bar');
+bar.addEventListener('focus',()=>{if(!editing){editing=true;editRef=ref(sel.ar,sel.ac);renderGrid()}});
+bar.addEventListener('input',()=>{const td=$('grid').querySelector('td.act');if(td)td.textContent=bar.value;$('hint').textContent=''});
+bar.addEventListener('keydown',e=>{
+  const ctrl=e.ctrlKey||e.metaKey;
+  if(e.key==='Enter'){e.preventDefault();if(ctrl)commit(0,0,true);else commit(e.shiftKey?-1:1,0);return}
+  if(e.key==='Tab'){e.preventDefault();commit(0,e.shiftKey?-1:1);return}
+  if(e.key==='Escape'){e.preventDefault();cancelEdit();return}
+  if(e.key==='F4'){e.preventDefault();toggleAbs();return}
+});
+bar.addEventListener('blur',()=>{setTimeout(()=>{if(editing&&document.activeElement!==bar)commit(0,0)},0)});
+function toggleAbs(){
+  const v=bar.value,pos=bar.selectionStart;const re=/(\$?)([A-Za-z]{1,2})(\$?)(\d+)/g;let m,hit=null;
+  while(m=re.exec(v)){if(pos>=m.index&&pos<=m.index+m[0].length){hit=m;break}}
+  if(!hit){const all=[...v.matchAll(re)];hit=all.length?all[all.length-1]:null}
+  if(!hit)return;
+  const col=hit[2].toUpperCase(),row=hit[4];const st=(hit[1]?'1':'0')+(hit[3]?'1':'0');
+  const nxt={'00':'$'+col+'$'+row,'11':col+'$'+row,'01':'$'+col+row,'10':col+row}[st];
+  bar.value=v.slice(0,hit.index)+nxt+v.slice(hit.index+hit[0].length);
+  const np=hit.index+nxt.length;bar.setSelectionRange(np,np);mark('f4');
+  toast(K('F4','F4')+' Referencia: '+esc(nxt));
+  const td=$('grid').querySelector('td.act');if(td)td.textContent=bar.value;
+}
+/* ratón */
+const gridEl=$('grid');
+gridEl.addEventListener('mousedown',e=>{
+  const td=e.target.closest('td');if(!td)return;const r=+td.dataset.r,c=+td.dataset.c;
+  if(editing){
+    const v=bar.value;if(v[0]==='='&&/[=+\-*/^&(;,:<>]\s*$/.test(v.slice(0,bar.selectionStart))){e.preventDefault();const p=bar.selectionStart;const rf=ref(r,c);bar.value=v.slice(0,p)+rf+v.slice(p);bar.setSelectionRange(p+rf.length,p+rf.length);const a=$('grid').querySelector('td.act');if(a)a.textContent=bar.value;return}
+    commit(0,0);
+  }
+  e.preventDefault();
+  if(e.shiftKey){sel.er=r;sel.ec=c}else setActive(r,c);
+  dragging=true;gridEl.focus();renderAll();checkEx();
+});
+gridEl.addEventListener('mouseover',e=>{if(!dragging)return;const td=e.target.closest('td');if(!td)return;sel.er=+td.dataset.r;sel.ec=+td.dataset.c;renderGrid()});
+window.addEventListener('mouseup',()=>{if(dragging){dragging=false;renderBar()}});
+gridEl.addEventListener('dblclick',e=>{const td=e.target.closest('td');if(!td)return;startEdit(rawForEdit(ref(sel.ar,sel.ac)))});
+
+/* barra de herramientas */
+$('t-b').onclick=()=>{ACT.bold();gridEl.focus()};$('t-i').onclick=()=>{ACT.italic();gridEl.focus()};$('t-u').onclick=()=>{ACT.underline();gridEl.focus()};
+$('t-pct').onclick=()=>{ACT.pct();gridEl.focus()};$('t-cur').onclick=()=>{ACT.cur();gridEl.focus()};
+$('t-undo').onclick=()=>{doUndo();gridEl.focus()};$('t-redo').onclick=()=>{doRedo();gridEl.focus()};
+$('t-show').onclick=()=>{showF=!showF;$('t-show').textContent=showF?'Ver resultados':'Ver fórmulas';renderGrid()};
+$('t-reset').onclick=()=>{$('confirmReset').hidden=false};
+$('rs-no').onclick=()=>{$('confirmReset').hidden=true};
+$('rs-yes').onclick=()=>{pushUndo();cells=seed();clip=null;setActive(0,0);save();$('confirmReset').hidden=true;after();toast('Hoja reiniciada. Si fue sin querer: '+K('Ctrl+Z','Ctrl+Z'))};
+function tbTitles(){
+  const t=(id,what,es,en)=>{$(id).title=what+' ('+(lang==='es'?es:en)+')'};
+  t('t-b','Negrita','Ctrl+N','Ctrl+B');t('t-i','Cursiva','Ctrl+K','Ctrl+I');t('t-u','Subrayado','Ctrl+S','Ctrl+U');
+  t('t-pct','Porcentaje','Ctrl+Shift+%','Ctrl+Shift+%');t('t-cur','Moneda','Ctrl+Shift+$','Ctrl+Shift+$');
+  t('t-undo','Deshacer','Ctrl+Z','Ctrl+Z');t('t-redo','Rehacer','Ctrl+Y','Ctrl+Y');
+  $('t-b').innerHTML=lang==='es'?'<b>N</b>':'<b>B</b>';$('t-i').innerHTML=lang==='es'?'<i>K</i>':'<i>I</i>';$('t-u').innerHTML=lang==='es'?'<u>S</u>':'<u>U</u>';
+}
+
+/* ---------- Ejercicios ---------- */
+const V=r=>{cache.clear();return getVal(r)};
+const near=(a,b)=>typeof a==='number'&&Math.abs(a-b)<1e-6;
+const isF=r=>{const x=cells[r];return!!(x&&x.raw&&x.raw[0]==='=')};
+const rawU=r=>((cells[r]||{}).raw||'').toUpperCase();
+const F_=(es,en)=>'<code>'+esc(lang==='es'?es:en)+'</code>';
+const EX=[
+ {g:'Atajos',id:'a1',t:'Muévete con las flechas',how:()=>'Haz clic en A1 y llega hasta <b>C4</b> (el precio de los huevos) usando solo '+K('Flechas','Arrows')+'.',sol:()=>'Desde A1: dos veces → y tres veces ↓.',ok:()=>did.has('arrow')&&sel.ar===3&&sel.ac===2},
+ {g:'Atajos',id:'a2',t:'Vuelve a A1 de un salto',how:()=>'Estés donde estés, pulsa '+K('Ctrl+Inicio','Ctrl+Home')+'.',sol:()=>'Mantén Ctrl apretado y toca la tecla Inicio (Home).',ok:()=>did.has('ctrlHome')},
+ {g:'Atajos',id:'a3',t:'Salta al final de la lista',how:()=>'En A1, pulsa '+K('Ctrl+Flecha','Ctrl+Arrow')+' hacia abajo: llegas a "Total" sin recorrer fila por fila.',sol:()=>'Ctrl + ↓. Sirve muchísimo en listas largas.',ok:()=>did.has('ctrlArrow')},
+ {g:'Atajos',id:'a4',t:'Selecciona varias celdas',how:()=>'Ve a A1 y selecciona hasta D1 con '+K('Shift+Flecha','Shift+Arrow')+' a la derecha. Luego ponlas en negrita '+(lang==='es'?'con el botón <b>N</b> (en Excel es '+kbdHTML('Ctrl+N')+', pero el navegador usa esa combinación para abrir otra ventana).':'con '+kbdHTML('Ctrl+B')+'.'),sol:()=>'Shift + → tres veces desde A1, y luego negrita.',ok:()=>['A1','B1','C1','D1'].every(r=>cells[r]&&cells[r].b)},
+ {g:'Atajos',id:'a5',t:'Escribe en una celda',how:()=>'Ve a <b>A9</b>, escribe <b>Lista de compras</b> y pulsa '+K('Enter','Enter')+'.',sol:()=>'Al escribir, el texto aparece arriba en la barra de fórmulas. Enter lo guarda.',ok:()=>/lista/i.test(String(V('A9')||''))},
+ {g:'Atajos',id:'a6',t:'Edita sin borrar',how:()=>'Párate en A9, pulsa '+K('F2','F2')+' y agrega al final <b> semanal</b>.',sol:()=>'Si escribes directo se borra lo anterior; con F2 entras a la celda y sigues escribiendo.',ok:()=>did.has('f2')&&/semanal/i.test(String(V('A9')||''))},
+ {g:'Atajos',id:'a7',t:'Copia y pega',how:()=>'Copia <b>Pan</b> (A2) con '+K('Ctrl+C','Ctrl+C')+' y pégalo en <b>A10</b> con '+K('Ctrl+V','Ctrl+V')+'.',sol:()=>'Clic en A2, Ctrl+C, clic en A10, Ctrl+V.',ok:()=>did.has('copy')&&did.has('paste')&&V('A10')==='Pan'},
+ {g:'Atajos',id:'a8',t:'Borra y deshaz',how:()=>'Borra A10 con '+K('Supr','Delete')+' y recupéralo con '+K('Ctrl+Z','Ctrl+Z')+'.',sol:()=>'Ctrl+Z deshace el último cambio. Ctrl+Y lo vuelve a hacer.',ok:()=>did.has('del')&&did.has('undo')&&V('A10')==='Pan'},
+ {g:'Atajos',id:'a9',t:'La fecha de hoy',how:()=>'Ve a <b>B9</b> y pulsa '+K('Ctrl+;','Ctrl+;')+(lang==='es'?' (en teclado español: Ctrl + Shift + la tecla de la coma).':'.'),sol:()=>'Escribe la fecha de hoy al instante.',ok:()=>did.has('date')&&!!(cells.B9&&cells.B9.raw)},
+ {g:'Atajos',id:'a10',t:'Toda la columna',how:()=>'Párate en cualquier celda de la columna B y pulsa '+K('Ctrl+Espacio','Ctrl+Space')+'.',sol:()=>'Shift+Espacio hace lo mismo con la fila.',ok:()=>did.has('selCol')},
+ {g:'Fórmulas',id:'f1',t:'Tu primera fórmula',how:()=>'En <b>D2</b> calcula el total del pan: '+F_('=B2*C2','=B2*C2')+'. Toda fórmula empieza con <b>=</b>.',sol:()=>'Escribe =B2*C2 y Enter. Debe dar $3.600.',ok:()=>isF('D2')&&near(V('D2'),3600)},
+ {g:'Fórmulas',id:'f2',t:'Rellena hacia abajo',how:()=>'Selecciona de D2 a D6 y pulsa '+K('Ctrl+J','Ctrl+D')+': la fórmula se copia y se ajusta sola a cada fila.',sol:()=>'Clic en D2, Shift+↓ cuatro veces, y '+(lang==='es'?'Ctrl+J':'Ctrl+D')+'. También sirve copiar y pegar.',ok:()=>[[3,2,990],[4,1,3500],[5,4,1300],[6,2,1100]].every(([r,q,p])=>isF('D'+r)&&near(V('D'+r),q*p))},
+ {g:'Fórmulas',id:'f3',t:'Suma el total',how:()=>'En <b>D7</b> usa '+F_('=SUMA(D2:D6)','=SUM(D2:D6)')+' o el atajo de autosuma '+K('Alt+=','Alt+=')+(lang==='es'?' (en teclado español: Alt + Shift + 0)':'')+'.',sol:()=>'Debe dar $16.480.',ok:()=>isF('D7')&&near(V('D7'),16480)&&/SUMA|SUM/.test(rawU('D7'))},
+ {g:'Fórmulas',id:'f4',t:'Saca el promedio',how:()=>'En <b>G7</b> calcula el promedio de las notas: '+F_('=PROMEDIO(G2:G6)','=AVERAGE(G2:G6)')+'.',sol:()=>'Debe dar '+(lang==='es'?'5,26':'5.26')+'.',ok:()=>isF('G7')&&near(V('G7'),5.26)},
+ {g:'Fórmulas',id:'f5',t:'Aprobado o reprobado',how:()=>'En <b>H2</b> escribe '+F_('=SI(G2>=4;"Aprobado";"Reprobado")','=IF(G2>=4,"Aprobado","Reprobado")')+' y rellena hasta H6.',sol:()=>'Después de H2, selecciona H2:H6 y '+(lang==='es'?'Ctrl+J':'Ctrl+D')+'. Beto debe quedar Reprobado.',ok:()=>[['H2','aprobado'],['H3','reprobado'],['H4','aprobado'],['H5','aprobado'],['H6','aprobado']].every(([r,x])=>isF(r)&&String(V(r)||'').toLowerCase()===x)},
+ {g:'Fórmulas',id:'f6',t:'Cuenta los aprobados',how:()=>'En <b>G8</b>: '+F_('=CONTAR.SI(H2:H6;"Aprobado")','=COUNTIF(H2:H6,"Aprobado")')+'.',sol:()=>'Debe dar 4. También sirve contar las notas: CONTAR.SI(G2:G6;">=4").',ok:()=>isF('G8')&&near(V('G8'),4)},
+ {g:'Fórmulas',id:'f7',t:'La nota más alta',how:()=>'En <b>G9</b>: '+F_('=MAX(G2:G6)','=MAX(G2:G6)')+'.',sol:()=>'Debe dar '+(lang==='es'?'6,8':'6.8')+'. MIN da la más baja.',ok:()=>isF('G9')&&near(V('G9'),6.8)},
+ {g:'Fórmulas',id:'f8',t:'Busca un precio',how:()=>'En <b>C12</b> busca el precio del producto escrito en B12: '+F_('=BUSCARV(B12;A2:C6;3;FALSO)','=VLOOKUP(B12,A2:C6,3,FALSE)')+'.',sol:()=>'Busca "Arroz" en la primera columna de A2:C6 y trae la 3.ª columna. Cambia B12 por "Leche" y mira cómo cambia.',ok:()=>isF('C12')&&/BUSCARV|VLOOKUP/.test(rawU('C12'))&&V('C12')===(typeof V('B12')==='string'?({pan:1200,leche:990,huevos:3500,arroz:1300,'azúcar':1100}[String(V('B12')).toLowerCase()]):-1)},
+ {g:'Fórmulas',id:'f9',t:'Porcentaje con referencia fija',how:()=>'En <b>E2</b> escribe '+F_('=D2/D7','=D2/D7')+' y, con el cursor sobre D7, pulsa '+K('F4','F4')+' para que quede <code>$D$7</code>. Rellena hasta E6 y dales formato de porcentaje con '+K('Ctrl+Shift+%','Ctrl+Shift+%')+'.',sol:()=>'Sin el $ la referencia se movería al rellenar y daría error. Los cinco porcentajes suman 100%.',ok:()=>{const r=['E2','E3','E4','E5','E6'];if(!r.every(isF))return false;if(!/\$D\$7/.test(rawU('E2')))return false;const s=r.reduce((a,x)=>a+(typeof V(x)==='number'?V(x):0),0);return Math.abs(s-1)<1e-6&&r.every(x=>cells[x].fmt==='pct')}},
+];
+function renderEx(){
+  let firstOpen=null;EX.forEach(x=>{if(!done.has(x.id)&&!firstOpen)firstOpen=x.id});
+  let h='';['Atajos','Fórmulas'].forEach(g=>{
+    h+='<div class="exgroup"><h3>'+g+'</h3>';
+    EX.filter(x=>x.g===g).forEach(x=>{
+      const d=done.has(x.id);
+      h+='<div class="ex'+(d?' done':'')+(x.id===firstOpen?' cur':'')+'"><div class="t"><span class="st">'+(d?'✓':'')+'</span><span>'+esc(x.t)+'</span></div><div class="how">'+x.how()+'</div><details><summary>Ver ayuda</summary>'+x.sol()+'</details></div>';
+    });h+='</div>'});
+  $('exlist').innerHTML=h;
+  $('progtxt').textContent=done.size+' de '+EX.length;$('progbar').style.width=(100*done.size/EX.length)+'%';
+  document.querySelector('.prog').classList.toggle('full',done.size===EX.length);
+}
+function checkEx(){
+  let nw=[];EX.forEach(x=>{if(!done.has(x.id)){let ok=false;try{ok=x.ok()}catch(e){}if(ok){done.add(x.id);nw.push(x)}}});
+  if(nw.length){store.set('xl_done',[...done]);renderEx();const cheer=['¡Muy bien, don Enrique!','¡Excelente, don Enrique!','¡Así se hace, don Enrique!','¡Impecable, don Enrique!'];
+    toast('✓ '+cheer[done.size%cheer.length]+'<small>'+esc(nw[0].t)+(done.size===EX.length?' · ¡Completó todos los ejercicios!':'')+'</small>')}
+}
+$('resetProg').onclick=()=>{done=new Set();did=new Set();store.set('xl_done',[]);store.set('xl_did',[]);renderEx();toast('Avance borrado. La hoja queda como está; usa "Reiniciar hoja" si quieres empezar de cero.')};
+
+/* ---------- Lista de atajos ---------- */
+const CATS=[...new Set(SC.map(s=>s.cat))];let catSel=null;
+function renderChips(){$('chips').innerHTML=['Todos',...CATS].map(c=>'<button class="chip" type="button" data-c="'+esc(c)+'" aria-pressed="'+((catSel===null&&c==='Todos')||catSel===c)+'">'+esc(c)+'</button>').join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;catSel=b.dataset.c==='Todos'?null:b.dataset.c;renderChips();renderSC()});
+$('q').addEventListener('input',renderSC);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function renderSC(){
+  const q=norm($('q').value.trim());const other=lang==='es'?'en':'es';
+  let h='';CATS.forEach(cat=>{
+    if(catSel&&cat!==catSel)return;
+    const items=SC.filter(s=>s.cat===cat&&(!q||norm(s.what+' '+s.note+' '+s.es.join(' ')+' '+s.en.join(' ')).includes(q)));
+    if(!items.length)return;
+    h+='<div class="cat"><h2>'+esc(cat)+'</h2><div class="list">';
+    items.forEach((s,i)=>{
+      const same=s.es.join()===s.en.join();
+      h+='<div class="sc"><div class="what">'+esc(s.what)+(s.note?'<small>'+esc(s.note)+'</small>':'')+'</div><div class="keys"><div>'+s[lang].map(kbdHTML).join(' o ')+'</div>'+(same?'':'<div class="other">'+(other==='en'?'Excel en inglés: ':'Excel en español: ')+s[other].map(x=>esc(x)).join(' o ')+'</div>')+'</div>'+
+        (s.sim?'<button class="pill try" type="button" data-i="'+SC.indexOf(s)+'">Pruébalo</button>':'<span class="pill">Solo en Excel</span>')+'</div>';
+    });h+='</div></div>';
+  });
+  $('sclist').innerHTML=h||'<p>No encontré ese atajo. Prueba con otra palabra.</p>';
+}
+$('sclist').addEventListener('click',e=>{const b=e.target.closest('.try');if(!b)return;const s=SC[+b.dataset.i];location.hash='practicar';setTimeout(()=>{gridEl.focus();toast('Prueba aquí: '+s[lang].map(kbdHTML).join(' o ')+' '+esc(s.what))},50)});
+
+/* ---------- Fórmulas ---------- */
+const FORMS=[
+ ['SUMA','Suma todos los números de un rango.','=SUMA(B2:B6)','Total de unidades compradas.'],
+ ['PROMEDIO','Saca el promedio de los números.','=PROMEDIO(G2:G6)','Promedio de las notas.'],
+ ['MAX','Devuelve el número más grande.','=MAX(C2:C6)','El producto más caro.'],
+ ['MIN','Devuelve el número más chico.','=MIN(G2:G6)','La nota más baja.'],
+ ['CONTAR','Cuenta cuántas celdas tienen números.','=CONTAR(A1:C6)','Celdas con números en la tabla de compras.'],
+ ['CONTARA','Cuenta las celdas que no están vacías (números o texto).','=CONTARA(A2:A6)','Cuántos productos hay en la lista.'],
+ ['SI','Elige entre dos resultados según una condición.','=SI(G2>=4;"Aprobado";"Reprobado")','Ana tiene 6,2.'],
+ ['Y','Es VERDADERO solo si se cumplen todas las condiciones.','=Y(G2>=4;G3>=4)','¿Aprobaron Ana y Beto?'],
+ ['O','Es VERDADERO si se cumple al menos una condición.','=O(G2>=4;G3>=4)','¿Aprobó Ana o Beto?'],
+ ['CONTAR.SI','Cuenta las celdas que cumplen una condición.','=CONTAR.SI(G2:G6;">=4")','Notas iguales o mayores a 4.'],
+ ['SUMAR.SI','Suma solo lo que cumple una condición.','=SUMAR.SI(B2:B6;">=3";C2:C6)','Precios de lo que se compró 3 o más veces.'],
+ ['PROMEDIO.SI','Promedio solo de lo que cumple una condición.','=PROMEDIO.SI(G2:G6;">=4")','Promedio de los aprobados.'],
+ ['BUSCARV','Busca un dato en la primera columna de una tabla y trae otra columna de esa fila. FALSO = búsqueda exacta.','=BUSCARV("Leche";A2:C6;3;FALSO)','Precio de la leche.'],
+ ['REDONDEAR','Redondea a los decimales que quieras.','=REDONDEAR(PROMEDIO(G2:G6);1)','Promedio con un decimal.'],
+ ['SI.ERROR','Muestra otra cosa si la fórmula da error.','=SI.ERROR(C2/0;"No se puede")','Evita ver #¡DIV/0!.'],
+ ['&','Une textos (igual que CONCATENAR).','=A2&" cuesta "&C2','Arma una frase con los datos.'],
+ ['MAYUSC','Pasa un texto a MAYÚSCULAS. MINUSC hace lo contrario.','=MAYUSC(F2)','Nombre en mayúsculas.'],
+ ['LARGO','Cuenta los caracteres de un texto.','=LARGO(A4)','Letras de "Huevos".'],
+ ['IZQUIERDA','Toma los primeros caracteres de un texto. DERECHA toma los últimos.','=IZQUIERDA(F5;3)','Primeras 3 letras de Diego.'],
+ ['HOY','Escribe la fecha de hoy y se actualiza sola cada día.','=HOY()','La fecha de hoy.'],
+ ['%','Calcula un porcentaje directo en la fórmula.','=C2*19%','IVA del pan.'],
+];
+function renderBasics(){
+  const es=lang==='es';
+  $('basics').innerHTML=[
+    'Toda fórmula empieza con <b>=</b>. Después pulsa '+K('Enter','Enter')+'.',
+    'Operaciones: <code>+</code> sumar, <code>-</code> restar, <code>*</code> multiplicar, <code>/</code> dividir, <code>^</code> potencia. Comparar: <code>= &gt; &lt; &gt;= &lt;= &lt;&gt;</code> (distinto).',
+    'Un rango se escribe con dos puntos: <code>B2:B6</code> es de B2 a B6.',
+    es?'En Excel en español los datos de una función se separan con <b>punto y coma</b>: <code>=SI(G2&gt;=4;"Sí";"No")</code>. Los decimales llevan coma: <code>6,2</code>.':'In English Excel, separate arguments with a <b>comma</b>: <code>=IF(G2&gt;=4,"Yes","No")</code>. Decimals use a dot: <code>6.2</code>.',
+    'El texto va entre comillas: <code>"Aprobado"</code>.',
+    'Con <code>$</code> la referencia queda fija al copiar: <code>$D$7</code>. Mientras escribes, '+K('F4','F4')+' pone y saca los $.',
+  ].map(x=>'<li>'+x+'</li>').join('');
+}
+function renderForms(){
+  cache.clear();
+  $('fgrid').innerHTML=FORMS.map((f,i)=>{
+    const ex=lang==='es'?f[2]:translate(f[2],'en');const v=evalFormula(ex.slice(1));
+    const nameEn=ES2EN[f[0]];
+    const title=lang==='es'?f[0]+(nameEn&&nameEn!==f[0]?'<small>en inglés: '+nameEn+'</small>':''):(nameEn||f[0])+(nameEn&&nameEn!==f[0]?'<small>en español: '+f[0]+'</small>':'');
+    return '<div class="fcard"><h3>'+title+'</h3><p>'+esc(f[1])+'</p><div class="exrow"><div class="ex1">'+esc(ex)+'</div><button class="copy" type="button" data-copy="'+i+'" title="Copiar la fórmula">Copiar</button></div><div class="res">'+esc(f[3])+' Resultado con los datos de la hoja: <b>'+esc(fmtVal(v))+'</b></div><button class="btn" type="button" data-i="'+i+'">Probar en la hoja (A14)</button></div>';
+  }).join('');
+}
+$('fgrid').addEventListener('click',e=>{
+  const cp=e.target.closest('button.copy');
+  if(cp){const f=FORMS[+cp.dataset.copy];const ex=lang==='es'?f[2]:translate(f[2],'en');
+    const ok=()=>{cp.textContent='¡Copiada!';cp.classList.add('ok');toast('Fórmula copiada. Péguela en Excel con '+K('Ctrl+V','Ctrl+V'));setTimeout(()=>{cp.textContent='Copiar';cp.classList.remove('ok')},1800)};
+    const fail=()=>{const box=cp.parentNode.querySelector('.ex1');const r=document.createRange();r.selectNodeContents(box);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Quedó seleccionada: cópiela con '+K('Ctrl+C','Ctrl+C'))};
+    try{navigator.clipboard.writeText(ex).then(ok,fail)}catch(err){fail()}
+    return}
+  const b=e.target.closest('button');if(!b)return;const f=FORMS[+b.dataset.i];const ex=lang==='es'?f[2]:translate(f[2],'en');
+  pushUndo();cell('A14').raw=ex;save();setActive(13,0);location.hash='practicar';setTimeout(()=>{after();gridEl.focus();toast('Escribí la fórmula en A14. Pulsa F2 para verla o cambiarla.')},50)});
+
+/* ---------- Idioma y pestañas ---------- */
+function setLang(l){
+  if(l===lang)return;
+  for(const id in cells){const c=cells[id];if(c&&c.raw&&c.raw[0]==='=')c.raw=translate(c.raw,l)}
+  lang=l;store.set('xl_lang',l);LOOK=lookupMap();pcache.clear();save();applyLang();
+}
+function applyLang(){
+  $('lg-es').setAttribute('aria-pressed',lang==='es');$('lg-en').setAttribute('aria-pressed',lang==='en');
+  tbTitles();renderAll();renderEx();renderSC();renderBasics();renderForms();
+}
+$('lg-es').onclick=()=>setLang('es');$('lg-en').onclick=()=>setLang('en');
+function route(){
+  let t=location.hash.slice(1);if(!['practicar','atajos','formulas'].includes(t))t='practicar';
+  ['practicar','atajos','formulas'].forEach(x=>$('v-'+x).hidden=x!==t);
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
+  if(t==='formulas')renderForms();
+}
+window.addEventListener('hashchange',route);
+
+(function(){const h=new Date().getHours();const s=h<12?'Buenos días':h<20?'Buenas tardes':'Buenas noches';
+  const d=store.get('xl_done',[]).length;$('saludo').textContent=s+'. '+(d?'Ya lleva '+d+' de '+EX.length+' ejercicios, sigamos practicando.':'Hoy vamos a aprender los atajos de Excel.')})();
+renderChips();applyLang();route();checkEx();
+})();
+</script>
+
+</body>
+</html>

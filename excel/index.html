@@ -180,8 +180,8 @@ button.copy.ok{background:#f2b632;color:#3b2a00}
 <div class="wrap">
   <header class="hero">
     <div class="hello">
-      <p class="hi">¡Hola, don Enrique!</p>
-      <p class="sub" id="saludo">Qué bueno verlo por aquí.</p>
+      <p class="hi" id="hola">¡Hola, don Enrique!</p>
+      <p class="sub" id="saludo">Hoy vamos a aprender los atajos de Excel.</p>
       <h1>Atajos de Excel</h1>
       <p class="lead">Todos los atajos de teclado y las fórmulas más usadas, con una hoja para practicar y ejercicios que se corrigen solos.</p>
       <div class="deco" aria-hidden="true">
@@ -984,7 +984,7 @@ function route(){
 window.addEventListener('hashchange',route);
 
 (function(){const h=new Date().getHours();const s=h<12?'Buenos días':h<20?'Buenas tardes':'Buenas noches';
-  const d=store.get('xl_done',[]).length;$('saludo').textContent=s+'. '+(d?'Ya lleva '+d+' de '+EX.length+' ejercicios, sigamos practicando.':'Hoy vamos a aprender los atajos de Excel.')})();
+  const d=store.get('xl_done',[]).length;$('hola').textContent='¡'+s+', don Enrique!';$('saludo').textContent=d?'Ya lleva '+d+' de '+EX.length+' ejercicios. Sigamos practicando.':'Hoy vamos a aprender los atajos de Excel.'})();
 renderChips();applyLang();route();checkEx();
 })();
 </script>

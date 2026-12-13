@@ -8,8 +8,9 @@ export const TIENDA = {
   nombre: 'Brillo de Feria',
   lema: 'Productos de aseo para tu casa',
   // Número de WhatsApp con código de país, sin "+" ni espacios.
-  whatsapp: '56900000000',
-  // Mientras sea true, la app avisa que los datos son de ejemplo.
+  // Número de PRUEBA mientras no tengamos el del vendedor.
+  whatsapp: '56936147926',
+  // Mientras sea true, la app avisa que los productos y precios son de ejemplo.
   ejemplo: true,
   // Despacho gratis desde este monto (0 = nunca gratis).
   despachoGratisDesde: 20000,

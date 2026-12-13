@@ -1,5 +1,6 @@
 import { TIENDA, CATEGORIAS, MARCAS, PRODUCTOS, PACKS } from './datos.js';
 import { envaseSVG, packSVG, logoSVG } from './arte.js';
+import { ic } from './iconos.js';
 
 // ---------------------------------------------------------------
 // Utilidades
@@ -36,7 +37,8 @@ function guardar() {
 function toast(txt) {
   const t = document.createElement('div');
   t.className = 'toast';
-  t.textContent = txt;
+  t.innerHTML = ic('check', 18) + ' ';
+  t.append(txt);
   document.body.appendChild(t);
   requestAnimationFrame(() => t.classList.add('show'));
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2200);
@@ -186,7 +188,7 @@ function ultimoPedidoHTML() {
   const resumen = ped.items.map(it => it.cant + ' × ' + it.nombre).slice(0, 3).join(', ') + (ped.items.length > 3 ? '…' : '');
   return `<section class="repetir">
     <div><b>Tu último pedido</b> <span class="muted">(${esc(fecha)})</span><br><span class="muted small">${esc(resumen)}</span></div>
-    <button class="btn" data-act="repetir">↻ Repetir</button>
+    <button class="btn" data-act="repetir">${ic('repetir', 18)} Repetir</button>
   </section>`;
 }
 
@@ -236,10 +238,10 @@ function fotoMarca(m) {
 function portadaHTML() {
   const vitrina = PRODUCTOS.filter(p => p.destacado && p.foto).slice(0, 3);
   const beneficios = [
-    ['🚚', 'Despacho a domicilio', TIENDA.despachoGratisDesde ? 'Gratis sobre ' + peso(TIENDA.despachoGratisDesde) : 'En tu comuna'],
-    ['💬', 'Pide por WhatsApp', 'Te confirmamos al tiro'],
-    ['🛍️', 'Retira en la feria', 'O donde te acomode'],
-    ['🏷️', 'Marcas que conoces', 'Ofertas todas las semanas'],
+    ['camion', 'Despacho a domicilio', TIENDA.despachoGratisDesde ? 'Gratis sobre ' + peso(TIENDA.despachoGratisDesde) : 'En tu comuna'],
+    ['chat', 'Pide por WhatsApp', 'Te confirmamos al tiro'],
+    ['bolsa', 'Retira en la feria', 'O donde te acomode'],
+    ['etiqueta', 'Marcas que conoces', 'Ofertas todas las semanas'],
   ];
   return `
     <section class="hero">
@@ -254,7 +256,7 @@ function portadaHTML() {
       </div>
       <div class="hero-fotos">${vitrina.map((p, i) => `<button class="hero-foto f${i}" data-prod="${p.id}" aria-label="Ver ${esc(p.nombre)}">${fotoHTML(p, p.formatos[0], 120)}</button>`).join('')}</div>
     </section>
-    <section class="beneficios">${beneficios.map(([ic, t, d]) => `<div class="benef"><span class="benef-ic">${ic}</span><span><b>${t}</b><small>${esc(d)}</small></span></div>`).join('')}</section>`;
+    <section class="beneficios">${beneficios.map(([ico, t, d]) => `<div class="benef"><span class="benef-ic">${ic(ico, 22)}</span><span><b>${t}</b><small>${esc(d)}</small></span></div>`).join('')}</section>`;
 }
 
 function pintar() {
@@ -277,23 +279,23 @@ function pintar() {
   } else {
     cuerpo = `
       ${portadaHTML()}
-      ${filas('🔥 Ofertas de la semana', PRODUCTOS.filter(enOferta), true, 'data-filtro="ofertas"')}
+      ${filas(ic('llama', 22, 'tit-ic') + ' Ofertas de la semana', PRODUCTOS.filter(enOferta), true, 'data-filtro="ofertas"')}
       <section class="bloque"><h2 class="sec">Nuestras marcas</h2>
         <div class="marcas">${MARCAS.filter(m => PRODUCTOS.some(p => p.marca === m)).map(m => `
           <button class="marca-card" data-marca="${esc(m)}"><span class="marca-foto">${fotoMarca(m)}</span><b>${esc(m)}</b><small>${PRODUCTOS.filter(p => p.marca === m).length} productos</small></button>`).join('')}</div>
       </section>
-      ${filas('✨ Novedades', PRODUCTOS.filter(p => p.nuevo), true)}
-      <section class="bloque"><div class="sec-cab"><h2 class="sec">🎁 Packs con descuento</h2><button class="ver-todo" data-filtro="packs">Ver todo →</button></div><div class="carrusel">${PACKS.map(tarjetaPack).join('')}</div></section>
-      ${filas('⭐ Los más pedidos', PRODUCTOS.filter(p => p.destacado), true)}
+      ${filas(ic('brillos', 22, 'tit-ic') + ' Novedades', PRODUCTOS.filter(p => p.nuevo), true)}
+      <section class="bloque"><div class="sec-cab"><h2 class="sec">${ic('regalo', 22, 'tit-ic')} Packs con descuento</h2><button class="ver-todo" data-filtro="packs">Ver todo →</button></div><div class="carrusel">${PACKS.map(tarjetaPack).join('')}</div></section>
+      ${filas(ic('estrella', 22, 'tit-ic') + ' Los más pedidos', PRODUCTOS.filter(p => p.destacado), true)}
       ${CATEGORIAS.map(c => filas(esc(c.nombre), PRODUCTOS.filter(p => p.cat === c.id), true, `data-cat="${c.id}"`)).join('')}`;
   }
 
   const activo = (tipo, valor) => fl.tipo === tipo && (valor == null || fl.valor === valor) && !q ? ' on' : '';
   $('#app').innerHTML = `
     <div class="cinta"><div class="cinta-in">
-      <span>🚚 Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</span>
-      <span>💬 Pide por WhatsApp</span>
-      <span>🏷️ Ofertas todas las semanas</span>
+      <span>${ic('camion', 15)} Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</span>
+      <span>${ic('chat', 15)} Pide por WhatsApp</span>
+      <span>${ic('etiqueta', 15)} Ofertas todas las semanas</span>
     </div></div>
     <header class="cab">
       <div class="cab-in">
@@ -302,13 +304,13 @@ function pintar() {
           <span class="logo-txt"><b>${esc(TIENDA.nombre.split(' ')[0])}</b><small>${esc(TIENDA.nombre.split(' ').slice(1).join(' '))}</small></span>
         </button>
         <button class="entrega-pill" data-act="entrega">
-          <span class="entrega-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0F7B6C" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7z"/><circle cx="6" cy="17.5" r="1.8" fill="#fff"/><circle cx="17" cy="17.5" r="1.8" fill="#fff"/></svg></span>
+          <span class="entrega-ic">${ic('camion', 20)}</span>
           <span><b>¿Cómo quieres tus productos?</b><span class="entrega-sub">${esc(textoEntrega())}</span></span>
-          <svg class="flecha" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          ${ic('flecha', 18, 'flecha')}
         </button>
         <div class="cab-buscar"><input id="buscar" type="search" placeholder="¿Qué estás buscando?" value="${esc(st.q)}" autocomplete="off" aria-label="Buscar productos"></div>
         <button class="cab-carro" data-act="carrito" aria-label="Ver mi pedido">
-          <span class="carro-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4" fill="#fff"/><circle cx="17" cy="19.5" r="1.4" fill="#fff"/></svg><span class="carro-n" id="carro-n"></span></span><span class="carro-txt"><small>Mi pedido</small><span class="carro-total" id="carro-total"></span></span>
+          <span class="carro-ic">${ic('carro', 22)}<span class="carro-n" id="carro-n"></span></span><span class="carro-txt"><small>Mi pedido</small><span class="carro-total" id="carro-total"></span></span>
         </button>
       </div>
     </header>
@@ -325,7 +327,7 @@ function pintar() {
       ${cuerpo}
       <section class="compartir-tienda">
         <div><b>¿Te gustó la tienda?</b><span>Compártela con tu familia y vecinos.</span></div>
-        <button class="btn" data-act="compartir-tienda">📤 Compartir tienda</button>
+        <button class="btn" data-act="compartir-tienda">${ic('compartir', 18)} Compartir tienda</button>
       </section>
       <footer class="pie">
         <p>Pedidos por WhatsApp · Despacho a ${TIENDA.comunas.map(c => esc(c.nombre)).join(', ')}</p>
@@ -378,7 +380,7 @@ function abrirHoja(html, alMontar) {
   cerrarHojaDOM();
   const fondo = document.createElement('div');
   fondo.className = 'fondo';
-  fondo.innerHTML = `<div class="hoja" role="dialog" aria-modal="true"><button class="cerrar" data-act="cerrar" aria-label="Cerrar">✕</button>${html}</div>`;
+  fondo.innerHTML = `<div class="hoja" role="dialog" aria-modal="true"><button class="cerrar" data-act="cerrar" aria-label="Cerrar">${ic('cerrar', 18)}</button>${html}</div>`;
   document.body.appendChild(fondo);
   document.body.classList.add('sin-scroll');
   requestAnimationFrame(() => fondo.classList.add('ver'));
@@ -390,7 +392,7 @@ function abrirHoja(html, alMontar) {
 function reemplazarHoja(html, alMontar) {
   if (!hojaAbierta) return abrirHoja(html, alMontar);
   const h = hojaAbierta.querySelector('.hoja');
-  h.innerHTML = `<button class="cerrar" data-act="cerrar" aria-label="Cerrar">✕</button>${html}`;
+  h.innerHTML = `<button class="cerrar" data-act="cerrar" aria-label="Cerrar">${ic('cerrar', 18)}</button>${html}`;
   if (alMontar) alMontar(h);
 }
 function cerrarHojaDOM() {
@@ -431,8 +433,8 @@ function hojaProducto(p) {
     ${p.formatos.length > 1 ? `<h3>Tamaño</h3>
     <div class="opciones">${p.formatos.map((ff, i) =>
       `<button class="op tam${sel.f === i ? ' on' : ''}" data-f="${i}"><b>${esc(ff.nombre)}</b><span>${peso(ff.precio)}</span></button>`).join('')}</div>` : ''}
-    <button class="compartir-prod" data-act="compartir-prod">📤 Compartir este producto</button>
-    ${p.advertencias.length ? `<details class="adv"><summary>⚠ Precauciones de uso</summary><ul>${p.advertencias.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
+    <button class="compartir-prod" data-act="compartir-prod">${ic('compartir', 18)} Compartir este producto</button>
+    ${p.advertencias.length ? `<details class="adv"><summary>${ic('alerta', 16)} Precauciones de uso</summary><ul>${p.advertencias.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
     <div class="agregar">
       <div class="stepper">
         <button data-paso="-1" aria-label="Uno menos">−</button><span>${sel.cant}</span><button data-paso="1" aria-label="Uno más">+</button>
@@ -454,7 +456,7 @@ function hojaProducto(p) {
       }
       else if (t.dataset.act === 'agregar') {
         agregar({ tipo: 'p', id: p.id, f: sel.f, aroma: sel.aroma, cant: sel.cant });
-        toast('Agregado a tu pedido ✓');
+        toast('Agregado a tu pedido');
         cerrarHoja();
         return;
       } else return;
@@ -480,7 +482,7 @@ function hojaPack(k) {
     h.onclick = e => {
       if (e.target.closest('[data-act="agregar-pack"]')) {
         agregar({ tipo: 'k', id: k.id, cant: 1 });
-        toast('Pack agregado ✓');
+        toast('Pack agregado');
         cerrarHoja();
       }
     };
@@ -496,8 +498,8 @@ function htmlEntrega(enCarrito) {
   const comuna = TIENDA.comunas.find(x => x.nombre === c.comuna);
   return `
     <div class="entrega-ops">
-      <button class="entrega-op${retiro ? ' on' : ''}" data-entrega="retiro"><span>🛍️</span>Retiro</button>
-      <button class="entrega-op${despacho ? ' on' : ''}" data-entrega="despacho"><span>🚚</span>Despacho a domicilio</button>
+      <button class="entrega-op${retiro ? ' on' : ''}" data-entrega="retiro"><span>${ic('bolsa', 22)}</span>Retiro</button>
+      <button class="entrega-op${despacho ? ' on' : ''}" data-entrega="despacho"><span>${ic('camion', 22)}</span>Despacho a domicilio</button>
     </div>
     ${despacho ? `
       <label class="campo">Comuna
@@ -559,7 +561,7 @@ function htmlCarrito() {
       <div class="item-art">${art}</div>
       <div class="item-info"><span>${esc(nombreItem(it))}</span><b>${peso(precioItem(it) * it.cant)}</b></div>
       <div class="stepper chico">
-        <button data-menos="${k}" aria-label="Uno menos">${it.cant === 1 ? '🗑' : '−'}</button><span>${it.cant}</span><button data-mas="${k}" aria-label="Uno más">+</button>
+        <button data-menos="${k}" aria-label="Uno menos">${it.cant === 1 ? ic('basura', 16) : '−'}</button><span>${it.cant}</span><button data-mas="${k}" aria-label="Uno más">+</button>
       </div>
     </li>`;
   }).join('');
@@ -687,7 +689,7 @@ function hojaRevisar() {
       const t = e.target.closest('[data-act]');
       if (!t) return;
       if (t.dataset.act === 'copiar') {
-        try { await navigator.clipboard.writeText(msg); toast('Texto copiado ✓'); }
+        try { await navigator.clipboard.writeText(msg); toast('Texto copiado'); }
         catch { toast('No se pudo copiar: mantén presionado el texto'); }
       } else if (t.dataset.act === 'enviar') {
         st.pedidos.unshift({
@@ -720,7 +722,7 @@ function repetirPedido() {
 // ---------------------------------------------------------------
 function hojaInfo() {
   abrirHoja(`
-    <h2>📍 Dónde estamos</h2>
+    <h2>${ic('pin', 22, 'tit-ic')} Dónde estamos</h2>
     <h3>Retiro</h3>
     <ul class="lista-info">${TIENDA.retiros.map(r => `<li><b>${esc(r.nombre)}</b><br><span class="muted">${esc(r.detalle)}</span></li>`).join('')}</ul>
     <h3>Despacho a domicilio</h3>
@@ -776,7 +778,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.marca) irA({ tipo: 'marca', valor: t.dataset.marca });
   else if (t.dataset.filtro) irA({ tipo: t.dataset.filtro, valor: null });
   else if (t.dataset.add) { agregar({ tipo: 'p', id: t.dataset.add, f: 0, aroma: null, cant: 1 }); }
-  else if (t.dataset.addpack) { agregar({ tipo: 'k', id: t.dataset.addpack, cant: 1 }); toast('Pack agregado ✓'); }
+  else if (t.dataset.addpack) { agregar({ tipo: 'k', id: t.dataset.addpack, cant: 1 }); toast('Pack agregado'); }
   else if (t.dataset.mas) cambiarCant(t.dataset.mas, 1);
   else if (t.dataset.menos) cambiarCant(t.dataset.menos, -1);
   else if (t.dataset.prod) hojaProducto(prodById(t.dataset.prod));

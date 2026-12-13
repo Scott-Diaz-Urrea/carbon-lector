@@ -404,3 +404,18 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 #wa-flotante:hover { transform: scale(1.07); }
 body.con-barra #wa-flotante { bottom: calc(86px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { body.con-barra #wa-flotante { bottom: 24px; } }
+
+/* ===== Íconos de línea ===== */
+.ic { flex: none; vertical-align: -0.2em; }
+.tit-ic { color: var(--amarillo); vertical-align: -3px; margin-right: 2px; }
+.sec .tit-ic { width: 24px; height: 24px; }
+.cinta-in span { display: inline-flex; align-items: center; gap: 6px; }
+.entrega-ic { color: var(--azul); }
+.benef-ic { color: var(--azul); }
+.entrega-op span { color: var(--azul-osc); }
+.btn .ic, .compartir-prod .ic { margin-right: 4px; }
+.compartir-prod { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.adv summary .ic { color: #B45309; margin-right: 2px; }
+.toast { display: flex; align-items: center; gap: 6px; }
+.toast .ic { color: #7FE0C8; }
+.cerrar { display: grid; place-items: center; }

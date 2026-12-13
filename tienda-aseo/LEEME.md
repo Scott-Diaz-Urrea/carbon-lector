@@ -39,5 +39,6 @@ publicada se genera el código QR para el puesto de la feria.
 
 `qr/cartel-puesto.pdf` (para imprimir en A5) y `qr/cartel-puesto.png`; `qr/qr-tienda.png` es el
 código solo. Apuntan a la dirección publicada de la tienda. Si la dirección cambia, hay que
-regenerarlos. Ahora el número de WhatsApp es de prueba: cambiarlo en `js/datos.js` antes de
+regenerarlos con `python qr/generar_cartel.py qr <carpeta con segno>` (cambiar `URL` dentro del
+script; requiere Pillow y segno). Ahora el número de WhatsApp es de prueba: cambiarlo en `js/datos.js` antes de
 usarlo en la feria.

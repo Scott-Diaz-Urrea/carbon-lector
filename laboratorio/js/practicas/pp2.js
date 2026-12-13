@@ -98,6 +98,7 @@ export default {
     ['Cómo se corrige', 'Cada resultado tiene dos rangos: dentro del primero se obtiene el puntaje completo, dentro del segundo la mitad y fuera, cero. Los resultados e intervalos <b>sin unidad o con unidad errada se consideran incorrectos</b>.'],
     ['Constantes hematológicas', '<b>VCM</b> = Hto × 10 / millones de eritrocitos (90 ± 10 fL). <b>CHbCM</b> = Hb × 100 / Hto (34 ± 2 g/dL; sobre 37 es casi siempre un error analítico). <b>Cont. HbCM</b> = Hb × 10 / millones (29 ± 2 pg).'],
     ['Reticulocitos', '% = reticulocitos × 100 / eritrocitos (mínimo 2.000). Absolutos: % × eritrocitos/µL / 100. <b>IRC = % × Hto / 45</b>; <b>IPR = IRC / maduración</b> (Hto ≥ 40: 1,0; 30–39,9: 1,5; 20–29,9: 2,5; 10–19,9: 3,0; &lt; 10: 3,5).'],
+    ['Referencia externa de comparación', 'No hay rangos oficiales publicados para la PP2. Como orientación, los límites de aceptación de la CLIA (pruebas de aptitud, vigentes desde 2024, para analizadores) son: eritrocitos ± 4 %, hematocrito ± 4 %, hemoglobina ± 4 % y leucocitos ± 10 % (CMS-3355-F; tabla en westgard.com/2024-clia-requirements.htm). Un recuento manual en cámara es menos preciso, por eso la app usa rangos más anchos (± 10 % y ± 20 %).'],
     ['Descuentos', 'Sin N.º de muestra: nota mínima. Intervalo de referencia errado o ausente: −1. Sin tipo de muestra o errado: −2. Cálculos o comentarios fuera del espacio del informe: −2. Puesto sucio o microscopio fuera de reposo: −4. Hematocrito por micrométodo y hemoglobina por la regla Hb ≈ Hto / 3.'],
   ],
 

@@ -15,7 +15,10 @@
    - Clase "Frotis sanguíneo y leucocitos normales": zona ideal de lectura = transición entre cuerpo y cola,
      eritrocitos en monocapa con halo central nítido y < 50 % en "pilas de monedas"; la cola distorsiona
      (pseudoesquistocitos, formas espiculadas) y la cabeza es gruesa.
-   Lo que NO dicen las fuentes y por eso no se pregunta: el efecto exacto de cada desvío de tiempo en el color.
+   AMPLIACIÓN EXTERNA (avisada en pantalla): causas de un frotis demasiado azul o demasiado rosado en tinciones tipo Romanowsky (material docente de hematología, Tata Memorial Centre,
+   "Romanowsky stain"; guías de laboratorio de hematología): demasiado azul → frotis grueso, exceso de tiempo de tinción, lavado insuficiente, buffer o colorante demasiado alcalino;
+   demasiado rosado → buffer ácido (pH < 6,0), tiempo corto, lavado excesivo, frotis muy delgado o exceso de eosina. El pH del buffer recomendado en el manual del curso es 6,8–7,2.
+   Lo que NO dicen las fuentes del curso y por eso no se pregunta en las etapas: el efecto exacto de cada desvío de tiempo en el color.
    Los desvíos de tiempo se marcan solo como "fuera del rango del manual" y dejan el frotis mal teñido. */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
@@ -256,6 +259,19 @@ export default {
           { label: 'Mal teñido: hay que repetir la tinción', ok: false, sev: 'menor', msg: 'Seguiste el manual y el frotis queda rosado en la zona delgada y azulado en la gruesa, sin precipitado: está bien teñido.' },
         ],
       },
+    },
+    {
+      id: 'causas', obj: 'microscopio', titulo: 'Causas de una mala tinción', instruccion: 'Si un frotis sale demasiado azul o demasiado rosado, ¿qué causa buscarías? (Ampliación con fuentes externas: material docente de hematología.)', pista: 'El pH del buffer y el tiempo de tinción mandan.',
+      widget: { type: 'quiz', preguntas: [
+        () => ({ intro: '<p>Fuente de esta pregunta: material docente sobre tinciones Romanowsky (no es del curso).</p>', pregunta: 'El frotis quedó demasiado azul. ¿Cuál es una causa probable?', options: [
+          { label: 'Buffer demasiado alcalino, tinción prolongada o frotis demasiado grueso', ok: true },
+          { label: 'Buffer ácido y lavado excesivo', ok: false, sev: 'menor', msg: 'Un buffer ácido y el lavado excesivo dejan el frotis rosado, no azul. Azul: buffer alcalino, tiempo excesivo, lavado insuficiente o frotis grueso.' },
+          { label: 'Tinción muy corta y frotis muy delgado', ok: false, sev: 'menor', msg: 'Un tiempo corto y un frotis delgado dan un frotis pálido o rosado. Azul: buffer alcalino, exceso de tiempo, lavado insuficiente o frotis grueso.' }] }),
+        () => ({ pregunta: 'El frotis quedó demasiado rosado. ¿Cuál es una causa probable?', options: [
+          { label: 'Buffer ácido (pH < 6,0), tinción corta o lavado excesivo', ok: true },
+          { label: 'Buffer alcalino y tinción prolongada', ok: false, sev: 'menor', msg: 'Un buffer alcalino y el exceso de tiempo dejan el frotis azul. Rosado: buffer ácido, tiempo corto, lavado excesivo o exceso de eosina.' },
+          { label: 'Frotis demasiado grueso', ok: false, sev: 'menor', msg: 'Un frotis grueso suele verse demasiado azul; el rosado se asocia a buffer ácido, tiempo corto o lavado excesivo.' }] }),
+      ] },
     },
     {
       id: 'zona', obj: 'microscopio', titulo: 'Elegir la zona de lectura',

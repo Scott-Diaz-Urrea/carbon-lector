@@ -15,7 +15,10 @@
      e indica buscar interferencias; regla Hto ≈ Hb × 3 ± 3.
    Convención de la app (avisada): el patrón se mide en el mismo paso para calcular el factor; el factor
    36,8 del inserto es el valor "de fábrica" y el del patrón cae cerca (±1 %).
-   Interpretación pedagógica (no textual): qué hacer con una muestra lipémica (informar con la observación). */
+   AMPLIACIÓN EXTERNA (avisada en pantalla): manejo de la muestra lipémica. La turbidez por lípidos aumenta falsamente la hemoglobina; en hematología se corrige con sustitución del plasma
+   por un volumen igual de solución salina (previa centrifugación) o midiendo la hemoglobina del plasma y restándola, y se informa la lipemia (ver Handling of lipemic samples in the clinical laboratory,
+   Adv Lab Med 2023, doi 10.1515/almed-2023-0003, y Lipemia and hyperleukocytosis can lead to CBC errors, MLO). Esas fuentes se centran en analizadores automáticos; no se encontró una
+   fuente específica del método manual de Drabkin, así que la pregunta se limita al principio de reemplazo de plasma y a anotar la observación. */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
   'Matías González', 'Benjamín Silva', 'Joaquín Contreras', 'Tomás Morales', 'Diego Araya',
@@ -272,11 +275,12 @@ export default {
             };
           },
           ctx => ({
-              intro: '<p>La muestra era lipémica y tu lectura quedó aumentada.</p>',
+              intro: '<p>La muestra era lipémica y tu lectura quedó aumentada. (Ampliación con fuentes externas: manejo de muestras lipémicas en hematología.)</p>',
               pregunta: '¿Cómo informas?',
               options: [
-                { label: 'Informar con la observación: muestra lipémica, resultado posiblemente aumentado', ok: true },
-                { label: 'Informar el valor sin comentarios', ok: false, sev: 'mayor', msg: 'La lipemia puede aumentar la hemoglobina más de 1 g/dL: el informe debe advertirlo para que el clínico no sobreestime el resultado.' },
+                { label: 'Reemplazar el plasma por un volumen igual de solución salina (previa centrifugación), repetir la determinación e informar con la observación de lipemia', ok: true },
+                { label: 'Informar solo la observación de lipemia, sin corregir el resultado', ok: false, sev: 'menor', msg: 'Anotar la lipemia es necesario, pero en hematología se corrige la turbidez reemplazando el plasma por solución salina (o descontando la hemoglobina del plasma) y se repite la medición.' },
+                { label: 'Informar el valor sin comentarios', ok: false, sev: 'mayor', msg: 'La lipemia puede aumentar la hemoglobina más de 1 g/dL: el informe debe advertirlo y el resultado corregirse para que el clínico no lo sobreestime.' },
               ],
           }),
         ].filter((p, i) => i < 2 || ctx.caso.lip),

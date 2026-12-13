@@ -15,8 +15,10 @@
      sueros ictéricos interfieren y no pueden usarse; TG hasta 2.500 mg/dL, Hb hasta 500 mg/dL y ácido ascórbico
      hasta 20 mg/dL no interfieren; el reactivo R1 contiene azida de sodio y glucosa oxidasa (EUH208: puede causar
      reacción alérgica; H315/H319/H412) y es estable 2 semanas a 15-25 °C una vez abierto.
-   Lo que NO está en esas fuentes (y por eso no se pregunta): los puntos de corte diagnósticos de diabetes y el
-   rango del control comercial (su PDF es un escaneo); la absorbancia exacta de cada estándar la genera la app con una
+   AMPLIACIÓN EXTERNA (avisada en pantalla): criterios de la American Diabetes Association, Standards of Care in Diabetes (Diabetes Care, suplemento anual): glucosa plasmática en ayunas
+   (sin ingesta calórica al menos 8 h) ≥ 126 mg/dL = diabetes (requiere confirmación salvo hiperglucemia inequívoca), 100-125 mg/dL = glucemia alterada en ayunas (prediabetes) y < 100 mg/dL normal;
+   hipoglucemia de nivel 1 < 70 mg/dL. Ojo: el intervalo del inserto (75-115 mg/dL) es un intervalo de referencia del método, no un criterio diagnóstico.
+   Lo que NO está en esas fuentes (y por eso no se pregunta): el rango del control comercial (su PDF es un escaneo); la absorbancia exacta de cada estándar la genera la app con una
    respuesta lineal y error de pipeteo de ±1,5 %, no es un dato real del curso. */
 
 const NOMBRES = ['Camila Rojas', 'Javiera Muñoz', 'Valentina Soto', 'Fernanda Díaz', 'Catalina Pérez',
@@ -226,6 +228,8 @@ export default {
               options: [opt('Por debajo del intervalo de referencia', k === 'bajo', m), opt('Dentro del intervalo de referencia (75–115 mg/dL)', k === 'normal', m), opt('Por encima del intervalo de referencia', k === 'alto', m)],
             };
           },
+          ctx => { const v = Math.round(resultado(ctx.caso)), k = v < 70 ? 'hipo' : v < 100 ? 'norm' : v < 126 ? 'pre' : 'dm', m = `Con ${v} mg/dL en ayunas, según ADA: ${k === 'hipo' ? 'por debajo de 70 (hipoglucemia nivel 1)' : k === 'norm' ? 'normal (< 100)' : k === 'pre' ? 'glucemia alterada en ayunas (100–125)' : '≥ 126: compatible con diabetes, a confirmar con otra prueba'}.`;
+            return { intro: `<p>Tu resultado: <b>${v} mg/dL</b>. (Ampliación con fuente externa: criterios ADA en ayunas; el inserto solo da un intervalo de referencia del método, 75–115 mg/dL.)</p>`, pregunta: 'Según los criterios ADA, ¿cómo se clasifica?', options: [opt('Por debajo de 70 mg/dL (hipoglucemia nivel 1)', k === 'hipo', m), opt('Normal (< 100 mg/dL)', k === 'norm', m), opt('Glucemia alterada en ayunas (100–125 mg/dL)', k === 'pre', m), opt('≥ 126 mg/dL: compatible con diabetes, a confirmar', k === 'dm', m)] }; },
           ctx => ({
             intro: '<p>El control de calidad y la curva se procesaron en la misma serie que la muestra.</p>',
             pregunta: '¿Por qué la muestra problema se procesa junto con la curva, en las mismas condiciones?',

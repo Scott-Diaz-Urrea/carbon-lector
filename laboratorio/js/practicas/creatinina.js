@@ -18,8 +18,9 @@
    - Clase de Función renal: clearance de creatinina normalizado C (mL/min) = U × V / P × 1,73 / SC (superficie corporal,
      de nomograma); valor de referencia mujer 88-125 y hombre 90-135 mL/min.
    - SINFEX (clearance de creatinina): se necesita el volumen total de orina de 24 h, el peso y la talla; sin esos datos no se informa.
-   Los patrones de absorbancia y los pacientes son simulados (la lectura cinética se simula con un ΔA proporcional). La superficie
-   corporal se entrega ya calculada (el nomograma o la fórmula completa no están en las diapositivas). */
+   AMPLIACIÓN EXTERNA (avisada en pantalla): superficie corporal de DuBois y DuBois, Arch Intern Med 1916;17:863-871 (PMID 2520314): SC (m²) = 0,007184 × peso(kg)^0,425 × talla(cm)^0,725;
+   la diapositiva de la clase solo trae los exponentes en forma logarítmica y remite al nomograma. La fórmula subestima la superficie bajo 0,7 m² (no aplica a este caso, adultos).
+   Los patrones de absorbancia y los pacientes son simulados (la lectura cinética se simula con un ΔA proporcional). */
 
 const r = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => Math.floor(r(a, b + 1));
@@ -119,6 +120,9 @@ export default {
     calc('uri', 'a15', 'Creatinina en orina', 'Calcula la creatinina de la orina (ya diluida 1/50).', '(A2−A1) orina / (A2−A1) patrón × 100.', 'Creatinina urinaria (mg/dL)', 'p. ej. 90',
       (ctx, g) => `<div class="orden"><div>(A2−A1) patrón: <b>${f3(ctx.caso.dPatC)}</b><br>(A2−A1) orina diluida 1/50: <b>${f3(ctx.caso.dUriC)}</b>${g ? '<br><small>× 100 (incluye la dilución 1/50)</small>' : ''}</div></div>`,
       ctx => creaOrina(ctx.caso), ctx => `${f3(ctx.caso.dUriC)} / ${f3(ctx.caso.dPatC)} × 100 = ${fx(creaOrina(ctx.caso), 1)} mg/dL.`, 0.5),
+    calc('sc', 'informe', 'Superficie corporal', 'Calcula la superficie corporal para normalizar el clearance (ampliación con fuente externa: DuBois y DuBois, 1916).', 'SC = 0,007184 × peso^0,425 × talla^0,725 (kg y cm).', 'Superficie corporal (m²)', 'p. ej. 1,75',
+      (ctx, g) => `<div class="orden"><div>Peso: <b>${ctx.caso.peso} kg</b> · talla: <b>${ctx.caso.talla} cm</b>${g ? '<br><small>DuBois y DuBois: SC = 0,007184 × P^0,425 × T^0,725</small>' : ''}</div></div>`,
+      ctx => 0.007184 * Math.pow(ctx.caso.peso, 0.425) * Math.pow(ctx.caso.talla, 0.725), ctx => `0,007184 × ${ctx.caso.peso}^0,425 × ${ctx.caso.talla}^0,725 = ${fx(0.007184 * Math.pow(ctx.caso.peso, 0.425) * Math.pow(ctx.caso.talla, 0.725), 2)} m².`, 0.02),
     calc('cl', 'informe', 'Clearance de creatinina normalizado', 'Calcula el clearance con los datos de la recolección de 24 h.', 'C = U × V / (P × 1.440) × 1,73 / SC.', 'Clearance (mL/min/1,73 m²)', 'p. ej. 100',
       (ctx, g) => `<div class="orden"><div>U: <b>${fx(creaOrina(ctx.caso), 1)} mg/dL</b> · V: <b>${ctx.caso.V} mL/24 h</b><br>P: <b>${fx(creaSuero(ctx.caso), 2)} mg/dL</b><br>Peso ${ctx.caso.peso} kg · talla ${ctx.caso.talla} cm · SC <b>${fx(ctx.caso.SC, 2)} m²</b>${g ? '<br><small>C = U×V/(P×1.440) × 1,73/SC</small>' : ''}</div></div>`,
       ctx => clearance(ctx.caso), ctx => `${fx(creaOrina(ctx.caso), 1)} × ${ctx.caso.V} / (${fx(creaSuero(ctx.caso), 2)} × 1.440) × 1,73 / ${fx(ctx.caso.SC, 2)} = ${fx(clearance(ctx.caso), 0)} mL/min/1,73 m².`, 1),

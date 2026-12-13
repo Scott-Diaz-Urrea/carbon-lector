@@ -461,7 +461,7 @@ function hojaRevisar() {
   reemplazarHoja(`
     <h2>Así le llegará tu pedido</h2>
     <pre class="mensaje"></pre>
-    ${TIENDA.ejemplo ? '<p class="aviso-ejemplo">En esta maqueta el número de WhatsApp es de ejemplo: el mensaje se abrirá, pero no llegará a nadie.</p>' : ''}
+    ${TIENDA.ejemplo ? '<p class="aviso-ejemplo">Esta es una tienda de prueba: el pedido llega a un número de prueba, no al vendedor.</p>' : ''}
     <a class="btn grande ancho wa" href="${url}" target="_blank" rel="noopener" data-act="enviar">Enviar por WhatsApp</a>
     <div class="fila-btns">
       <button class="btn sec" data-act="copiar">Copiar texto</button>

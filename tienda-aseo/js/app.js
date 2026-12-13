@@ -1,5 +1,5 @@
 import { TIENDA, CATEGORIAS, MARCAS, PRODUCTOS, PACKS } from './datos.js';
-import { envaseSVG, packSVG } from './arte.js';
+import { envaseSVG, packSVG, logoSVG } from './arte.js';
 
 // ---------------------------------------------------------------
 // Utilidades
@@ -290,20 +290,25 @@ function pintar() {
 
   const activo = (tipo, valor) => fl.tipo === tipo && (valor == null || fl.valor === valor) && !q ? ' on' : '';
   $('#app').innerHTML = `
+    <div class="cinta"><div class="cinta-in">
+      <span>🚚 Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</span>
+      <span>💬 Pide por WhatsApp</span>
+      <span>🏷️ Ofertas todas las semanas</span>
+    </div></div>
     <header class="cab">
       <div class="cab-in">
         <button class="logo" data-filtro="todo" aria-label="Inicio">
-          <span class="logo-ic">${envaseSVG('botella', '#5BC0BE', 22)}</span>
-          <span class="logo-txt">${esc(TIENDA.nombre)}</span>
+          <span class="logo-ic">${logoSVG(46)}</span>
+          <span class="logo-txt"><b>${esc(TIENDA.nombre.split(' ')[0])}</b><small>${esc(TIENDA.nombre.split(' ').slice(1).join(' '))}</small></span>
         </button>
         <button class="entrega-pill" data-act="entrega">
-          <span class="entrega-ic">🚚</span>
+          <span class="entrega-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0F7B6C" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7z"/><circle cx="6" cy="17.5" r="1.8" fill="#fff"/><circle cx="17" cy="17.5" r="1.8" fill="#fff"/></svg></span>
           <span><b>¿Cómo quieres tus productos?</b><span class="entrega-sub">${esc(textoEntrega())}</span></span>
-          <span class="flecha">⌄</span>
+          <svg class="flecha" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="cab-buscar"><input id="buscar" type="search" placeholder="¿Qué estás buscando?" value="${esc(st.q)}" autocomplete="off" aria-label="Buscar productos"></div>
         <button class="cab-carro" data-act="carrito" aria-label="Ver mi pedido">
-          <span class="carro-ic">🛒<span class="carro-n" id="carro-n"></span></span><span class="carro-total" id="carro-total"></span>
+          <span class="carro-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4" fill="#fff"/><circle cx="17" cy="19.5" r="1.4" fill="#fff"/></svg><span class="carro-n" id="carro-n"></span></span><span class="carro-txt"><small>Mi pedido</small><span class="carro-total" id="carro-total"></span></span>
         </button>
       </div>
     </header>

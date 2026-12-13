@@ -23,18 +23,36 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .muted { color: var(--suave); }
 .small { font-size: 13px; }
 
-/* ---------- Encabezado azul ---------- */
+/* ---------- Cinta superior ---------- */
+.cinta { background: var(--amarillo); color: #fff; font-size: 12.5px; font-weight: 700; padding-top: env(safe-area-inset-top); overflow: hidden; }
+.cinta-in { max-width: 1280px; margin: 0 auto; display: flex; justify-content: center; gap: 28px; padding: 6px 14px; white-space: nowrap; }
+@media (max-width: 899px) {
+  .cinta-in { justify-content: flex-start; width: max-content; animation: cinta 18s linear infinite; }
+  .cinta-in span:nth-child(n+2)::before { content: "•"; margin-right: 28px; opacity: .7; }
+}
+@keyframes cinta { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .cinta-in { animation: none; } }
+
+/* ---------- Encabezado ---------- */
 .cab {
-  background: linear-gradient(100deg, #0A4F46, #0F7B6C 60%, #14917F); color: #fff; position: relative; z-index: 30;
-  padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+  background:
+    radial-gradient(circle at 92% -40%, rgba(255,255,255,.16) 0, transparent 38%),
+    radial-gradient(circle at 30% 140%, rgba(127,217,198,.25) 0, transparent 40%),
+    linear-gradient(100deg, #0A4F46, #0F7B6C 60%, #14917F);
+  color: #fff; position: relative; z-index: 30; padding: 12px 14px 14px;
+  box-shadow: 0 2px 10px rgba(10,79,70,.18);
 }
 .cab-in {
   max-width: 1280px; margin: 0 auto; display: grid; gap: 10px; align-items: center;
   grid-template-columns: 1fr auto; grid-template-areas: "logo carro" "buscar buscar" "entrega entrega";
 }
 .logo { grid-area: logo; display: flex; align-items: center; gap: 8px; color: #fff; justify-self: start; }
-.logo-ic { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
-.logo-txt { font-weight: 800; font-size: 19px; letter-spacing: -.2px; }
+.logo { gap: 10px; }
+.logo-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); transition: transform .25s; }
+.logo:hover .logo-ic { transform: rotate(-12deg) scale(1.05); }
+.logo-txt { display: flex; flex-direction: column; line-height: 1; text-align: left; }
+.logo-txt b { font-size: 25px; font-weight: 800; letter-spacing: -.5px; }
+.logo-txt small { font-size: 12px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #FFC9B8; margin-top: 3px; }
 .entrega-pill {
   grid-area: entrega; display: flex; align-items: center; gap: 10px; text-align: left;
   background: var(--azul-osc); color: #fff; border-radius: 999px; padding: 6px 16px 6px 6px; min-width: 0;
@@ -43,7 +61,9 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .entrega-pill b { display: block; font-size: 14px; }
 .entrega-sub { display: block; font-size: 12px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entrega-pill > span:nth-child(2) { min-width: 0; flex: 1; }
-.flecha { font-size: 18px; line-height: 1; margin-top: -6px; }
+.flecha { flex: none; opacity: .85; }
+.entrega-pill { border: 1px solid rgba(255,255,255,.14); transition: background .15s; }
+.entrega-pill:hover { background: #083F38; }
 .cab-buscar { grid-area: buscar; }
 .cab-buscar input {
   width: 100%; border: 0; border-radius: 999px; padding: 12px 18px; font-size: 16px; color: var(--tinta);
@@ -56,7 +76,12 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   position: absolute; top: -3px; right: -3px; background: var(--amarillo); color: #fff;
   font-size: 12px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px;
 }
-.carro-total { font-weight: 700; font-size: 14px; }
+.carro-ic { transition: background .15s; }
+.cab-carro:hover .carro-ic { background: rgba(255,255,255,.26); }
+.carro-txt { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.carro-txt small { font-size: 11px; opacity: .85; }
+.carro-total { font-weight: 800; font-size: 15px; }
+@media (max-width: 899px) { .carro-txt small { display: none; } }
 
 @media (min-width: 900px) {
   .cab-in { grid-template-columns: auto minmax(240px, 330px) 1fr auto; grid-template-areas: "logo entrega buscar carro"; gap: 18px; }
@@ -66,8 +91,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .subnav { background: var(--nav); border-bottom: 1px solid var(--borde); }
 .subnav-in { max-width: 1280px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; padding: 0 10px; scrollbar-width: none; }
 .subnav-in::-webkit-scrollbar { display: none; }
-.sn { flex: none; padding: 12px 12px; font-size: 14px; color: var(--tinta); border-bottom: 3px solid transparent; white-space: nowrap; }
-.sn.on { font-weight: 700; border-bottom-color: var(--azul); color: var(--azul); }
+.subnav-in { padding: 8px 10px; gap: 6px; }
+.sn { flex: none; padding: 7px 14px; font-size: 14px; font-weight: 600; color: var(--tinta); border-radius: 999px; white-space: nowrap; transition: background .15s, color .15s; }
+.sn:hover { background: #E1F2EC; }
+.sn.on { background: var(--azul); color: #fff; }
 
 .contenido { max-width: 1280px; margin: 0 auto; padding: 14px 16px 24px; }
 .aviso-ejemplo {

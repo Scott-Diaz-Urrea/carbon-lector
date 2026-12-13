@@ -11,12 +11,19 @@ Todo está en **`js/datos.js`**:
 1. `TIENDA`: nombre, lema, **número de WhatsApp** (con 56, sin "+"), comunas de despacho
    con su costo y días, lugares de retiro (ferias, casa), formas de pago y monto para el
    despacho gratis. Cuando todo sea real, poner `ejemplo: false`.
-2. `PRODUCTOS`: cada producto con sus aromas, tamaños y precios. `relleno` es el precio si
-   el cliente trae su envase (`null` si ese tamaño no se rellena). `agotado: true` lo
-   muestra sin dejar pedirlo.
+2. `PRODUCTOS`: cada producto con su marca, aromas, tamaños y precios. `antes` es el precio
+   normal de un tamaño en oferta (muestra "Ahorra $X"). `agotado: true` lo muestra sin dejar
+   pedirlo. `MARCAS` define el orden de las marcas destacadas.
 3. `PACKS`: combos con precio especial.
 
-Los dibujos de envases son provisorios. Cuando haya fotos reales se reemplazan.
+## Fotos de los productos
+
+Cada producto tiene un campo `foto` en `js/datos.js`. Para poner una foto real:
+1. Guardar la imagen en `img/productos/` (JPG, PNG o WebP, idealmente cuadrada y con fondo blanco),
+   por ejemplo `img/productos/omo-liquido-3l.jpg`.
+2. En el producto, cambiar `foto: null` por `foto: 'omo-liquido-3l.jpg'`.
+
+Mientras un producto no tenga foto (o si la foto no carga), se muestra un dibujo del envase.
 
 ## Probarla
 

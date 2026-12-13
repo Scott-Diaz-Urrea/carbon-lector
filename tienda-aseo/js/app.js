@@ -1,4 +1,4 @@
-import { TIENDA, CATEGORIAS, PRODUCTOS, PACKS } from './datos.js';
+import { TIENDA, CATEGORIAS, MARCAS, PRODUCTOS, PACKS } from './datos.js';
 import { envaseSVG, packSVG } from './arte.js';
 
 // ---------------------------------------------------------------
@@ -11,6 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const prodById = id => PRODUCTOS.find(p => p.id === id);
 const packById = id => PACKS.find(p => p.id === id);
+const catById = id => CATEGORIAS.find(c => c.id === id);
 
 const KEY = 'tienda_aseo_v1';
 function cargar() {
@@ -18,11 +19,11 @@ function cargar() {
 }
 const guardado = cargar();
 const st = {
-  cat: 'todo',
+  filtro: { tipo: 'todo', valor: null }, // todo | cat | marca | ofertas | packs
   q: '',
   carrito: Array.isArray(guardado.carrito) ? guardado.carrito : [],
   pedidos: Array.isArray(guardado.pedidos) ? guardado.pedidos : [],
-  cliente: Object.assign({ nombre: '', entrega: 'despacho', comuna: '', direccion: '', retiro: 0, pago: 0, nota: '' }, guardado.cliente || {}),
+  cliente: Object.assign({ nombre: '', entrega: '', comuna: '', direccion: '', retiro: 0, pago: 0, nota: '' }, guardado.cliente || {}),
 };
 function guardar() {
   try {
@@ -39,38 +40,66 @@ function toast(txt) {
   setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2200);
 }
 
-const envaseDe = (p, f) => (f.litros >= 5 ? 'bidon' : p.envase);
-const desde = p => Math.min(...p.formatos.map(f => f.precio));
+const envaseDe = (p, f) => (/^[56] L|^[56],/.test(f.nombre) && ['botella', 'bidon'].includes(p.envase) ? 'bidon' : p.envase);
+const simple = p => p.formatos.length === 1 && !p.aromas;
+const enOferta = p => p.formatos.some(f => f.antes && f.antes > f.precio);
+
+// Foto real si existe; si no (o si no carga), el dibujo del envase.
+function fotoHTML(p, f, size) {
+  const tipo = envaseDe(p, f);
+  const foto = f.foto || p.foto;
+  if (foto) {
+    return `<img class="foto" src="img/productos/${esc(foto)}" alt="${esc(p.nombre)}" loading="lazy" ` +
+      `data-tipo="${tipo}" data-color="${p.color}" data-size="${size}">`;
+  }
+  return envaseSVG(tipo, p.color, size);
+}
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName === 'IMG' && img.classList.contains('foto')) {
+    const t = document.createElement('span');
+    t.innerHTML = envaseSVG(img.dataset.tipo, img.dataset.color, +img.dataset.size);
+    img.replaceWith(t.firstChild);
+  }
+}, true);
 
 // ---------------------------------------------------------------
 // Carrito
 // ---------------------------------------------------------------
-// Ítem de producto: {tipo:'p', id, f (índice formato), aroma, propio (bool), cant}
+// Ítem de producto: {tipo:'p', id, f (índice formato), aroma, cant}
 // Ítem de pack:     {tipo:'k', id, cant}
-const claveItem = it => it.tipo === 'k' ? 'k:' + it.id : ['p', it.id, it.f, it.aroma || '', it.propio ? 1 : 0].join(':');
+const claveItem = it => it.tipo === 'k' ? 'k:' + it.id : ['p', it.id, it.f, it.aroma || ''].join(':');
 
+function packDisponible(k) {
+  return k.items.every(([id, fi]) => { const p = prodById(id); return p && !p.agotado && p.formatos[fi]; });
+}
 function itemValido(it) {
   if (it.tipo === 'k') return !!packById(it.id) && packDisponible(packById(it.id));
   const p = prodById(it.id);
   return !!p && !p.agotado && !!p.formatos[it.f];
 }
 function precioItem(it) {
-  if (it.tipo === 'k') return packById(it.id).precio;
-  const f = prodById(it.id).formatos[it.f];
-  return it.propio && f.relleno != null ? f.relleno : f.precio;
+  return it.tipo === 'k' ? packById(it.id).precio : prodById(it.id).formatos[it.f].precio;
 }
 function nombreItem(it) {
   if (it.tipo === 'k') return packById(it.id).nombre;
-  const p = prodById(it.id), f = p.formatos[it.f];
-  return p.nombre + (it.aroma ? ' ' + it.aroma.toLowerCase() : '') + ' ' + f.nombre.replace(' (relleno)', '') +
-    (it.propio ? ' (traigo mi envase)' : '');
+  const p = prodById(it.id);
+  return p.nombre + (it.aroma ? ' ' + it.aroma : '') + ' ' + p.formatos[it.f].nombre;
 }
 function agregar(it) {
   const k = claveItem(it);
   const ya = st.carrito.find(x => claveItem(x) === k);
   if (ya) ya.cant += it.cant; else st.carrito.push(it);
   guardar();
-  pintarBarra();
+  pintarCarro();
+}
+function cambiarCant(clave, delta) {
+  const i = st.carrito.findIndex(x => claveItem(x) === clave);
+  if (i < 0) return;
+  st.carrito[i].cant += delta;
+  if (st.carrito[i].cant <= 0) st.carrito.splice(i, 1);
+  guardar();
+  pintarCarro();
 }
 const cantidadTotal = () => st.carrito.reduce((s, it) => s + it.cant, 0);
 const subtotal = () => st.carrito.reduce((s, it) => s + precioItem(it) * it.cant, 0);
@@ -81,38 +110,65 @@ function costoDespacho() {
   if (TIENDA.despachoGratisDesde && subtotal() >= TIENDA.despachoGratisDesde) return 0;
   return c.costo;
 }
-function packDisponible(k) {
-  return k.items.every(([id, fi]) => { const p = prodById(id); return p && !p.agotado && p.formatos[fi]; });
-}
 const valorSuelto = k => k.items.reduce((s, [id, fi]) => s + prodById(id).formatos[fi].precio, 0);
 
 // ---------------------------------------------------------------
 // Pantalla principal
 // ---------------------------------------------------------------
+function botonAgregar(p) {
+  if (p.agotado) return '<span class="agotado-tag">Agotado</span>';
+  if (simple(p)) {
+    const clave = claveItem({ tipo: 'p', id: p.id, f: 0, aroma: null });
+    const it = st.carrito.find(x => claveItem(x) === clave);
+    if (it) {
+      return `<div class="mini-stepper"><button data-menos="${clave}" aria-label="Uno menos">−</button>` +
+        `<span>${it.cant}</span><button data-mas="${clave}" aria-label="Uno más">+</button></div>`;
+    }
+    return `<button class="btn-agregar" data-add="${p.id}">+ Agregar</button>`;
+  }
+  return `<button class="btn-agregar" data-prod="${p.id}">+ Agregar</button>`;
+}
+
 function tarjetaProducto(p) {
-  const f0 = p.formatos[0];
-  return `<button class="card${p.agotado ? ' agotado' : ''}" data-prod="${p.id}">
-    <div class="card-art" style="--tinte:${p.color}">${envaseSVG(envaseDe(p, f0), p.color, 70)}</div>
-    ${p.agotado ? '<span class="badge gris">Agotado</span>' : p.formatos.some(f => f.relleno != null) ? '<span class="badge">♻ Rellenable</span>' : ''}
-    <span class="card-nombre">${esc(p.nombre)}</span>
-    <span class="card-formatos">${p.formatos.map(f => esc(f.nombre.replace(' (relleno)', ''))).join(' · ')}</span>
-    <span class="card-precio">desde <b>${peso(desde(p))}</b></span>
-  </button>`;
+  // Se muestra el tamaño en oferta (si hay); si no, el más barato.
+  const f = p.formatos.find(x => x.antes && x.antes > x.precio) || p.formatos.reduce((a, b) => (b.precio < a.precio ? b : a));
+  const ahorro = f.antes && f.antes > f.precio ? f.antes - f.precio : 0;
+  const varios = p.formatos.length > 1;
+  return `<article class="card${p.agotado ? ' agotado' : ''}">
+    <button class="card-img" data-prod="${p.id}" aria-label="Ver ${esc(p.nombre)}">${fotoHTML(p, f, 78)}</button>
+    <div class="card-accion">${botonAgregar(p)}</div>
+    <div class="precio"><b>${peso(f.precio)}</b>${ahorro ? ` <s>${peso(f.antes)}</s>` : ''}</div>
+    ${ahorro ? `<span class="ahorra">Ahorra ${peso(ahorro)}</span>` : ''}
+    <button class="card-nombre" data-prod="${p.id}">${esc(p.nombre)} ${esc(f.nombre)}</button>
+    ${varios ? `<span class="card-formatos">También en ${p.formatos.filter(x => x !== f).map(x => esc(x.nombre)).join(' · ')}</span>` : ''}
+  </article>`;
 }
 
 function tarjetaPack(k) {
   const envs = k.items.map(([id, fi]) => { const p = prodById(id); return [envaseDe(p, p.formatos[fi]), p.color]; });
   const ok = packDisponible(k);
   const ahorro = valorSuelto(k) - k.precio;
-  return `<button class="pack${ok ? '' : ' agotado'}" data-pack="${k.id}">
-    <div class="pack-art">${packSVG(envs, 120)}</div>
-    <div class="pack-info">
-      <span class="pack-nombre">${esc(k.nombre)}</span>
-      <span class="pack-desc">${esc(k.desc)}</span>
-      <span class="pack-precio"><b>${peso(k.precio)}</b>${ahorro > 0 ? ` <span class="ahorro">Ahorras ${peso(ahorro)}</span>` : ''}</span>
-      ${ok ? '' : '<span class="badge gris">No disponible</span>'}
-    </div>
-  </button>`;
+  return `<article class="card pack${ok ? '' : ' agotado'}">
+    <button class="card-img" data-pack="${k.id}" aria-label="Ver ${esc(k.nombre)}">${packArte(k, envs)}</button>
+    <div class="card-accion">${ok ? `<button class="btn-agregar" data-addpack="${k.id}">+ Agregar</button>` : '<span class="agotado-tag">No disponible</span>'}</div>
+    <div class="precio"><b>${peso(k.precio)}</b> <s>${peso(valorSuelto(k))}</s></div>
+    ${ahorro > 0 ? `<span class="ahorra">Ahorra ${peso(ahorro)}</span>` : ''}
+    <button class="card-nombre" data-pack="${k.id}">${esc(k.nombre)}: ${esc(k.desc)}</button>
+  </article>`;
+}
+
+// Pack: fotos de sus productos lado a lado (o dibujos si no hay fotos).
+function packArte(k, envs) {
+  const conFoto = k.items.filter(([id, fi]) => { const p = prodById(id); return p.formatos[fi].foto || p.foto; });
+  if (!conFoto.length) return packSVG(envs, 120);
+  return `<span class="pack-fotos">${k.items.map(([id, fi]) => { const p = prodById(id); return `<span>${fotoHTML(p, p.formatos[fi], 70)}</span>`; }).join('')}</span>`;
+}
+
+function textoEntrega() {
+  const c = st.cliente;
+  if (c.entrega === 'despacho' && c.comuna) return 'Despacho · ' + c.comuna;
+  if (c.entrega === 'retiro') return 'Retiro · ' + (TIENDA.retiros[c.retiro] || TIENDA.retiros[0]).nombre;
+  return 'Elige despacho o retiro';
 }
 
 function ultimoPedidoHTML() {
@@ -126,43 +182,74 @@ function ultimoPedidoHTML() {
   </section>`;
 }
 
+function filas(titulo, productos, carrusel) {
+  if (!productos.length) return '';
+  return `<section class="bloque"><h2 class="sec">${titulo}</h2>
+    <div class="${carrusel ? 'carrusel' : 'grid'}">${productos.map(tarjetaProducto).join('')}</div></section>`;
+}
+
 function pintar() {
   const q = norm(st.q.trim());
-  const filtrados = PRODUCTOS.filter(p =>
-    (q || st.cat === 'todo' || p.cat === st.cat) &&
-    (!q || norm(p.nombre + ' ' + p.desc + ' ' + (p.aromas || []).join(' ')).includes(q)));
-  const mostrarPacks = !q && (st.cat === 'todo');
+  const fl = st.filtro;
+  let cuerpo = '';
 
-  const secciones = st.cat === 'todo' && !q
-    ? CATEGORIAS.map(c => {
-      const ps = filtrados.filter(p => p.cat === c.id);
-      return ps.length ? `<h2 class="sec">${c.icono} ${esc(c.nombre)}</h2><div class="grid">${ps.map(tarjetaProducto).join('')}</div>` : '';
-    }).join('')
-    : (filtrados.length
-      ? `<div class="grid">${filtrados.map(tarjetaProducto).join('')}</div>`
-      : `<p class="vacio">No encontramos “${esc(st.q)}”. Prueba con otra palabra o escríbenos por WhatsApp.</p>`);
+  if (q) {
+    const r = PRODUCTOS.filter(p => norm(p.nombre + ' ' + p.marca + ' ' + p.desc + ' ' + (p.aromas || []).join(' ')).includes(q));
+    cuerpo = r.length ? filas(`Resultados para “${esc(st.q.trim())}”`, r)
+      : `<p class="vacio">No encontramos “${esc(st.q)}”. Prueba con otra palabra o escríbenos por WhatsApp.</p>`;
+  } else if (fl.tipo === 'cat') {
+    cuerpo = filas(esc(catById(fl.valor).nombre), PRODUCTOS.filter(p => p.cat === fl.valor));
+  } else if (fl.tipo === 'marca') {
+    cuerpo = filas(esc(fl.valor), PRODUCTOS.filter(p => p.marca === fl.valor));
+  } else if (fl.tipo === 'ofertas') {
+    cuerpo = filas('Ofertas', PRODUCTOS.filter(enOferta));
+  } else if (fl.tipo === 'packs') {
+    cuerpo = `<section class="bloque"><h2 class="sec">Packs con descuento</h2><div class="grid">${PACKS.map(tarjetaPack).join('')}</div></section>`;
+  } else {
+    cuerpo = `
+      ${filas('Ofertas de la semana', PRODUCTOS.filter(enOferta), true)}
+      <section class="bloque"><h2 class="sec">Marcas destacadas</h2>
+        <div class="marcas">${MARCAS.filter(m => PRODUCTOS.some(p => p.marca === m)).map(m => `<button class="marca-chip" data-marca="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      </section>
+      <section class="bloque"><h2 class="sec">Packs con descuento</h2><div class="carrusel">${PACKS.map(tarjetaPack).join('')}</div></section>
+      ${CATEGORIAS.map(c => filas(esc(c.nombre), PRODUCTOS.filter(p => p.cat === c.id))).join('')}`;
+  }
 
+  const activo = (tipo, valor) => fl.tipo === tipo && (valor == null || fl.valor === valor) && !q ? ' on' : '';
   $('#app').innerHTML = `
-    <header class="top">
-      <div class="marca">
-        <div class="logo">${envaseSVG('botella', '#5BC0BE', 30)}</div>
-        <div><h1>${esc(TIENDA.nombre)}</h1><p>${esc(TIENDA.lema)}</p></div>
+    <header class="cab">
+      <div class="cab-in">
+        <button class="logo" data-filtro="todo" aria-label="Inicio">
+          <span class="logo-ic">${envaseSVG('botella', '#5BC0BE', 22)}</span>
+          <span class="logo-txt">${esc(TIENDA.nombre)}</span>
+        </button>
+        <button class="entrega-pill" data-act="entrega">
+          <span class="entrega-ic">🚚</span>
+          <span><b>¿Cómo quieres tus productos?</b><span class="entrega-sub">${esc(textoEntrega())}</span></span>
+          <span class="flecha">⌄</span>
+        </button>
+        <div class="cab-buscar"><input id="buscar" type="search" placeholder="¿Qué estás buscando?" value="${esc(st.q)}" autocomplete="off" aria-label="Buscar productos"></div>
+        <button class="cab-carro" data-act="carrito" aria-label="Ver mi pedido">
+          <span class="carro-ic">🛒<span class="carro-n" id="carro-n"></span></span><span class="carro-total" id="carro-total"></span>
+        </button>
       </div>
-      <button class="btn-info" data-act="info" aria-label="Dónde estamos y despachos">📍 Dónde estamos</button>
     </header>
-    ${TIENDA.ejemplo ? '<div class="aviso-ejemplo">Maqueta con productos y precios de ejemplo.</div>' : ''}
-    ${ultimoPedidoHTML()}
-    <div class="buscar"><input id="buscar" type="search" placeholder="Buscar: lavaloza, cloro, lavanda…" value="${esc(st.q)}" autocomplete="off"></div>
-    <nav class="chips">
-      <button class="chip${st.cat === 'todo' ? ' on' : ''}" data-cat="todo">Todo</button>
-      ${CATEGORIAS.map(c => `<button class="chip${st.cat === c.id ? ' on' : ''}" data-cat="${c.id}">${c.icono} ${esc(c.nombre)}</button>`).join('')}
-    </nav>
-    ${mostrarPacks ? `<h2 class="sec">✨ Packs con descuento</h2><div class="packs">${PACKS.map(tarjetaPack).join('')}</div>` : ''}
-    ${secciones}
-    <footer class="pie">
-      <p>Pedidos por WhatsApp · Despacho ${TIENDA.comunas.map(c => esc(c.nombre)).join(', ')}</p>
-      ${TIENDA.despachoGratisDesde ? `<p>Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</p>` : ''}
-    </footer>`;
+    <nav class="subnav"><div class="subnav-in">
+      <button class="sn${activo('todo')}" data-filtro="todo">Inicio</button>
+      ${CATEGORIAS.filter(c => PRODUCTOS.some(p => p.cat === c.id)).map(c => `<button class="sn${activo('cat', c.id)}" data-cat="${c.id}">${esc(c.nombre)}</button>`).join('')}
+      <button class="sn${activo('ofertas')}" data-filtro="ofertas">Ofertas</button>
+      <button class="sn${activo('packs')}" data-filtro="packs">Packs</button>
+      <button class="sn" data-act="info">Dónde estamos</button>
+    </div></nav>
+    <div class="contenido">
+      ${TIENDA.ejemplo ? '<div class="aviso-ejemplo">Tienda de prueba: los precios son de ejemplo.</div>' : ''}
+      ${ultimoPedidoHTML()}
+      ${cuerpo}
+      <footer class="pie">
+        <p>Pedidos por WhatsApp · Despacho a ${TIENDA.comunas.map(c => esc(c.nombre)).join(', ')}</p>
+        ${TIENDA.despachoGratisDesde ? `<p>Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</p>` : ''}
+      </footer>
+    </div>`;
 
   const inp = $('#buscar');
   inp.addEventListener('input', () => {
@@ -171,12 +258,21 @@ function pintar() {
     pintar();
     const n = $('#buscar'); n.focus(); n.setSelectionRange(pos, pos);
   });
-  pintarBarra();
+  pintarCarro();
 }
 
-function pintarBarra() {
-  let b = $('#barra');
+// Actualiza contador del encabezado, barra inferior y botones de las tarjetas.
+function pintarCarro() {
   const n = cantidadTotal();
+  const cn = $('#carro-n'), ct = $('#carro-total');
+  if (cn) { cn.textContent = n || ''; cn.hidden = !n; }
+  if (ct) ct.textContent = n ? peso(subtotal()) : '';
+  document.querySelectorAll('.card-accion').forEach(el => {
+    const card = el.closest('.card');
+    const b = card.querySelector('[data-prod]');
+    if (b && !card.classList.contains('pack')) el.innerHTML = botonAgregar(prodById(b.dataset.prod));
+  });
+  let b = $('#barra');
   if (!n) { if (b) b.remove(); document.body.classList.remove('con-barra'); return; }
   if (!b) {
     b = document.createElement('button');
@@ -202,7 +298,7 @@ function abrirHoja(html, alMontar) {
   document.body.classList.add('sin-scroll');
   requestAnimationFrame(() => fondo.classList.add('ver'));
   fondo.addEventListener('click', e => { if (e.target === fondo) cerrarHoja(); });
-  if (!hojaAbierta) history.pushState({ hoja: 1 }, '');
+  if (!(history.state && history.state.hoja)) history.pushState({ hoja: 1 }, '');
   hojaAbierta = fondo;
   if (alMontar) alMontar(fondo.querySelector('.hoja'));
 }
@@ -210,7 +306,6 @@ function reemplazarHoja(html, alMontar) {
   if (!hojaAbierta) return abrirHoja(html, alMontar);
   const h = hojaAbierta.querySelector('.hoja');
   h.innerHTML = `<button class="cerrar" data-act="cerrar" aria-label="Cerrar">✕</button>${html}`;
-  h.scrollTop = 0;
   if (alMontar) alMontar(h);
 }
 function cerrarHojaDOM() {
@@ -231,47 +326,43 @@ window.addEventListener('popstate', () => cerrarHojaDOM());
 // Hoja de producto
 // ---------------------------------------------------------------
 function hojaProducto(p) {
-  const sel = { f: 0, aroma: p.aromas ? p.aromas[0] : null, propio: false, cant: 1 };
-
+  const sel = { f: 0, aroma: p.aromas ? p.aromas[0] : null, cant: 1 };
   const html = () => {
     const f = p.formatos[sel.f];
-    const puedePropio = f.relleno != null;
-    if (!puedePropio) sel.propio = false;
-    const unit = sel.propio ? f.relleno : f.precio;
+    const ahorro = f.antes && f.antes > f.precio ? f.antes - f.precio : 0;
     return `
     <div class="prod-cab">
-      <div class="prod-art" style="--tinte:${p.color}">${envaseSVG(envaseDe(p, f), p.color, 96)}</div>
-      <div><h2>${esc(p.nombre)}</h2><p class="muted">${esc(p.desc)}</p></div>
+      <div class="prod-art">${fotoHTML(p, f, 100)}</div>
+      <div>
+        <span class="prod-marca">${esc(p.marca)}</span>
+        <h2>${esc(p.nombre)}</h2>
+        <p class="muted">${esc(p.desc)}</p>
+        <div class="precio grande"><b>${peso(f.precio)}</b>${ahorro ? ` <s>${peso(f.antes)}</s> <span class="ahorra">Ahorra ${peso(ahorro)}</span>` : ''}</div>
+      </div>
     </div>
     ${p.agotado ? '<p class="nota-agotado">Este producto está agotado por ahora. Pregunta por WhatsApp cuándo vuelve.</p>' : ''}
     ${p.aromas ? `<h3>Aroma</h3><div class="opciones">${p.aromas.map(a =>
       `<button class="op${sel.aroma === a ? ' on' : ''}" data-aroma="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
-    <h3>Tamaño</h3>
+    ${p.formatos.length > 1 ? `<h3>Tamaño</h3>
     <div class="opciones">${p.formatos.map((ff, i) =>
-      `<button class="op tam${sel.f === i ? ' on' : ''}" data-f="${i}"><b>${esc(ff.nombre)}</b><span>${peso(ff.precio)}</span></button>`).join('')}</div>
-    ${puedePropio ? `<label class="propio${sel.propio ? ' on' : ''}">
-      <input type="checkbox" id="propio" ${sel.propio ? 'checked' : ''}>
-      <span><b>♻ Traigo mi envase</b><br><span class="muted small">Lo rellenamos y pagas ${peso(f.relleno)} en vez de ${peso(f.precio)}.</span></span>
-    </label>` : ''}
-    <details class="adv"><summary>⚠ Precauciones de uso</summary><ul>${p.advertencias.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>
+      `<button class="op tam${sel.f === i ? ' on' : ''}" data-f="${i}"><b>${esc(ff.nombre)}</b><span>${peso(ff.precio)}</span></button>`).join('')}</div>` : ''}
+    ${p.advertencias.length ? `<details class="adv"><summary>⚠ Precauciones de uso</summary><ul>${p.advertencias.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
     <div class="agregar">
       <div class="stepper">
         <button data-paso="-1" aria-label="Uno menos">−</button><span>${sel.cant}</span><button data-paso="1" aria-label="Uno más">+</button>
       </div>
-      <button class="btn grande" data-act="agregar" ${p.agotado ? 'disabled' : ''}>Agregar · ${peso(unit * sel.cant)}</button>
+      <button class="btn grande" data-act="agregar" ${p.agotado ? 'disabled' : ''}>Agregar · ${peso(f.precio * sel.cant)}</button>
     </div>`;
   };
-
   const montar = h => {
     h.onclick = e => {
-      const t = e.target.closest('button,input');
+      const t = e.target.closest('button');
       if (!t) return;
       if (t.dataset.aroma) sel.aroma = t.dataset.aroma;
       else if (t.dataset.f) sel.f = +t.dataset.f;
-      else if (t.id === 'propio') sel.propio = t.checked;
       else if (t.dataset.paso) sel.cant = Math.max(1, Math.min(50, sel.cant + +t.dataset.paso));
       else if (t.dataset.act === 'agregar') {
-        agregar({ tipo: 'p', id: p.id, f: sel.f, aroma: sel.aroma, propio: sel.propio, cant: sel.cant });
+        agregar({ tipo: 'p', id: p.id, f: sel.f, aroma: sel.aroma, cant: sel.cant });
         toast('Agregado a tu pedido ✓');
         cerrarHoja();
         return;
@@ -286,7 +377,7 @@ function hojaPack(k) {
   const ok = packDisponible(k);
   const lista = k.items.map(([id, fi, aroma]) => {
     const p = prodById(id), f = p.formatos[fi];
-    return `<li>${envaseSVG(envaseDe(p, f), p.color, 30)}<span>${esc(p.nombre)}${aroma ? ' ' + esc(aroma.toLowerCase()) : ''} <b>${esc(f.nombre.replace(' (relleno)', ''))}</b></span><s>${peso(f.precio)}</s></li>`;
+    return `<li><span class="mini-art">${fotoHTML(p, f, 30)}</span><span>${esc(p.nombre)}${aroma ? ' ' + esc(aroma) : ''} <b>${esc(f.nombre)}</b></span><s>${peso(f.precio)}</s></li>`;
   }).join('');
   abrirHoja(`
     <h2>${esc(k.nombre)}</h2><p class="muted">${esc(k.desc)}</p>
@@ -306,7 +397,56 @@ function hojaPack(k) {
 }
 
 // ---------------------------------------------------------------
-// Hoja del carrito y datos de entrega
+// Entrega (selector del encabezado y parte del pedido)
+// ---------------------------------------------------------------
+function htmlEntrega(enCarrito) {
+  const c = st.cliente;
+  const despacho = c.entrega === 'despacho', retiro = c.entrega === 'retiro';
+  const comuna = TIENDA.comunas.find(x => x.nombre === c.comuna);
+  return `
+    <div class="entrega-ops">
+      <button class="entrega-op${retiro ? ' on' : ''}" data-entrega="retiro"><span>🛍️</span>Retiro</button>
+      <button class="entrega-op${despacho ? ' on' : ''}" data-entrega="despacho"><span>🚚</span>Despacho a domicilio</button>
+    </div>
+    ${despacho ? `
+      <label class="campo">Comuna
+        <select id="comuna"><option value="">Elige tu comuna</option>${TIENDA.comunas.map(x =>
+          `<option ${x.nombre === c.comuna ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>
+      </label>
+      ${comuna ? `<p class="muted small">Despachamos los ${esc(comuna.dias)}. Costo: ${peso(comuna.costo)}${TIENDA.despachoGratisDesde ? `, gratis sobre ${peso(TIENDA.despachoGratisDesde)}` : ''}.</p>` : ''}
+      ${enCarrito ? `<label class="campo">Dirección<input id="direccion" value="${esc(c.direccion)}" placeholder="Calle, número, depto." autocomplete="street-address"></label>` : ''}
+      <p class="muted small">¿Tu comuna no está? Escríbenos igual, a veces podemos llegar.</p>
+    ` : ''}
+    ${retiro ? `<div class="retiros">${TIENDA.retiros.map((r, i) => `
+      <button class="retiro${+c.retiro === i ? ' on' : ''}" data-retiro="${i}"><b>${esc(r.nombre)}</b><span>${esc(r.detalle)}</span></button>`).join('')}</div>` : ''}`;
+}
+
+function hojaEntrega() {
+  const html = () => `<h2>¿Cómo quieres tus productos?</h2>${htmlEntrega(false)}
+    ${st.cliente.entrega ? '<button class="btn grande ancho" data-act="cerrar">Listo</button>' : ''}`;
+  const montar = h => {
+    h.onchange = e => {
+      if (e.target.id !== 'comuna') return;
+      st.cliente.comuna = e.target.value; guardar(); reemplazarHoja(html(), montar); pintarEntrega();
+    };
+    h.onclick = e => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.entrega) st.cliente.entrega = t.dataset.entrega;
+      else if (t.dataset.retiro) st.cliente.retiro = +t.dataset.retiro;
+      else return;
+      guardar(); reemplazarHoja(html(), montar); pintarEntrega();
+    };
+  };
+  abrirHoja(html(), montar);
+}
+function pintarEntrega() {
+  const s = document.querySelector('.entrega-sub');
+  if (s) s.textContent = textoEntrega();
+}
+
+// ---------------------------------------------------------------
+// Hoja del pedido
 // ---------------------------------------------------------------
 function htmlCarrito() {
   const c = st.cliente;
@@ -314,20 +454,21 @@ function htmlCarrito() {
     return `<h2>Tu pedido</h2><p class="vacio">Todavía no agregas productos.</p>
       <button class="btn grande ancho" data-act="cerrar">Ver productos</button>`;
   }
-  const items = st.carrito.map((it, i) => {
+  const items = st.carrito.map(it => {
     let art;
     if (it.tipo === 'k') {
       const k = packById(it.id);
       art = packSVG(k.items.map(([id, fi]) => { const p = prodById(id); return [envaseDe(p, p.formatos[fi]), p.color]; }), 44);
     } else {
       const p = prodById(it.id);
-      art = envaseSVG(envaseDe(p, p.formatos[it.f]), p.color, 34);
+      art = fotoHTML(p, p.formatos[it.f], 34);
     }
+    const k = claveItem(it);
     return `<li class="item">
       <div class="item-art">${art}</div>
       <div class="item-info"><span>${esc(nombreItem(it))}</span><b>${peso(precioItem(it) * it.cant)}</b></div>
       <div class="stepper chico">
-        <button data-item="${i}" data-paso="-1" aria-label="Uno menos">${it.cant === 1 ? '🗑' : '−'}</button><span>${it.cant}</span><button data-item="${i}" data-paso="1" aria-label="Uno más">+</button>
+        <button data-menos="${k}" aria-label="Uno menos">${it.cant === 1 ? '🗑' : '−'}</button><span>${it.cant}</span><button data-mas="${k}" aria-label="Uno más">+</button>
       </div>
     </li>`;
   }).join('');
@@ -341,25 +482,8 @@ function htmlCarrito() {
   return `<h2>Tu pedido</h2>
     <ul class="items">${items}</ul>
     <h3>¿Cómo lo recibes?</h3>
-    <div class="opciones dos">
-      <button class="op${despacho ? ' on' : ''}" data-entrega="despacho">🚚 Despacho</button>
-      <button class="op${!despacho ? ' on' : ''}" data-entrega="retiro">🛍️ Retiro</button>
-    </div>
-    ${despacho ? `
-      <label class="campo">Comuna
-        <select id="comuna"><option value="">Elige tu comuna</option>${TIENDA.comunas.map(x =>
-          `<option ${x.nombre === c.comuna ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select>
-      </label>
-      ${comuna ? `<p class="muted small">Despachamos los ${esc(comuna.dias)}. Costo: ${peso(comuna.costo)}.</p>` : ''}
-      ${gratisFalta ? `<p class="falta">Te faltan ${peso(gratisFalta)} para el despacho gratis.</p>` : ''}
-      <label class="campo">Dirección<input id="direccion" value="${esc(c.direccion)}" placeholder="Calle, número, depto." autocomplete="street-address"></label>
-      <p class="muted small">¿Tu comuna no está? Escríbenos igual, a veces podemos llegar.</p>
-    ` : `
-      <label class="campo">¿Dónde lo retiras?
-        <select id="retiro">${TIENDA.retiros.map((r, i) => `<option value="${i}" ${+c.retiro === i ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('')}</select>
-      </label>
-      <p class="muted small">${esc((TIENDA.retiros[c.retiro] || TIENDA.retiros[0]).detalle)}</p>
-    `}
+    ${htmlEntrega(true)}
+    ${gratisFalta ? `<p class="falta">Te faltan ${peso(gratisFalta)} para el despacho gratis.</p>` : ''}
     <h3>¿Cómo pagas?</h3>
     <div class="opciones">${TIENDA.pagos.map((pg, i) => `<button class="op${+c.pago === i ? ' on' : ''}" data-pago="${i}">${esc(pg)}</button>`).join('')}</div>
     <label class="campo">Tu nombre<input id="nombre" value="${esc(c.nombre)}" placeholder="Para saber de quién es el pedido" autocomplete="given-name"></label>
@@ -384,22 +508,19 @@ function hojaCarrito() {
     };
     h.oninput = leerCampos;
     h.onchange = e => {
-      if (e.target.id === 'comuna') st.cliente.comuna = e.target.value;
-      else if (e.target.id === 'retiro') st.cliente.retiro = +e.target.value;
-      else return;
-      guardar();
+      if (e.target.id !== 'comuna') return;
+      leerCampos(); st.cliente.comuna = e.target.value; guardar(); pintarEntrega();
       reemplazarHoja(htmlCarrito(), montar);
     };
     h.onclick = e => {
       const t = e.target.closest('button');
       if (!t) return;
-      if (t.dataset.item != null && t.dataset.paso) {
-        const it = st.carrito[+t.dataset.item];
-        it.cant += +t.dataset.paso;
-        if (it.cant <= 0) st.carrito.splice(+t.dataset.item, 1);
-        guardar(); pintarBarra();
+      if (t.dataset.menos || t.dataset.mas) {
+        cambiarCant(t.dataset.menos || t.dataset.mas, t.dataset.menos ? -1 : 1);
       } else if (t.dataset.entrega) {
-        leerCampos(); st.cliente.entrega = t.dataset.entrega; guardar();
+        leerCampos(); st.cliente.entrega = t.dataset.entrega; guardar(); pintarEntrega();
+      } else if (t.dataset.retiro) {
+        leerCampos(); st.cliente.retiro = +t.dataset.retiro; guardar(); pintarEntrega();
       } else if (t.dataset.pago) {
         leerCampos(); st.cliente.pago = +t.dataset.pago; guardar();
       } else if (t.dataset.act === 'revisar') {
@@ -409,7 +530,9 @@ function hojaCarrito() {
         hojaRevisar();
         return;
       } else return;
+      const top = h.scrollTop;
       reemplazarHoja(htmlCarrito(), montar);
+      h.scrollTop = top;
     };
   };
   if (hojaAbierta) reemplazarHoja(htmlCarrito(), montar); else abrirHoja(htmlCarrito(), montar);
@@ -417,6 +540,7 @@ function hojaCarrito() {
 
 function validar() {
   const c = st.cliente;
+  if (!c.entrega) return 'Elige si quieres despacho o retiro.';
   if (c.entrega === 'despacho') {
     if (!c.comuna) return 'Elige tu comuna para calcular el despacho.';
     if (c.direccion.trim().length < 4) return 'Escribe tu dirección para el despacho.';
@@ -433,7 +557,7 @@ function mensajePedido() {
     if (it.tipo === 'k') {
       const cont = packById(it.id).items.map(([id, fi, aroma]) => {
         const p = prodById(id);
-        return p.nombre + (aroma ? ' ' + aroma.toLowerCase() : '') + ' ' + p.formatos[fi].nombre.replace(' (relleno)', '');
+        return p.nombre + (aroma ? ' ' + aroma : '') + ' ' + p.formatos[fi].nombre;
       });
       lineas.push('   (' + cont.join(', ') + ')');
     }
@@ -448,7 +572,6 @@ function mensajePedido() {
     lineas.push(`*Total: ${peso(subtotal())}*`, '');
     lineas.push(`Entrega: retiro en ${(TIENDA.retiros[c.retiro] || TIENDA.retiros[0]).nombre}`);
   }
-  if (st.carrito.some(it => it.propio)) lineas.push('Llevo mis envases para rellenar.');
   lineas.push(`Pago: ${TIENDA.pagos[c.pago] || TIENDA.pagos[0]}`);
   lineas.push(`Nombre: ${c.nombre.trim()}`);
   if (c.nota.trim()) lineas.push(`Nota: ${c.nota.trim()}`);
@@ -476,7 +599,6 @@ function hojaRevisar() {
         try { await navigator.clipboard.writeText(msg); toast('Texto copiado ✓'); }
         catch { toast('No se pudo copiar: mantén presionado el texto'); }
       } else if (t.dataset.act === 'enviar') {
-        // Se guarda en "mis pedidos" para poder repetirlo, y se vacía el carrito.
         st.pedidos.unshift({
           fecha: Date.now(),
           items: st.carrito.map(it => ({ ...it, nombre: nombreItem(it) })),
@@ -484,7 +606,7 @@ function hojaRevisar() {
         });
         st.carrito = [];
         guardar();
-        setTimeout(() => { cerrarHojaDOM(); if (history.state && history.state.hoja) history.back(); pintar(); toast('¡Pedido enviado! Te responderemos por WhatsApp.'); }, 400);
+        setTimeout(() => { cerrarHoja(); pintar(); toast('¡Pedido enviado! Te responderemos por WhatsApp.'); }, 400);
       }
     };
   });
@@ -514,30 +636,42 @@ function hojaInfo() {
     <ul class="lista-info">${TIENDA.comunas.map(c => `<li><b>${esc(c.nombre)}</b>: ${peso(c.costo)} <span class="muted">(${esc(c.dias)})</span></li>`).join('')}</ul>
     ${TIENDA.despachoGratisDesde ? `<p>Despacho gratis en pedidos sobre <b>${peso(TIENDA.despachoGratisDesde)}</b>.</p>` : ''}
     <h3>¿Cómo pedir?</h3>
-    <ol class="pasos"><li>Elige tus productos y agrégalos.</li><li>Toca “Ver mi pedido” y completa la entrega.</li><li>Envía el pedido por WhatsApp y te confirmamos.</li></ol>
-    <p class="muted small">♻ ¿Traes tus envases? En los productos rellenables pagas menos.</p>
+    <ol class="pasos"><li>Agrega tus productos.</li><li>Toca “Ver mi pedido” y completa la entrega.</li><li>Envía el pedido por WhatsApp y te confirmamos.</li></ol>
     <a class="btn grande ancho wa" href="https://wa.me/${TIENDA.whatsapp}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`);
 }
 
 // ---------------------------------------------------------------
 // Eventos globales
 // ---------------------------------------------------------------
+function irA(filtro) {
+  st.filtro = filtro; st.q = '';
+  pintar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-cat],[data-prod],[data-pack],[data-act]');
+  const t = e.target.closest('[data-cat],[data-marca],[data-filtro],[data-prod],[data-pack],[data-add],[data-addpack],[data-mas],[data-menos],[data-act]');
   if (!t) return;
-  if (t.closest('.hoja') && !['cerrar', 'carrito'].includes(t.dataset.act)) return; // las hojas manejan sus propios clics
-  if (t.dataset.cat) { st.cat = t.dataset.cat; st.q = ''; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (t.closest('.hoja') && !['cerrar', 'carrito'].includes(t.dataset.act)) return; // las hojas manejan sus clics
+  if (t.dataset.cat) irA({ tipo: 'cat', valor: t.dataset.cat });
+  else if (t.dataset.marca) irA({ tipo: 'marca', valor: t.dataset.marca });
+  else if (t.dataset.filtro) irA({ tipo: t.dataset.filtro, valor: null });
+  else if (t.dataset.add) { agregar({ tipo: 'p', id: t.dataset.add, f: 0, aroma: null, cant: 1 }); }
+  else if (t.dataset.addpack) { agregar({ tipo: 'k', id: t.dataset.addpack, cant: 1 }); toast('Pack agregado ✓'); }
+  else if (t.dataset.mas) cambiarCant(t.dataset.mas, 1);
+  else if (t.dataset.menos) cambiarCant(t.dataset.menos, -1);
   else if (t.dataset.prod) hojaProducto(prodById(t.dataset.prod));
   else if (t.dataset.pack) hojaPack(packById(t.dataset.pack));
   else if (t.dataset.act === 'cerrar') cerrarHoja();
   else if (t.dataset.act === 'carrito') hojaCarrito();
   else if (t.dataset.act === 'repetir') repetirPedido();
   else if (t.dataset.act === 'info') hojaInfo();
+  else if (t.dataset.act === 'entrega') hojaEntrega();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hojaAbierta) cerrarHoja(); });
 
-// Quita del carrito guardado lo que ya no existe o se agotó.
+// Quita del carrito guardado lo que ya no existe o se agotó (p. ej. tras cambiar el catálogo).
 st.carrito = st.carrito.filter(itemValido);
+st.pedidos = st.pedidos.filter(p => Array.isArray(p.items));
 pintar();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

@@ -21,6 +21,8 @@ const guardado = cargar();
 const st = {
   filtro: { tipo: 'todo', valor: null }, // todo | cat | marca | ofertas | packs
   q: '',
+  orden: 'destacados',
+  marcaCat: null,
   carrito: Array.isArray(guardado.carrito) ? guardado.carrito : [],
   pedidos: Array.isArray(guardado.pedidos) ? guardado.pedidos : [],
   cliente: Object.assign({ nombre: '', entrega: '', comuna: '', direccion: '', retiro: 0, pago: 0, nota: '' }, guardado.cliente || {}),
@@ -129,14 +131,18 @@ function botonAgregar(p) {
   return `<button class="btn-agregar" data-prod="${p.id}">+ Agregar</button>`;
 }
 
+// Tamaño que se muestra en la tarjeta: el que está en oferta (si hay); si no, el más barato.
+const formatoVitrina = p => p.formatos.find(x => x.antes && x.antes > x.precio) || p.formatos.reduce((a, b) => (b.precio < a.precio ? b : a));
+
 function tarjetaProducto(p) {
-  // Se muestra el tamaño en oferta (si hay); si no, el más barato.
-  const f = p.formatos.find(x => x.antes && x.antes > x.precio) || p.formatos.reduce((a, b) => (b.precio < a.precio ? b : a));
+  const f = formatoVitrina(p);
   const ahorro = f.antes && f.antes > f.precio ? f.antes - f.precio : 0;
   const varios = p.formatos.length > 1;
   return `<article class="card${p.agotado ? ' agotado' : ''}">
-    <button class="card-img" data-prod="${p.id}" aria-label="Ver ${esc(p.nombre)}">${fotoHTML(p, f, 78)}</button>
+    <button class="card-img" data-prod="${p.id}" aria-label="Ver ${esc(p.nombre)}">${fotoHTML(p, f, 78)}
+      ${ahorro ? `<span class="tag-desc">-${Math.round(ahorro / f.antes * 100)}%</span>` : p.nuevo ? '<span class="tag-nuevo">Nuevo</span>' : ''}</button>
     <div class="card-accion">${botonAgregar(p)}</div>
+    <span class="card-marca">${esc(p.marca)}</span>
     <div class="precio"><b>${peso(f.precio)}</b>${ahorro ? ` <s>${peso(f.antes)}</s>` : ''}</div>
     ${ahorro ? `<span class="ahorra">Ahorra ${peso(ahorro)}</span>` : ''}
     <button class="card-nombre" data-prod="${p.id}">${esc(p.nombre)} ${esc(f.nombre)}</button>
@@ -149,8 +155,10 @@ function tarjetaPack(k) {
   const ok = packDisponible(k);
   const ahorro = valorSuelto(k) - k.precio;
   return `<article class="card pack${ok ? '' : ' agotado'}">
-    <button class="card-img" data-pack="${k.id}" aria-label="Ver ${esc(k.nombre)}">${packArte(k, envs)}</button>
+    <button class="card-img" data-pack="${k.id}" aria-label="Ver ${esc(k.nombre)}">${packArte(k, envs)}
+      ${ahorro > 0 ? `<span class="tag-desc">-${Math.round(ahorro / valorSuelto(k) * 100)}%</span>` : ''}</button>
     <div class="card-accion">${ok ? `<button class="btn-agregar" data-addpack="${k.id}">+ Agregar</button>` : '<span class="agotado-tag">No disponible</span>'}</div>
+    <span class="card-marca">Pack</span>
     <div class="precio"><b>${peso(k.precio)}</b> <s>${peso(valorSuelto(k))}</s></div>
     ${ahorro > 0 ? `<span class="ahorra">Ahorra ${peso(ahorro)}</span>` : ''}
     <button class="card-nombre" data-pack="${k.id}">${esc(k.nombre)}: ${esc(k.desc)}</button>
@@ -182,10 +190,71 @@ function ultimoPedidoHTML() {
   </section>`;
 }
 
-function filas(titulo, productos, carrusel) {
+function filas(titulo, productos, carrusel, verTodo) {
   if (!productos.length) return '';
-  return `<section class="bloque"><h2 class="sec">${titulo}</h2>
+  return `<section class="bloque"><div class="sec-cab"><h2 class="sec">${titulo}</h2>${verTodo ? `<button class="ver-todo" ${verTodo}>Ver todo →</button>` : ''}</div>
     <div class="${carrusel ? 'carrusel' : 'grid'}">${productos.map(tarjetaProducto).join('')}</div></section>`;
+}
+
+function ordenar(lista) {
+  const min = p => formatoVitrina(p).precio;
+  const r = lista.slice();
+  if (st.orden === 'menor') r.sort((a, b) => min(a) - min(b));
+  else if (st.orden === 'mayor') r.sort((a, b) => min(b) - min(a));
+  else r.sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0));
+  return r;
+}
+
+// Vista de una lista con orden y, si hay varias marcas, filtro por marca.
+function vistaLista(titulo, lista) {
+  const marcas = [...new Set(lista.map(p => p.marca))];
+  const visibles = ordenar(st.marcaCat && marcas.includes(st.marcaCat) ? lista.filter(p => p.marca === st.marcaCat) : lista);
+  return `<section class="bloque">
+    <div class="lista-cab">
+      <div><h2 class="sec">${titulo}</h2><span class="muted small">${visibles.length} producto${visibles.length === 1 ? '' : 's'}</span></div>
+      <label class="orden">Ordenar
+        <select id="orden">
+          <option value="destacados" ${st.orden === 'destacados' ? 'selected' : ''}>Destacados</option>
+          <option value="menor" ${st.orden === 'menor' ? 'selected' : ''}>Menor precio</option>
+          <option value="mayor" ${st.orden === 'mayor' ? 'selected' : ''}>Mayor precio</option>
+        </select>
+      </label>
+    </div>
+    ${marcas.length > 1 ? `<div class="chips-marca">
+      <button class="chip-m${!st.marcaCat ? ' on' : ''}" data-marcacat="">Todas</button>
+      ${marcas.map(m => `<button class="chip-m${st.marcaCat === m ? ' on' : ''}" data-marcacat="${esc(m)}">${esc(m)}</button>`).join('')}
+    </div>` : ''}
+    <div class="grid">${visibles.map(tarjetaProducto).join('')}</div>
+  </section>`;
+}
+
+function fotoMarca(m) {
+  const p = PRODUCTOS.find(x => x.marca === m && (x.foto || x.formatos.some(f => f.foto)));
+  return p ? fotoHTML(p, p.formatos.find(f => f.foto) || p.formatos[0], 60) : '';
+}
+
+function portadaHTML() {
+  const vitrina = PRODUCTOS.filter(p => p.destacado && p.foto).slice(0, 3);
+  const beneficios = [
+    ['🚚', 'Despacho a domicilio', TIENDA.despachoGratisDesde ? 'Gratis sobre ' + peso(TIENDA.despachoGratisDesde) : 'En tu comuna'],
+    ['💬', 'Pide por WhatsApp', 'Te confirmamos al tiro'],
+    ['🛍️', 'Retira en la feria', 'O donde te acomode'],
+    ['🏷️', 'Marcas que conoces', 'Ofertas todas las semanas'],
+  ];
+  return `
+    <section class="hero">
+      <div class="hero-txt">
+        <span class="hero-eyebrow">${esc(TIENDA.lema)}</span>
+        <h1>Tu casa limpia,<br>sin salir de ella</h1>
+        <p>Elige tus productos, envía el pedido por WhatsApp y te lo llevamos o lo retiras en la feria.</p>
+        <div class="hero-btns">
+          <button class="btn hero-btn" data-filtro="ofertas">Ver ofertas</button>
+          <button class="btn hero-btn sec2" data-filtro="packs">Packs con descuento</button>
+        </div>
+      </div>
+      <div class="hero-fotos">${vitrina.map((p, i) => `<button class="hero-foto f${i}" data-prod="${p.id}" aria-label="Ver ${esc(p.nombre)}">${fotoHTML(p, p.formatos[0], 120)}</button>`).join('')}</div>
+    </section>
+    <section class="beneficios">${beneficios.map(([ic, t, d]) => `<div class="benef"><span class="benef-ic">${ic}</span><span><b>${t}</b><small>${esc(d)}</small></span></div>`).join('')}</section>`;
 }
 
 function pintar() {
@@ -195,24 +264,28 @@ function pintar() {
 
   if (q) {
     const r = PRODUCTOS.filter(p => norm(p.nombre + ' ' + p.marca + ' ' + p.desc + ' ' + (p.aromas || []).join(' ')).includes(q));
-    cuerpo = r.length ? filas(`Resultados para “${esc(st.q.trim())}”`, r)
+    cuerpo = r.length ? vistaLista(`Resultados para “${esc(st.q.trim())}”`, r)
       : `<p class="vacio">No encontramos “${esc(st.q)}”. Prueba con otra palabra o escríbenos por WhatsApp.</p>`;
   } else if (fl.tipo === 'cat') {
-    cuerpo = filas(esc(catById(fl.valor).nombre), PRODUCTOS.filter(p => p.cat === fl.valor));
+    cuerpo = vistaLista(esc(catById(fl.valor).nombre), PRODUCTOS.filter(p => p.cat === fl.valor));
   } else if (fl.tipo === 'marca') {
-    cuerpo = filas(esc(fl.valor), PRODUCTOS.filter(p => p.marca === fl.valor));
+    cuerpo = vistaLista(esc(fl.valor), PRODUCTOS.filter(p => p.marca === fl.valor));
   } else if (fl.tipo === 'ofertas') {
-    cuerpo = filas('Ofertas', PRODUCTOS.filter(enOferta));
+    cuerpo = vistaLista('Ofertas', PRODUCTOS.filter(enOferta));
   } else if (fl.tipo === 'packs') {
     cuerpo = `<section class="bloque"><h2 class="sec">Packs con descuento</h2><div class="grid">${PACKS.map(tarjetaPack).join('')}</div></section>`;
   } else {
     cuerpo = `
-      ${filas('Ofertas de la semana', PRODUCTOS.filter(enOferta), true)}
-      <section class="bloque"><h2 class="sec">Marcas destacadas</h2>
-        <div class="marcas">${MARCAS.filter(m => PRODUCTOS.some(p => p.marca === m)).map(m => `<button class="marca-chip" data-marca="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      ${portadaHTML()}
+      ${filas('🔥 Ofertas de la semana', PRODUCTOS.filter(enOferta), true, 'data-filtro="ofertas"')}
+      <section class="bloque"><h2 class="sec">Nuestras marcas</h2>
+        <div class="marcas">${MARCAS.filter(m => PRODUCTOS.some(p => p.marca === m)).map(m => `
+          <button class="marca-card" data-marca="${esc(m)}"><span class="marca-foto">${fotoMarca(m)}</span><b>${esc(m)}</b><small>${PRODUCTOS.filter(p => p.marca === m).length} productos</small></button>`).join('')}</div>
       </section>
-      <section class="bloque"><h2 class="sec">Packs con descuento</h2><div class="carrusel">${PACKS.map(tarjetaPack).join('')}</div></section>
-      ${CATEGORIAS.map(c => filas(esc(c.nombre), PRODUCTOS.filter(p => p.cat === c.id))).join('')}`;
+      ${filas('✨ Novedades', PRODUCTOS.filter(p => p.nuevo), true)}
+      <section class="bloque"><div class="sec-cab"><h2 class="sec">🎁 Packs con descuento</h2><button class="ver-todo" data-filtro="packs">Ver todo →</button></div><div class="carrusel">${PACKS.map(tarjetaPack).join('')}</div></section>
+      ${filas('⭐ Los más pedidos', PRODUCTOS.filter(p => p.destacado), true)}
+      ${CATEGORIAS.map(c => filas(esc(c.nombre), PRODUCTOS.filter(p => p.cat === c.id), true, `data-cat="${c.id}"`)).join('')}`;
   }
 
   const activo = (tipo, valor) => fl.tipo === tipo && (valor == null || fl.valor === valor) && !q ? ' on' : '';
@@ -242,9 +315,13 @@ function pintar() {
       <button class="sn" data-act="info">Dónde estamos</button>
     </div></nav>
     <div class="contenido">
-      ${TIENDA.ejemplo ? '<div class="aviso-ejemplo">Tienda de prueba: los precios son de ejemplo.</div>' : ''}
+      ${TIENDA.ejemplo ? '<div class="aviso-ejemplo">Tienda de prueba: precios y tamaños de ejemplo.</div>' : ''}
       ${ultimoPedidoHTML()}
       ${cuerpo}
+      <section class="compartir-tienda">
+        <div><b>¿Te gustó la tienda?</b><span>Compártela con tu familia y vecinos.</span></div>
+        <button class="btn" data-act="compartir-tienda">📤 Compartir tienda</button>
+      </section>
       <footer class="pie">
         <p>Pedidos por WhatsApp · Despacho a ${TIENDA.comunas.map(c => esc(c.nombre)).join(', ')}</p>
         ${TIENDA.despachoGratisDesde ? `<p>Despacho gratis sobre ${peso(TIENDA.despachoGratisDesde)}</p>` : ''}
@@ -258,6 +335,9 @@ function pintar() {
     pintar();
     const n = $('#buscar'); n.focus(); n.setSelectionRange(pos, pos);
   });
+  const ord = $('#orden');
+  if (ord) ord.addEventListener('change', () => { st.orden = ord.value; pintar(); });
+  pintarWA();
   pintarCarro();
 }
 
@@ -346,6 +426,7 @@ function hojaProducto(p) {
     ${p.formatos.length > 1 ? `<h3>Tamaño</h3>
     <div class="opciones">${p.formatos.map((ff, i) =>
       `<button class="op tam${sel.f === i ? ' on' : ''}" data-f="${i}"><b>${esc(ff.nombre)}</b><span>${peso(ff.precio)}</span></button>`).join('')}</div>` : ''}
+    <button class="compartir-prod" data-act="compartir-prod">📤 Compartir este producto</button>
     ${p.advertencias.length ? `<details class="adv"><summary>⚠ Precauciones de uso</summary><ul>${p.advertencias.map(a => `<li>${esc(a)}</li>`).join('')}</ul></details>` : ''}
     <div class="agregar">
       <div class="stepper">
@@ -361,6 +442,11 @@ function hojaProducto(p) {
       if (t.dataset.aroma) sel.aroma = t.dataset.aroma;
       else if (t.dataset.f) sel.f = +t.dataset.f;
       else if (t.dataset.paso) sel.cant = Math.max(1, Math.min(50, sel.cant + +t.dataset.paso));
+      else if (t.dataset.act === 'compartir-prod') {
+        const f = p.formatos[sel.f];
+        compartir(`${p.nombre} ${f.nombre}: ${peso(f.precio)}`, '#p=' + p.id);
+        return;
+      }
       else if (t.dataset.act === 'agregar') {
         agregar({ tipo: 'p', id: p.id, f: sel.f, aroma: sel.aroma, cant: sel.cant });
         toast('Agregado a tu pedido ✓');
@@ -641,14 +727,43 @@ function hojaInfo() {
 }
 
 // ---------------------------------------------------------------
+// Compartir (sirve al vendedor para mandar productos a sus clientes)
+// ---------------------------------------------------------------
+const baseURL = () => location.href.split('#')[0];
+async function compartir(texto, ancla = '') {
+  const url = baseURL() + ancla;
+  if (navigator.share) {
+    try { await navigator.share({ title: TIENDA.nombre, text: texto, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url), '_blank', 'noopener');
+}
+function pintarWA() {
+  if ($('#wa-flotante')) return;
+  const a = document.createElement('a');
+  a.id = 'wa-flotante';
+  a.href = 'https://wa.me/' + TIENDA.whatsapp;
+  a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', 'Escribir por WhatsApp');
+  a.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.4 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5-.3-.2-.6-.4z"/></svg>';
+  document.body.appendChild(a);
+}
+function abrirDesdeEnlace() {
+  const m = location.hash.match(/^#p=([\w-]+)/);
+  const p = m && prodById(m[1]);
+  if (p) { history.replaceState(null, '', baseURL()); hojaProducto(p); }
+}
+
+// ---------------------------------------------------------------
 // Eventos globales
 // ---------------------------------------------------------------
 function irA(filtro) {
-  st.filtro = filtro; st.q = '';
+  st.filtro = filtro; st.q = ''; st.marcaCat = null;
   pintar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.addEventListener('click', e => {
+  const mc = e.target.closest('[data-marcacat]');
+  if (mc) { st.marcaCat = mc.dataset.marcacat || null; pintar(); return; }
   const t = e.target.closest('[data-cat],[data-marca],[data-filtro],[data-prod],[data-pack],[data-add],[data-addpack],[data-mas],[data-menos],[data-act]');
   if (!t) return;
   if (t.closest('.hoja') && !['cerrar', 'carrito'].includes(t.dataset.act)) return; // las hojas manejan sus clics
@@ -665,6 +780,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'carrito') hojaCarrito();
   else if (t.dataset.act === 'repetir') repetirPedido();
   else if (t.dataset.act === 'info') hojaInfo();
+  else if (t.dataset.act === 'compartir-tienda') compartir(`${TIENDA.nombre}: ${TIENDA.lema}. Pide por WhatsApp.`);
   else if (t.dataset.act === 'entrega') hojaEntrega();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hojaAbierta) cerrarHoja(); });
@@ -673,6 +789,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && hojaAbiert
 st.carrito = st.carrito.filter(itemValido);
 st.pedidos = st.pedidos.filter(p => Array.isArray(p.items));
 pintar();
+abrirDesdeEnlace();
+window.addEventListener('hashchange', abrirDesdeEnlace);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

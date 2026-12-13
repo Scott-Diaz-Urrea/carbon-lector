@@ -114,6 +114,47 @@ export const PRODUCTOS = [
     advertencias: [],
   },
 
+  {
+    id: 'nova-gigante', marca: 'Nova', cat: 'papel', nombre: 'Toalla de papel Nova Doble Hoja Gigante',
+    desc: 'Un solo rollo gigante de 100 m, doble hoja.',
+    color: '#FFFFFF', envase: 'rollo', foto: 'nova-gigante.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '1 rollo 100 m', precio: 3990, antes: 4490 },
+    ],
+    advertencias: [],
+  },
+  {
+    id: 'nova-evolution', marca: 'Nova', cat: 'papel', nombre: 'Toalla de papel Nova Evolution',
+    desc: 'Toalla Nova Evolution, más absorción.',
+    color: '#FFFFFF', envase: 'rollo', foto: 'nova-evolution.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '3 rollos', precio: 2490 },
+    ],
+    advertencias: [],
+  },
+  {
+    id: 'nova-extra-diseno', marca: 'Nova', cat: 'papel', nombre: 'Toalla de papel Nova Extra Diseño',
+    desc: 'Toalla de papel doble hoja con diseño.',
+    color: '#FFFFFF', envase: 'rollo', foto: 'nova-extra-diseno.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '3 rollos', precio: 2290 },
+    ],
+    advertencias: [],
+  },
+  {
+    id: 'elite-panuelos', marca: 'Elite', cat: 'papel', nombre: 'Pañuelos faciales Elite doble hoja',
+    desc: 'Tripack de cajas de pañuelos desechables, 90 unidades cada una.',
+    color: '#FFFFFF', envase: 'rollo', foto: 'elite-panuelos-3.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '3 cajas', precio: 2590 },
+    ],
+    advertencias: [],
+  },
+
   // ---------- Cocina ----------
   {
     id: 'quix-limon', marca: 'Quix', cat: 'cocina', nombre: 'Lavaloza Quix Limón',
@@ -133,7 +174,31 @@ export const PRODUCTOS = [
     desc: 'Fórmula ultra concentrada: rinde 3 veces más.',
     color: '#2E5FD8', envase: 'botella', foto: 'quix-ultra-750.webp',
     aromas: null,
-    formatos: [{ nombre: '750 ml', precio: 4590, antes: 4990 }],
+    formatos: [
+      { nombre: '750 ml', precio: 4590, antes: 4990, foto: 'quix-ultra-750.webp' },
+      { nombre: '450 ml recarga', precio: 2290, foto: 'quix-ultra-recarga-450.webp' },
+    ],
+    advertencias: [A.ninos, A.ojos],
+  },
+
+  {
+    id: 'quix-ultra-yellow', marca: 'Quix', cat: 'cocina', nombre: 'Lavaloza Quix Ultra Yellow',
+    desc: 'Lavaloza ultra concentrado: rinde 3 veces más.',
+    color: '#F4C430', envase: 'botella', foto: 'quix-ultra-yellow-500.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '500 ml', precio: 2290 },
+    ],
+    advertencias: [A.ninos, A.ojos],
+  },
+  {
+    id: 'quix-pureza', marca: 'Quix', cat: 'cocina', nombre: 'Lavaloza Quix Pureza Esencial',
+    desc: 'Lavaloza concentrado con bioactivos, suave con las manos.',
+    color: '#C9E4A6', envase: 'botella', foto: 'quix-pureza-12l.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '1,2 L', precio: 4790, antes: 4990 },
+    ],
     advertencias: [A.ninos, A.ojos],
   },
 
@@ -185,6 +250,67 @@ export const PRODUCTOS = [
     color: '#7B4FB3', envase: 'botella', foto: 'downy-mistico-900.webp',
     aromas: null,
     formatos: [{ nombre: '900 ml', precio: 4290 }],
+    advertencias: [A.ninos, A.ingerir],
+  },
+
+  {
+    id: 'omo-piel-sensible', marca: 'Omo', cat: 'ropa', nombre: 'Detergente líquido Omo Piel Sensible',
+    desc: 'Detergente líquido para pieles sensibles.',
+    color: '#E8B4C8', envase: 'botella', foto: 'omo-piel-sensible-3l.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '3 L', precio: 13490, antes: 13990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'omo-aloe', marca: 'Omo', cat: 'ropa', nombre: 'Detergente líquido Omo Aloe Vera',
+    desc: 'Detergente líquido con aloe vera.',
+    color: '#5BA05B', envase: 'botella', foto: 'omo-aloe-3l.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '3 L', precio: 11990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'omo-polvo-aloe', marca: 'Omo', cat: 'ropa', nombre: 'Detergente en polvo Omo Aloe Vera',
+    desc: 'Detergente en polvo con aloe vera.',
+    color: '#5BA05B', envase: 'bidon', foto: 'omo-polvo-aloe-27kg.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '2,7 kg', precio: 9990, antes: 10990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'omo-diluir', marca: 'Omo', cat: 'ropa', nombre: 'Detergente Omo Ultra Power para diluir',
+    desc: 'Botella de 500 ml que se diluye en agua y rinde 3 L.',
+    color: '#2E5FD8', envase: 'botella', foto: 'omo-diluir-500.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '500 ml (rinde 3 L)', precio: 3990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'downy-brisa-verano', marca: 'Downy', cat: 'ropa', nombre: 'Suavizante Downy Brisa de Verano',
+    desc: 'Suavizante concentrado, rinde 4 L.',
+    color: '#5DB7E8', envase: 'botella', foto: 'downy-brisa-verano-1l.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '1 L', precio: 4490 },
+    ],
+    advertencias: [A.ninos, A.ingerir],
+  },
+  {
+    id: 'downy-verano-tropical', marca: 'Downy', cat: 'ropa', nombre: 'Suavizante Downy Verano Tropical',
+    desc: 'Suavizante concentrado aroma tropical.',
+    color: '#F59E42', envase: 'botella', foto: 'downy-verano-tropical-500.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '500 ml', precio: 2490 },
+    ],
     advertencias: [A.ninos, A.ingerir],
   },
 
@@ -275,6 +401,76 @@ export const PRODUCTOS = [
     color: '#A8E6CF', envase: 'navaja', foto: 'venus-extra-suave.webp',
     aromas: null,
     formatos: [{ nombre: '1 unidad', precio: 6990 }],
+    advertencias: [A.filo],
+  },
+  {
+    id: 'ballerina-repara', marca: 'Ballerina', cat: 'personal', nombre: 'Shampoo Ballerina Repara Hidrata',
+    desc: 'Shampoo con aceites esenciales para cabello dañado.',
+    color: '#D9534F', envase: 'dosificador', foto: 'ballerina-sh-repara.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '750 ml', precio: 2690 },
+    ],
+    advertencias: [A.ojos],
+  },
+  {
+    id: 'ballerina-ac-repara', marca: 'Ballerina', cat: 'personal', nombre: 'Acondicionador Ballerina Repara Hidrata',
+    desc: 'Acondicionador con aceites esenciales.',
+    color: '#D9534F', envase: 'dosificador', foto: 'ballerina-ac-repara.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '750 ml', precio: 2690 },
+    ],
+    advertencias: [A.ojos],
+  },
+  {
+    id: 'ballerina-maqui', marca: 'Ballerina', cat: 'personal', nombre: 'Shampoo Ballerina Maqui, Açaí y Té Verde',
+    desc: 'Shampoo antioxidante con maqui, açaí y té verde.',
+    color: '#6A3D8F', envase: 'dosificador', foto: 'ballerina-sh-maqui.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '750 ml', precio: 2290 },
+    ],
+    advertencias: [A.ojos],
+  },
+  {
+    id: 'ballerina-ac-brillo', marca: 'Ballerina', cat: 'personal', nombre: 'Acondicionador Ballerina Brillo Total',
+    desc: 'Acondicionador de la línea Brillo Total.',
+    color: '#F28B82', envase: 'dosificador', foto: 'ballerina-ac-brillo.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '750 ml', precio: 2490 },
+    ],
+    advertencias: [A.ojos],
+  },
+  {
+    id: 'ballerina-crema-brillo', marca: 'Ballerina', cat: 'personal', nombre: 'Crema de tratamiento Ballerina Brillo Total',
+    desc: 'Crema de tratamiento capilar Brillo Total.',
+    color: '#F28B82', envase: 'dosificador', foto: 'ballerina-crema-brillo.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '300 ml', precio: 2990 },
+    ],
+    advertencias: [A.ojos],
+  },
+  {
+    id: 'venus-breeze', marca: 'Venus', cat: 'personal', nombre: 'Máquina de afeitar Venus Comfort Breeze',
+    desc: 'Máquina de afeitar con barras de gel humectante incorporadas.',
+    color: '#C9B6E4', envase: 'navaja', foto: 'venus-comfort-breeze.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '1 unidad', precio: 8990, antes: 9990 },
+    ],
+    advertencias: [A.filo],
+  },
+  {
+    id: 'venus-snap', marca: 'Venus', cat: 'personal', nombre: 'Máquina de afeitar Venus Snap',
+    desc: 'Máquina compacta, fácil de llevar.',
+    color: '#F59E42', envase: 'navaja', foto: 'venus-snap.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '1 unidad', precio: 4990 },
+    ],
     advertencias: [A.filo],
   },
 ];

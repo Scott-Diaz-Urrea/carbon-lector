@@ -1,6 +1,6 @@
 // Red primero con copia de respaldo: las actualizaciones llegan solas
 // y sin conexión se muestra lo último guardado.
-const VERSION = 'tienda-aseo-v6';
+const VERSION = 'tienda-aseo-v7';
 const CORE = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/datos.js', 'js/arte.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {

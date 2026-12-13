@@ -166,6 +166,7 @@ export const PRODUCTOS = [
       { nombre: '750 ml', precio: 2290, antes: 2590, foto: 'quix-limon-750.webp' },
       { nombre: '1,5 L recarga', precio: 4990, foto: 'quix-recarga-15l.webp' },
       { nombre: '5 L', precio: 8590, foto: 'quix-limon-5l.webp' },
+      { nombre: '10 L', precio: 15990, antes: 16990, foto: 'quix-limon-10l.webp' },
     ],
     advertencias: [A.ninos, A.ojos],
   },
@@ -176,6 +177,7 @@ export const PRODUCTOS = [
     aromas: null,
     formatos: [
       { nombre: '750 ml', precio: 4590, antes: 4990, foto: 'quix-ultra-750.webp' },
+      { nombre: '300 ml', precio: 1990, foto: 'quix-ultra-300.webp' },
       { nombre: '450 ml recarga', precio: 2290, foto: 'quix-ultra-recarga-450.webp' },
     ],
     advertencias: [A.ninos, A.ojos],
@@ -219,7 +221,10 @@ export const PRODUCTOS = [
     desc: 'Detergente en polvo concentrado para lavadora y lavado a mano.',
     color: '#2E5FD8', envase: 'bidon', foto: 'omo-polvo-27kg.webp',
     aromas: null,
-    formatos: [{ nombre: '2,7 kg', precio: 10990, antes: 12290 }],
+    formatos: [
+      { nombre: '2,7 kg', precio: 10990, antes: 12290, foto: 'omo-polvo-27kg.webp' },
+      { nombre: '5 kg', precio: 17990, foto: 'omo-polvo-5kg.webp' },
+    ],
     advertencias: [A.ninos, A.ojos, A.ingerir],
   },
   {
@@ -259,7 +264,8 @@ export const PRODUCTOS = [
     color: '#E8B4C8', envase: 'botella', foto: 'omo-piel-sensible-3l.webp',
     aromas: null,
     formatos: [
-      { nombre: '3 L', precio: 13490, antes: 13990 },
+      { nombre: '3 L botella', precio: 13490, antes: 13990, foto: 'omo-piel-sensible-3l.webp' },
+      { nombre: '3 L recarga', precio: 10990, foto: 'omo-piel-sensible-recarga-3l.webp' },
     ],
     advertencias: [A.ninos, A.ojos, A.ingerir],
   },
@@ -290,6 +296,26 @@ export const PRODUCTOS = [
     aromas: null,
     formatos: [
       { nombre: '500 ml (rinde 3 L)', precio: 3990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'omo-piel-diluir', marca: 'Omo', cat: 'ropa', nombre: 'Detergente Omo Piel Sensible para preparar',
+    desc: 'Hipoalergénico. Botella de 500 ml que se diluye en agua y rinde 3 L.',
+    color: '#E8B4C8', envase: 'botella', foto: 'omo-hipo-diluir-500.webp', nuevo: true,
+    aromas: null,
+    formatos: [
+      { nombre: '500 ml (rinde 3 L)', precio: 3990 },
+    ],
+    advertencias: [A.ninos, A.ojos, A.ingerir],
+  },
+  {
+    id: 'omo-profesional', marca: 'Omo', cat: 'ropa', nombre: 'Detergente líquido Omo Profesional',
+    desc: 'Formato grande para lavanderías, negocios o familias numerosas.',
+    color: '#2E5FD8', envase: 'bidon', foto: 'omo-profesional-5l.webp',
+    aromas: null,
+    formatos: [
+      { nombre: '5 L', precio: 19990, antes: 21990 },
     ],
     advertencias: [A.ninos, A.ojos, A.ingerir],
   },
@@ -500,5 +526,17 @@ export const PACKS = [
     desc: 'Shampoo + acondicionador Ballerina Fuerza y Cuidado.',
     items: [['ballerina-fuerza', 0, null], ['ballerina-ac-fuerza', 0, null]],
     precio: 4490,
+  },
+  {
+    id: 'pack-preparar', nombre: 'Pack Omo para preparar',
+    desc: 'Omo Ultra Power + Omo Piel Sensible para preparar: rinden 6 L.',
+    items: [['omo-diluir', 0, null], ['omo-piel-diluir', 0, null]],
+    precio: 6990,
+  },
+  {
+    id: 'pack-quix', nombre: 'Pack Quix',
+    desc: 'Quix Limón 750 ml + recarga Quix Ultra 450 ml.',
+    items: [['quix-limon', 1, null], ['quix-ultra', 2, null]],
+    precio: 3990,
   },
 ];

@@ -74,3 +74,21 @@ export function packSVG(envases, size = 120) {
   }).join('');
   return `<svg viewBox="0 0 150 120" width="${size}" height="${size * 0.8}" aria-hidden="true">${partes}</svg>`;
 }
+
+// Logo de la tienda: burbuja de jabón con destello y burbujitas.
+export function logoSVG(size = 44) {
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+    <defs>
+      <radialGradient id="lg-b" cx="38%" cy="32%" r="70%">
+        <stop offset="0" stop-color="#E9FBF6"/><stop offset=".55" stop-color="#7FD9C6"/><stop offset="1" stop-color="#14917F"/>
+      </radialGradient>
+    </defs>
+    <circle cx="32" cy="32" r="31" fill="#fff"/>
+    <circle cx="29" cy="35" r="18" fill="url(#lg-b)"/>
+    <path d="M19 30a11 11 0 0 1 8-8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <circle cx="48" cy="44" r="6" fill="#9BE3D3" stroke="#14917F" stroke-width="1.6"/>
+    <circle cx="44" cy="54" r="3" fill="#C9F1E7" stroke="#14917F" stroke-width="1.3"/>
+    <path d="M46 7 L49 16 L58 19 L49 22 L46 31 L43 22 L34 19 L43 16 Z" fill="#FF7A59"/>
+    <path d="M14 48 L15.5 52 L19.5 53.5 L15.5 55 L14 59 L12.5 55 L8.5 53.5 L12.5 52 Z" fill="#FFC24B"/>
+  </svg>`;
+}

@@ -42,6 +42,19 @@ const FORMAS = {
       BRILLO(18, 40, 56) + ETIQUETA(30, 50, 40, 44, b) +
       `<text x="50" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="${b}" font-family="system-ui,sans-serif">5 L</text>`;
   },
+  rollo(c, b) {
+    const rol = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="${b}" stroke-width="2"/>` +
+      `<circle cx="${x}" cy="${y}" r="5" fill="#E7EDF3" stroke="${b}" stroke-width="1.5"/>`;
+    return `<rect x="12" y="26" width="76" height="88" rx="12" fill="#EAF2FF" stroke="${b}" stroke-width="2.5"/>` +
+      rol(33, 50) + rol(67, 50) + rol(33, 88) + rol(67, 88) +
+      `<rect x="12" y="64" width="76" height="10" fill="#2E6BD8" fill-opacity=".85"/>`;
+  },
+  navaja(c, b) {
+    return `<path d="M50 112 C46 92 48 70 56 48" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/>` +
+      `<path d="M50 112 C46 92 48 70 56 48" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="30" y="24" width="52" height="20" rx="7" fill="${b}" transform="rotate(-8 56 34)"/>` +
+      `<line x1="36" y1="34" x2="76" y2="28" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+  },
 };
 
 // tipo: botella | gatillo | dosificador | bidon

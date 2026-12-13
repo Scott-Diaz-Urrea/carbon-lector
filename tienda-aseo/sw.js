@@ -1,7 +1,7 @@
 // Red primero con copia de respaldo: las actualizaciones llegan solas
 // y sin conexión se muestra lo último guardado.
-const VERSION = 'tienda-aseo-v8';
-const CORE = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/datos.js', 'js/arte.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const VERSION = 'tienda-aseo-v9';
+const CORE = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/datos.js', 'js/arte.js', 'js/iconos.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

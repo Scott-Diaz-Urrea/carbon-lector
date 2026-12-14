@@ -1,1 +1,8 @@
 .claude/
+modelkit/mis-kits/
+taller-electrico/manuales/
+# Paquete de fusibles armado desde los manuales (por ahora no se publica)
+taller-electrico/datos/
+# Repositorio propio (Scott-Diaz-Urrea/amigo-secreto), no se versiona aquí
+amigo-secreto/
+__pycache__/
